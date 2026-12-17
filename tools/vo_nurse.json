@@ -1,0 +1,190 @@
+{
+ "ece_arr_b1": {
+  "who": "ece",
+  "t": "Hocam, yeni bir hasta geldi. Bir numaralı yatağa aldık, gelin göstereyim."
+ },
+ "ece_bad_b1": {
+  "who": "ece",
+  "t": "Hocam, çabuk gelin! Bir numaralı yatak, hastanın durumu kötü, acele edelim!"
+ },
+ "ece_arr_b2": {
+  "who": "ece",
+  "t": "Hocam, yeni bir hasta geldi. Iki numaralı yatağa aldık, gelin göstereyim."
+ },
+ "ece_bad_b2": {
+  "who": "ece",
+  "t": "Hocam, çabuk gelin! Iki numaralı yatak, hastanın durumu kötü, acele edelim!"
+ },
+ "ece_arr_b3": {
+  "who": "ece",
+  "t": "Hocam, yeni bir hasta geldi. Üç numaralı yatağa aldık, gelin göstereyim."
+ },
+ "ece_bad_b3": {
+  "who": "ece",
+  "t": "Hocam, çabuk gelin! Üç numaralı yatak, hastanın durumu kötü, acele edelim!"
+ },
+ "ece_arr_b4": {
+  "who": "ece",
+  "t": "Hocam, yeni bir hasta geldi. Dört numaralı yatağa aldık, gelin göstereyim."
+ },
+ "ece_bad_b4": {
+  "who": "ece",
+  "t": "Hocam, çabuk gelin! Dört numaralı yatak, hastanın durumu kötü, acele edelim!"
+ },
+ "ece_arr_b5": {
+  "who": "ece",
+  "t": "Hocam, yeni bir hasta geldi. Beş numaralı yatağa aldık, gelin göstereyim."
+ },
+ "ece_bad_b5": {
+  "who": "ece",
+  "t": "Hocam, çabuk gelin! Beş numaralı yatak, hastanın durumu kötü, acele edelim!"
+ },
+ "ece_arr_b6": {
+  "who": "ece",
+  "t": "Hocam, yeni bir hasta geldi. Altı numaralı yatağa aldık, gelin göstereyim."
+ },
+ "ece_bad_b6": {
+  "who": "ece",
+  "t": "Hocam, çabuk gelin! Altı numaralı yatak, hastanın durumu kötü, acele edelim!"
+ },
+ "ece_arr_b7": {
+  "who": "ece",
+  "t": "Hocam, yeni bir hasta geldi. Yedi numaralı yatağa aldık, gelin göstereyim."
+ },
+ "ece_bad_b7": {
+  "who": "ece",
+  "t": "Hocam, çabuk gelin! Yedi numaralı yatak, hastanın durumu kötü, acele edelim!"
+ },
+ "ece_arr_b8": {
+  "who": "ece",
+  "t": "Hocam, yeni bir hasta geldi. Sekiz numaralı yatağa aldık, gelin göstereyim."
+ },
+ "ece_bad_b8": {
+  "who": "ece",
+  "t": "Hocam, çabuk gelin! Sekiz numaralı yatak, hastanın durumu kötü, acele edelim!"
+ },
+ "ece_arr_g": {
+  "who": "ece",
+  "t": "Hocam, bekleme salonunda ayaktan bir hastamız var. Vitallerini aldım, bir bakar mısınız?"
+ },
+ "ece_bad_g": {
+  "who": "ece",
+  "t": "Hocam, yeşil alandaki hasta kötüleşiyor, acele edelim!"
+ },
+ "ece_stay1": {
+  "who": "ece",
+  "t": "Monitörü bağladım, damar yolunu da açtım hocam."
+ },
+ "ece_stay2": {
+  "who": "ece",
+  "t": "Vitalleri aldım, tetkikleri istedim. Sizi bekliyor hocam."
+ },
+ "ece_stay3": {
+  "who": "ece",
+  "t": "Gelin hocam, hasta sizi bekliyor."
+ },
+ "ece_yat1": {
+  "who": "ece",
+  "t": "Tamam hocam, yatışını yapıyorum."
+ },
+ "ece_yat2": {
+  "who": "ece",
+  "t": "Yatış işlemlerini başlatıyorum hocam, servise haber veriyorum."
+ },
+ "ece_tab1": {
+  "who": "ece",
+  "t": "Taburcu ediyorum hocam. Geçmiş olsun."
+ },
+ "ece_tab2": {
+  "who": "ece",
+  "t": "Reçetesini hazırlıyorum, önerileri anlattım. Taburcu ediyorum hocam."
+ },
+ "ece_perfect": {
+  "who": "ece",
+  "t": "Harikaydınız hocam, ellerinize sağlık!"
+ },
+ "ece_qstart": {
+  "who": "ece",
+  "t": "Hocam, hazır mısınız? Ani sınav!"
+ },
+ "ece_qok1": {
+  "who": "ece",
+  "t": "Doğru hocam!"
+ },
+ "ece_qok2": {
+  "who": "ece",
+  "t": "Aynen öyle hocam, süpersiniz."
+ },
+ "ece_qok3": {
+  "who": "ece",
+  "t": "Bravo hocam, bunu herkes bilmez."
+ },
+ "ece_qno1": {
+  "who": "ece",
+  "t": "Maalesef olmadı hocam."
+ },
+ "ece_qno2": {
+  "who": "ece",
+  "t": "Değil hocam. Açıklamaya bir bakın."
+ },
+ "ece_qtime": {
+  "who": "ece",
+  "t": "Süre doldu hocam!"
+ },
+ "ece_qend_hi": {
+  "who": "ece",
+  "t": "Harika bir skor hocam! Asistanlar not alıyor."
+ },
+ "ece_qend_lo": {
+  "who": "ece",
+  "t": "Olsun hocam, bir dahakine. Kahveler benden."
+ },
+ "zeynep_arr": {
+  "who": "zeynep",
+  "t": "Hocam, yeni bir hasta geldi. Gelin, göstereyim."
+ },
+ "zeynep_bad": {
+  "who": "zeynep",
+  "t": "Hocam, acele edin! Hastanın durumu hiç iyi değil!"
+ },
+ "merve_arr": {
+  "who": "merve",
+  "t": "Hocam, ambulans hasta getirdi. Vitalleri aldım, sizi bekliyor."
+ },
+ "merve_bad": {
+  "who": "merve",
+  "t": "Hocam, çabuk! Hasta kötüleşiyor, monitör alarm veriyor!"
+ },
+ "ece_pol1": {
+  "who": "ece",
+  "t": "Hocam, Poliklinik üçte sıra bekleyen hastalar var. Kırmızı şimdilik boş, bir bakıverin."
+ },
+ "ece_pol2": {
+  "who": "ece",
+  "t": "Doktor bey, polde bekleyenler söylenmeye başladı. Kapıda sıra uzadı."
+ },
+ "ece_pol3": {
+  "who": "ece",
+  "t": "Hocam, Pol üçün önü doldu taştı. Biri iki saattir bekliyorum diye bağırıyor."
+ },
+ "ece_pol4": {
+  "who": "ece",
+  "t": "Kırmızı sakin hocam. Fırsat varken polikliniğe geçin, hastalar sizi bekliyor."
+ },
+ "ece_pol5": {
+  "who": "ece",
+  "t": "Hocam, triyaj masası soruyor: Pol üçteki hastalara ne zaman bakılacak?"
+ },
+ "ece_pol6": {
+  "who": "ece",
+  "t": "Hocam, polde bir teyze şikâyet formu istiyor. Yetişin lütfen!"
+ },
+ "ece_pol7": {
+  "who": "ece",
+  "t": "Doktor, sıra numaratörü takıldı kaldı. Pol üçte bekleyenler var."
+ },
+ "ece_pol8": {
+  "who": "ece",
+  "t": "Hocam, ben burada monitörlere bakarım. Siz bir Pol üçe uğrayın, hastalar ayakta kaldı."
+ }
+}

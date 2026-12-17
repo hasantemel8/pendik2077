@@ -1,0 +1,770 @@
+"""Procedural rigged + animated human (NPC 'ped' and player 'doctor').
+Usage: blender -b --factory-startup --python-exit-code 1 -P ped.py -- ped|doctor
+Faces +Z in glTF (Blender -Y), feet at y=0, height 1.78 m.
+"""
+import bpy, bmesh, math, sys, os
+from mathutils import Vector, Matrix, Quaternion
+from mathutils.bvhtree import BVHTree
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common as C
+from common import G
+
+ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else ['ped']
+FPS = 30
+
+# ------------------------------------------------------------------ skeleton (game coords)
+BONES = {
+    # name: (head, tail, parent)
+    'hips': ((0, 0.95, 0.0), (0, 1.08, 0.0), None),
+    'spine': ((0, 1.08, 0.0), (0, 1.25, 0.0), 'hips'),
+    'chest': ((0, 1.25, 0.0), (0, 1.46, -0.01), 'spine'),
+    'neck': ((0, 1.46, -0.01), (0, 1.585, 0.0), 'chest'),
+    'head': ((0, 1.585, 0.0), (0, 1.78, 0.0), 'neck'),
+}
+for s, sx in (('L', 1), ('R', -1)):
+    BONES['upperarm.' + s] = ((sx * 0.17, 1.435, -0.015), (sx * 0.375, 1.235, -0.03), 'chest')
+    BONES['forearm.' + s] = ((sx * 0.375, 1.235, -0.03), (sx * 0.555, 1.055, 0.0), 'upperarm.' + s)
+    BONES['hand.' + s] = ((sx * 0.555, 1.055, 0.0), (sx * 0.665, 0.945, 0.01), 'forearm.' + s)
+    BONES['thigh.' + s] = ((sx * 0.092, 0.93, 0.0), (sx * 0.10, 0.50, 0.012), 'hips')
+    BONES['shin.' + s] = ((sx * 0.10, 0.50, 0.012), (sx * 0.10, 0.09, -0.01), 'thigh.' + s)
+    BONES['foot.' + s] = ((sx * 0.10, 0.09, -0.01), (sx * 0.105, 0.025, 0.15), 'shin.' + s)
+
+
+def skin_graph():
+    V = []; E = []; R = []
+    def add(p, r):
+        V.append(p); R.append(r if isinstance(r, tuple) else (r, r)); return len(V) - 1
+    pel = add((0, 0.965, -0.008), (0.175, 0.125))
+    wai = add((0, 1.09, -0.006), (0.155, 0.112))
+    che = add((0, 1.27, 0.0), (0.19, 0.13))
+    upc = add((0, 1.415, -0.012), (0.20, 0.118))
+    nkb = add((0, 1.50, -0.014), (0.064, 0.064))
+    nkt = add((0, 1.60, 0.0), (0.06, 0.06))
+    E += [(pel, wai), (wai, che), (che, upc), (upc, nkb), (nkb, nkt)]
+    for sx in (1, -1):
+        sh = add((sx * 0.185, 1.432, -0.015), 0.074)
+        ua = add((sx * 0.28, 1.33, -0.022), 0.064)
+        el = add((sx * 0.375, 1.235, -0.03), 0.052)
+        fa = add((sx * 0.46, 1.15, -0.018), 0.05)
+        wr = add((sx * 0.553, 1.057, 0.0), (0.038, 0.028))
+        pa = add((sx * 0.605, 1.005, 0.004), (0.052, 0.022))
+        ft = add((sx * 0.672, 0.938, 0.008), (0.044, 0.018))
+        th = add((sx * 0.585, 1.03, 0.032), 0.021)
+        tt = add((sx * 0.612, 0.995, 0.06), 0.016)
+        E += [(upc, sh), (sh, ua), (ua, el), (el, fa), (fa, wr), (wr, pa), (pa, ft), (wr, th), (th, tt)]
+        hp = add((sx * 0.098, 0.885, 0.0), 0.112)
+        mt = add((sx * 0.102, 0.71, 0.006), 0.092)
+        kn = add((sx * 0.10, 0.50, 0.012), 0.068)
+        cf = add((sx * 0.10, 0.36, -0.014), 0.072)
+        lc = add((sx * 0.10, 0.20, -0.006), 0.054)
+        an = add((sx * 0.10, 0.095, -0.005), 0.046)
+        E += [(pel, hp), (hp, mt), (mt, kn), (kn, cf), (cf, lc), (lc, an)]
+    return V, E, R, pel
+
+
+# ------------------------------------------------------------------ materials
+def make_mats(kind):
+    M = {}
+    M['skin'] = C.mat('skin', (0.72, 0.47, 0.35), roughness=0.6)
+    M['hair'] = C.mat('hair', (0.035, 0.025, 0.02), roughness=0.55)
+    M['shoes'] = C.mat('shoes', (0.05, 0.05, 0.055), roughness=0.4)
+    if kind == 'doctor':
+        M['shirt'] = C.mat('shirt', (0.02, 0.32, 0.33), roughness=0.75)
+        M['pants'] = C.mat('pants', (0.02, 0.30, 0.31), roughness=0.75)
+        M['coat'] = C.mat('coat', (0.88, 0.9, 0.92), roughness=0.6)
+        M['neon'] = C.mat('neon', (0.0, 0.9, 1.0), roughness=0.3, emission=(0.0, 0.95, 1.0), strength=4.0)
+        M['coat'].use_backface_culling = False
+        M['neon'].use_backface_culling = False
+    else:
+        M['shirt'] = C.mat('shirt', (0.16, 0.2, 0.3), roughness=0.7)
+        M['pants'] = C.mat('pants', (0.12, 0.12, 0.14), roughness=0.75)
+    M['hair'].use_backface_culling = False
+    return M
+
+
+# ------------------------------------------------------------------ geometry
+def seg_dist(p, a, b):
+    ab = b - a; t = max(0.0, min(1.0, (p - a).dot(ab) / ab.length_squared))
+    return (p - (a + ab * t)).length, t
+
+
+V_BOT, V_TOP, V_W = 1.20, 1.48, 0.085
+
+
+def VX(gy):
+    return V_W * clamp01((gy - V_BOT) / (V_TOP - V_BOT))
+
+
+def body_mesh(kind, M):
+    V, E, R, root = skin_graph()
+    me = bpy.data.meshes.new('body')
+    me.from_pydata([tuple(G(*v)) for v in V], E, [])
+    ob = bpy.data.objects.new('body', me); bpy.context.scene.collection.objects.link(ob)
+    sk = ob.modifiers.new('skin', 'SKIN')
+    sk.branch_smoothing = 0.6
+    for i, r in enumerate(R):
+        sv = me.skin_vertices[0].data[i]
+        sv.radius = r
+        sv.use_root = (i == root)
+    ss = ob.modifiers.new('sub', 'SUBSURF'); ss.levels = 2; ss.render_levels = 2
+    C.apply_mods(ob)
+    # material slots
+    order = ['skin', 'shirt', 'pants', 'shoes', 'hair'] + (['coat', 'neon'] if kind == 'doctor' else [])
+    for k in order:
+        ob.data.materials.append(M[k])
+    mi = {k: i for i, k in enumerate(order)}
+    bones = {n: (G(*h), G(*t)) for n, (h, t, p) in BONES.items()}
+    for p in ob.data.polygons:
+        c = p.center
+        best = None
+        for n, (h, t) in bones.items():
+            d, tt = seg_dist(c, h, t)
+            if best is None or d < best[0]:
+                best = (d, n, tt)
+        _, bn, tt = best
+        gy = c.z; gx = c.x; gz = -c.y
+        if bn == 'neck' and gy < 1.488:
+            m = 'coat' if kind == 'doctor' else 'shirt'
+            if kind == 'doctor' and gz > 0.02 and abs(gx) < VX(gy):
+                m = 'shirt'
+        elif bn.startswith('hand') or bn in ('neck', 'head'):
+            m = 'skin'
+        elif bn.startswith('forearm'):
+            m = 'shirt' if tt < 0.86 else 'skin'
+            if kind == 'doctor':
+                m = 'coat' if tt < 0.80 else ('neon' if tt < 0.86 else 'skin')
+        elif bn.startswith('upperarm'):
+            m = 'shirt' if kind != 'doctor' else 'coat'
+        elif bn.startswith('thigh') or bn.startswith('shin') or bn.startswith('foot'):
+            m = 'pants'
+        else:
+            m = 'shirt' if gy > 1.0 else 'pants'
+            if kind == 'doctor' and gy > 0.99:
+                m = 'coat'
+                # V-neck scrubs visible in the coat opening (edges covered by neon ribbons)
+                vx = VX(gy)
+                if gz > 0.02 and gy > V_BOT and abs(gx) < vx:
+                    m = 'shirt'
+        p.material_index = mi[m]
+    # collar for the ped (jacket collar ring)
+    dec = ob.modifiers.new('dec', 'DECIMATE'); dec.ratio = 0.42 if kind != 'doctor' else 0.45
+    dec.use_collapse_triangulate = False
+    C.apply_mods(ob)
+    ob.data.shade_smooth()
+    return ob, mi
+
+
+def head_mesh(M, mi):
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=14, radius=1.0)
+    cy = 1.652
+    for v in bm.verts:
+        x, y, z = v.co.x, v.co.y, v.co.z     # blender local unit sphere: z up, -y front
+        gx, gy, gz = x, z, -y
+        # base ellipsoid
+        gx *= 0.080; gy *= 0.116; gz *= 0.101
+        t = max(0.0, -gy / 0.112)                         # 0 at centre, 1 at chin
+        gx *= 1.0 - 0.30 * t * t                          # jaw taper
+        if gz > 0:
+            gz *= 1.0 - 0.18 * t                          # flatter face, chin
+            gz *= 0.92
+        else:
+            gz *= 1.0 + 0.08 * max(0, gy / 0.112)          # occiput
+        gz += 0.006
+        # nose
+        nd = math.exp(-((gx / 0.016) ** 2) - (((gy + 0.012) / 0.03) ** 2))
+        if gz > 0:
+            gz += 0.026 * nd
+        # brow ridge / eye sockets
+        for ex in (0.031, -0.031):
+            ed = math.exp(-(((gx - ex) / 0.016) ** 2) - (((gy - 0.018) / 0.012) ** 2))
+            if gz > 0:
+                gz -= 0.008 * ed
+        v.co = G(gx, gy + cy, gz)
+    me = bpy.data.meshes.new('head'); bm.to_mesh(me); bm.free()
+    head = bpy.data.objects.new('head', me); bpy.context.scene.collection.objects.link(head)
+    parts = [head]
+    # ears
+    for sx in (1, -1):
+        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=8, v_segments=6, radius=1.0)
+        for v in bm.verts:
+            v.co = G(sx * (0.074 + 0.012 * (v.co.x * sx + 1) / 2) , cy + 0.0 + v.co.z * 0.03, -0.004 + -v.co.y * 0.018)
+        me = bpy.data.meshes.new('ear'); bm.to_mesh(me); bm.free()
+        e = bpy.data.objects.new('ear', me); bpy.context.scene.collection.objects.link(e); parts.append(e)
+    for o in parts:
+        o.data.materials.append(M['skin'])
+    h = C.join(parts, 'head')
+    h.data.shade_smooth()
+    # hair cap: enlarged copy of the skull, keep above the hairline
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=1.0)
+    for v in bm.verts:
+        x, y, z = v.co.x, v.co.y, v.co.z
+        gx, gy, gz = x * 0.087, z * 0.122 + 0.004, -y * 0.109 - 0.004
+        v.co = G(gx, gy + cy, gz)
+    kill = []
+    for f in bm.faces:
+        c = f.calc_center_median()
+        gx, gy, gz = c.x, c.z - cy, -c.y
+        # hairline: high forehead with a soft side part, down over the back of the head
+        if gz > 0.0:
+            line = 0.072 - 0.42 * abs(gx) - 0.12 * max(0.0, gx)
+            line = max(line, 0.012 - 0.0)
+            line -= 0.25 * max(0.0, 0.05 - gz) * (abs(gx) > 0.055)
+        else:
+            line = -0.045 - 0.25 * min(0.0, gz) * 0.0
+            if abs(gx) > 0.05 and gz > -0.05:
+                line = 0.0
+        if gy < line:
+            kill.append(f)
+    bmesh.ops.delete(bm, geom=kill, context='FACES')
+    me = bpy.data.meshes.new('hair'); bm.to_mesh(me); bm.free()
+    hair = bpy.data.objects.new('hair', me); bpy.context.scene.collection.objects.link(hair)
+    hair.data.materials.append(M['hair'])
+    sol = hair.modifiers.new('sol', 'SOLIDIFY'); sol.thickness = 0.008; sol.offset = 1.0
+    C.apply_mods(hair)
+    hair.data.shade_smooth()
+    # eyes (hair material: dark)
+    eyes = []
+    for sx in (1, -1):
+        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=8, v_segments=6, radius=0.0105)
+        me = bpy.data.meshes.new('eye'); bm.to_mesh(me); bm.free()
+        e = bpy.data.objects.new('eye', me); bpy.context.scene.collection.objects.link(e)
+        e.location = G(sx * 0.031, cy + 0.014, 0.0)
+        e.data.materials.append(M['hair'])
+        eyes.append(e)
+    # snap eyes onto the face surface
+    dg = bpy.context.evaluated_depsgraph_get()
+    tree = BVHTree.FromObject(h, dg)
+    for e in eyes:
+        o = e.location + Vector((0, -0.3, 0))
+        loc, nor, _, _ = tree.ray_cast(o, Vector((0, 1, 0)))
+        if loc is not None:
+            e.location = loc + Vector((0, 0.006, 0))
+        e.data.shade_smooth()
+    for e in eyes:
+        C.set_active(e); bpy.ops.object.transform_apply(location=True)
+    return h, hair, eyes
+
+
+def shoe_mesh(M, sx):
+    # loft along z (heel -> toe)
+    rings = []
+    zs = [-0.075, -0.065, -0.04, 0.0, 0.05, 0.10, 0.14, 0.17, 0.188, 0.196]
+    N = 14
+    for z in zs:
+        u = (z + 0.075) / 0.271
+        w = C.catmull([(0, 0.032), (0.08, 0.043), (0.3, 0.046), (0.6, 0.05), (0.85, 0.043), (1.0, 0.02)], u)
+        top = C.catmull([(0, 0.075), (0.1, 0.105), (0.35, 0.115), (0.55, 0.085), (0.8, 0.062), (1.0, 0.035)], u)
+        bot = 0.0
+        ring = []
+        for k in range(N):
+            a = 2 * math.pi * k / N - math.pi / 2
+            c, s = math.cos(a), math.sin(a)
+            x = w * math.copysign(abs(c) ** 0.55, c)
+            y = (bot + top) / 2 + (top - bot) / 2 * math.copysign(abs(s) ** (0.5 if s < 0 else 0.8), s)
+            ring.append(G(sx * 0.10 + x + sx * 0.004 * u, y, z))
+        rings.append(ring)
+    sh = C.loft('shoe', rings, mats=[M['shoes']])
+    C.weighted_normals(sh, 50)
+    C.apply_mods(sh)
+    return sh
+
+
+def body_extent(body, y, band=0.025):
+    xs = []; zs = []
+    for v in body.data.vertices:
+        if abs(v.co.z - y) < band and abs(v.co.x) < 0.3:
+            xs.append(abs(v.co.x)); zs.append(-v.co.y)
+    return max(xs), min(zs), max(zs)
+
+
+def skirt_mesh(M, body):
+    """doctor's lab coat lower part, open at the front, fitted to the measured body."""
+    ex0, zn0, zx0 = body_extent(body, 1.05)
+    ex1, zn1, zx1 = body_extent(body, 0.95)
+    rows = [(1.07, -0.006, 0.0), (0.99, 0.014, 0.0), (0.90, 0.026, 0.25), (0.80, 0.03, 0.5), (0.70, 0.034, 0.78),
+            (0.635, 0.036, 0.97), (0.615, 0.036, 1.0)]
+    gap = math.radians(10)
+    angs = [gap, gap + math.radians(4)]
+    n_mid = 18
+    for k in range(1, n_mid):
+        angs.append(gap + math.radians(4) + (2 * math.pi - 2 * gap - math.radians(8)) * k / n_mid)
+    angs += [2 * math.pi - gap - math.radians(4), 2 * math.pi - gap]
+    rings = []
+    for (y, off, fl) in rows:
+        if y > 1.0:
+            ex, zn, zx = ex0, zn0, zx0
+        else:
+            ex, zn, zx = ex1, zn1, zx1
+        rx = ex + off + 0.045 * fl
+        zc = (zn + zx) / 2 - 0.01 * fl
+        rz = (zx - zn) / 2 + off + 0.035 * fl
+        rings.append([G(rx * math.sin(a), y, zc + rz * math.cos(a)) for a in angs])
+    n = len(angs)
+    verts = [p for r in rings for p in r]
+    faces = []; fm = []
+    for i in range(len(rings) - 1):
+        for j in range(n - 1):
+            a = i * n + j
+            faces.append((a, a + n, a + n + 1, a + 1))
+            edge = (j == 0 or j == n - 2) and i >= 1
+            hem = i == len(rings) - 2
+            fm.append(1 if (edge or hem) else 0)
+    ob = C.mesh_obj('skirt', verts, faces, [M['coat'], M['neon']], fm)
+    sol = ob.modifiers.new('sol', 'SOLIDIFY'); sol.thickness = 0.006; sol.offset = 1.0
+    C.apply_mods(ob)
+    ob.data.shade_smooth()
+    return ob
+
+
+def ribbons(body, M, kind='doctor'):
+    """trim strips: collar/belt rings (both), neon lapels/closure/cuffs (doctor)."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    tree = BVHTree.FromObject(body, dg)
+    objs = []
+    def strip(pts, w=0.012, off=0.004, mat=None):
+        # pts: list of (origin, dir) blender-space rays; width perpendicular in the surface
+        hits = []
+        for o, d in pts:
+            loc, nor, _, _ = tree.ray_cast(o, d)
+            if loc is None:
+                loc, nor, _, _ = tree.find_nearest(o + d * 0.3)
+            hits.append((loc, nor))
+        verts = []; faces = []
+        for i, (p, nrm) in enumerate(hits):
+            p2 = hits[min(i + 1, len(hits) - 1)][0]; p1 = hits[max(i - 1, 0)][0]
+            t = (p2 - p1).normalized()
+            side = nrm.cross(t).normalized()
+            verts += [p + nrm * off + side * w / 2, p + nrm * off - side * w / 2]
+        for i in range(len(hits) - 1):
+            a = 2 * i
+            faces.append((a, a + 1, a + 3, a + 2))
+        ob = C.mesh_obj('neon_strip', verts, faces, [mat or M['neon']])
+        objs.append(ob)
+    def ring(cy, cz, n, w, off, mat, a0=0.0, a1=2 * math.pi, rx=1.0):
+        pts = []
+        for k in range(n + 1):
+            a = a0 + (a1 - a0) * k / n
+            dvec = Vector((math.sin(a), -math.cos(a), 0))     # blender: angle 0 = front
+            c = G(0, cy, cz)
+            pts.append((c + dvec * 0.4, -dvec))
+        strip(pts, w=w, off=off, mat=mat)
+    collar = M['coat'] if kind == 'doctor' else M['shirt']
+    if kind == 'doctor':
+        ring(1.49, -0.012, 16, 0.028, 0.006, collar, math.radians(25), math.radians(335))
+    else:
+        ring(1.49, -0.012, 18, 0.03, 0.006, collar)
+        ring(1.0, -0.006, 22, 0.034, 0.005, M['pants'])
+    if kind != 'doctor':
+        return objs
+    # lapels + front closure (rays from the front, -Z game)
+    for sx in (1, -1):
+        pts = []
+        for k in range(9):
+            gy = V_TOP - (V_TOP - V_BOT) * k / 8
+            gx = sx * (VX(gy) + 0.004)
+            pts.append((G(gx, gy, 0.6), Vector((0, 1, 0))))
+        strip(pts)
+    pts = [(G(0, V_BOT - (V_BOT - 1.0) * k / 4, 0.6), Vector((0, 1, 0))) for k in range(5)]
+    strip(pts, w=0.01)
+    # cuffs (rings around the forearm at 80 %)
+    for s_ in 'LR':
+        h, t, _ = BONES['forearm.' + s_]
+        h = G(*h); t = G(*t)
+        c = h + (t - h) * 0.80
+        ax = (t - h).normalized()
+        u = ax.cross(Vector((0, 1, 0))).normalized(); v = ax.cross(u).normalized()
+        pts = []
+        for k in range(13):
+            a = 2 * math.pi * k / 12
+            dvec = u * math.cos(a) + v * math.sin(a)
+            pts.append((c + dvec * 0.3, -dvec))
+        strip(pts, w=0.014)
+    return objs
+
+
+def copy_weights(src, dst):
+    from mathutils.kdtree import KDTree
+    kd = KDTree(len(src.data.vertices))
+    for v in src.data.vertices:
+        kd.insert(v.co, v.index)
+    kd.balance()
+    names = {g.index: g.name for g in src.vertex_groups}
+    for nm in names.values():
+        if nm not in dst.vertex_groups:
+            dst.vertex_groups.new(name=nm)
+    for v in dst.data.vertices:
+        co, idx, dist = kd.find(v.co)
+        for g in src.data.vertices[idx].groups:
+            dst.vertex_groups[names[g.group]].add([v.index], g.weight, 'REPLACE')
+
+
+# ------------------------------------------------------------------ armature
+def build_armature():
+    ad = bpy.data.armatures.new('rig')
+    arm = bpy.data.objects.new('rig', ad)
+    bpy.context.scene.collection.objects.link(arm)
+    C.set_active(arm)
+    bpy.ops.object.mode_set(mode='EDIT')
+    eb = {}
+    for n, (h, t, p) in BONES.items():
+        b = ad.edit_bones.new(n)
+        b.head = G(*h); b.tail = G(*t)
+        b.roll = 0.0
+        eb[n] = b
+    for n, (h, t, p) in BONES.items():
+        if p:
+            eb[n].parent = eb[p]
+            eb[n].use_connect = (Vector(BONES[p][1]) - Vector(h)).length < 1e-6
+    bpy.ops.object.mode_set(mode='OBJECT')
+    return arm
+
+
+def skin_to(arm, objs, body):
+    for o in objs:
+        o.parent = arm
+    # automatic weights on the main body (single manifold)
+    C.set_active(body); arm.select_set(True); bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.parent_set(type='ARMATURE_AUTO')
+    for o in objs:
+        if o is body:
+            continue
+        if not any(m.type == 'ARMATURE' for m in o.modifiers):
+            m = o.modifiers.new('arm', 'ARMATURE'); m.object = arm
+
+
+def rigid_weights(o, groups):
+    """groups: list of (bone, weight_fn(vertex_game_pos)->w)"""
+    for g, _ in groups:
+        if g not in o.vertex_groups:
+            o.vertex_groups.new(name=g)
+    for v in o.data.vertices:
+        gp = (v.co.x, v.co.z, -v.co.y)
+        ws = [(g, max(0.0, f(gp))) for g, f in groups]
+        tot = sum(w for _, w in ws) or 1.0
+        for g, w in ws:
+            if w > 0:
+                o.vertex_groups[g].add([v.index], w / tot, 'REPLACE')
+
+
+def clamp01(x):
+    return max(0.0, min(1.0, x))
+
+
+# ------------------------------------------------------------------ animation helpers
+FWD = Vector((0, -1, 0)); BACK = Vector((0, 1, 0)); UP = Vector((0, 0, 1)); DOWN = Vector((0, 0, -1))
+LAT = Vector((1, 0, 0))
+
+
+def rest_dir(arm, bn):
+    b = arm.data.bones[bn]
+    return (b.tail_local - b.head_local).normalized()
+
+
+def qaxis(axis, deg):
+    return Quaternion(Vector(axis).normalized(), math.radians(deg))
+
+
+def qhinge(arm, bn, toward, deg):
+    d = rest_dir(arm, bn)
+    a = d.cross(Vector(toward))
+    if a.length < 1e-6:
+        return Quaternion()
+    return Quaternion(a.normalized(), math.radians(deg))
+
+
+def to_local(arm, bn, qw):
+    R = arm.data.bones[bn].matrix_local.to_3x3()
+    m = R.inverted() @ qw.to_matrix() @ R
+    return m.to_quaternion()
+
+
+class Pose:
+    """pose description: dict bone -> list of world-space (rest frame) quaternions, applied in order."""
+    def __init__(self, arm):
+        self.arm = arm; self.q = {}; self.loc = Vector()
+
+    def add(self, bn, q):
+        self.q[bn] = q @ self.q.get(bn, Quaternion())
+        return self
+
+    def hinge(self, bn, toward, deg):
+        return self.add(bn, qhinge(self.arm, bn, toward, deg))
+
+    def axis(self, bn, axis, deg):
+        return self.add(bn, qaxis(axis, deg))
+
+
+def side_sign(s):
+    return 1 if s == 'L' else -1
+
+
+def base_pose(arm, arms_down=37.0, elbow=10.0):
+    P = Pose(arm)
+    for s in 'LR':
+        sg = side_sign(s)
+        P.axis('upperarm.' + s, (0, 1, 0), sg * arms_down)
+        P.hinge('forearm.' + s, FWD, elbow)
+    return P
+
+
+def key_pose(arm, P, frame, prev=None):
+    for pb in arm.pose.bones:
+        pb.rotation_mode = 'QUATERNION'
+        q = to_local(arm, pb.name, P.q.get(pb.name, Quaternion()))
+        if prev is not None and pb.name in prev and prev[pb.name].dot(q) < 0:
+            q = -q
+        pb.rotation_quaternion = q
+        pb.keyframe_insert('rotation_quaternion', frame=frame, group=pb.name)
+        if prev is not None:
+            prev[pb.name] = q
+        if pb.name == 'hips':
+            pb.location = arm.data.bones['hips'].matrix_local.to_3x3().inverted() @ P.loc
+            pb.keyframe_insert('location', frame=frame, group=pb.name)
+
+
+def make_action(arm, name, keys, length, cyclic=True):
+    """keys: list of (frame, Pose)"""
+    act = bpy.data.actions.new(name)
+    act.use_fake_user = True
+    if arm.animation_data is None:
+        arm.animation_data_create()
+    arm.animation_data.action = act
+    prev = {}
+    for f, P in keys:
+        key_pose(arm, P, f, prev)
+    act.use_frame_range = True
+    act.frame_start = 0; act.frame_end = length
+    act.use_cyclic = cyclic
+    # smooth tangents
+    try:
+        fcs = act.fcurves
+    except Exception:
+        fcs = []
+        for layer in act.layers:
+            for strip in layer.strips:
+                for cb in strip.channelbags:
+                    fcs.extend(cb.fcurves)
+    for fc in fcs:
+        for kp in fc.keyframe_points:
+            kp.interpolation = 'BEZIER'
+            kp.handle_left_type = kp.handle_right_type = 'AUTO_CLAMPED'
+        if cyclic:
+            m = fc.modifiers.new('CYCLES')
+        fc.update()
+    tr = arm.animation_data.nla_tracks.new()
+    tr.name = name
+    st = tr.strips.new(name, 0, act)
+    tr.mute = True
+    arm.animation_data.action = None
+    return act
+
+
+def walk_pose(arm, phase, amp=1.0, run=False):
+    """phase 0: left foot contact (left leg forward). 0.25: passing. 0.5: right contact."""
+    s = math.sin(2 * math.pi * phase)         # +1 at 0.25
+    c = math.cos(2 * math.pi * phase)         # +1 at 0 (left forward)
+    P = base_pose(arm, 37.0 if not run else 30.0, 12.0 if not run else 80.0)
+    if not run:
+        th_f, th_b, knee_sw, knee_c, arm_sw, bob = 24, 18, 48, 6, 20, 0.022
+    else:
+        th_f, th_b, knee_sw, knee_c, arm_sw, bob = 46, 24, 95, 18, 34, 0.04
+    for sd, sg in (('L', 1), ('R', -1)):
+        cc = c * sg                       # leg phase: +1 this leg forward
+        ss = s * sg                       # +1 : this leg is planted, other swinging (after contact)
+        # thigh swing
+        swing = th_f * max(cc, 0) - th_b * max(-cc, 0)
+        # swing leg lifts knee while passing (leg that was back moving forward)
+        knee = knee_c + (knee_sw * max(-ss, 0) ** 1.5 if True else 0)
+        if cc > 0.6:
+            knee = knee_c * 0.5 + 4
+        P.hinge('thigh.' + sd, FWD, swing * amp)
+        P.hinge('shin.' + sd, BACK, knee * amp)
+        P.hinge('foot.' + sd, UP, (10 * max(cc, 0) - 14 * max(-cc, 0) ** 2) * amp)
+        # opposite arm swings
+        P.axis('upperarm.' + sd, (1, 0, 0), arm_sw * cc * amp)      # +X rot: hand goes back when cc>0
+        if not run:
+            P.hinge('forearm.' + sd, FWD, (10 * max(-cc, 0)) * amp)
+    lean = 4 if not run else 13
+    P.hinge('spine', FWD, lean * 0.5)
+    P.hinge('chest', FWD, lean * 0.5)
+    P.axis('hips', (0, 0, 1), 5 * c * amp)
+    P.axis('chest', (0, 0, 1), -8 * c * amp)
+    P.axis('hips', (0, 1, 0), 2.0 * s)
+    P.hinge('neck', BACK, lean * 0.4)
+    P.loc = Vector((0, 0, -bob * abs(c) + bob * 0.35))
+    return P
+
+
+def build_actions(arm):
+    acts = []
+    # ---- Idle 2 s
+    keys = []
+    for f in range(0, 61, 10):
+        ph = f / 60.0
+        b = math.sin(2 * math.pi * ph)
+        P = base_pose(arm, 36.0 + 1.0 * b, 9.0)
+        P.hinge('chest', BACK, 1.2 * b)
+        P.hinge('spine', FWD, 0.5 * b)
+        P.axis('hips', (0, 1, 0), 1.2 * math.sin(2 * math.pi * ph + 0.6))
+        P.axis('chest', (0, 1, 0), -1.0 * math.sin(2 * math.pi * ph + 0.6))
+        P.axis('neck', (0, 0, 1), 3.0 * math.sin(2 * math.pi * ph))
+        P.hinge('head', FWD, 1.5 * b)
+        for sd in 'LR':
+            P.hinge('thigh.' + sd, (side_sign(sd), 0, 0), 2.0)
+            P.hinge('foot.' + sd, (side_sign(sd), 0, 0), -2.0)
+        P.loc = Vector((0, 0, -0.004 * (1 - b) / 2))
+        keys.append((f, P))
+    acts.append(make_action(arm, 'Idle', keys, 60))
+    # ---- Walk 1.0 s (30 frames)
+    keys = [(f, walk_pose(arm, f / 30.0)) for f in (0, 4, 7.5, 11, 15, 19, 22.5, 26, 30)]
+    acts.append(make_action(arm, 'Walk', keys, 30))
+    # ---- Run 0.666 s (20 frames)
+    keys = [(f, walk_pose(arm, f / 20.0, run=True)) for f in (0, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20)]
+    acts.append(make_action(arm, 'Run', keys, 20))
+    # ---- Sit (driving)
+    def sit(b):
+        P = Pose(arm)
+        for sd in 'LR':
+            sg = side_sign(sd)
+            P.hinge('thigh.' + sd, FWD, 84)
+            P.hinge('thigh.' + sd, (sg, 0, 0), 4)
+            P.hinge('shin.' + sd, BACK, 80)
+            P.hinge('foot.' + sd, UP, 8)
+            P.axis('upperarm.' + sd, (0, 1, 0), sg * 40)
+            P.axis('upperarm.' + sd, (1, 0, 0), -52)
+            P.axis('upperarm.' + sd, (0, 0, 1), -sg * 12)
+            P.hinge('forearm.' + sd, FWD, 38)
+            P.axis('hand.' + sd, (0, 1, 0), sg * 10)
+        P.hinge('spine', BACK, 6)
+        P.hinge('chest', BACK, 3 + 0.6 * b)
+        P.hinge('neck', FWD, 6)
+        P.hinge('head', FWD, 3)
+        return P
+    acts.append(make_action(arm, 'Sit', [(0, sit(0)), (15, sit(1)), (30, sit(0))], 30))
+    # ---- Punch 0.5 s (15 frames), right jab
+    def guard(ext):
+        P = base_pose(arm, 0.0, 0.0)
+        for sd in 'LR':
+            sg = side_sign(sd)
+            P.axis('upperarm.' + sd, (0, 1, 0), sg * 38)
+            P.axis('upperarm.' + sd, (1, 0, 0), -38)
+            P.axis('upperarm.' + sd, (0, 0, 1), -sg * 15)
+            P.hinge('forearm.' + sd, FWD, 115)
+        if ext > 0:
+            # right arm extends forward at shoulder height
+            P.q.pop('upperarm.R', None); P.q.pop('forearm.R', None)
+            P.axis('upperarm.R', (0, 1, 0), -45)
+            P.axis('upperarm.R', (1, 0, 0), -(38 + 50 * ext))
+            P.axis('upperarm.R', (0, 0, 1), 18 * ext + 15 * (1 - ext))
+            P.hinge('forearm.R', FWD, 115 * (1 - ext) + 4 * ext)
+            P.axis('chest', (0, 0, 1), 16 * ext)
+            P.axis('spine', (0, 0, 1), 6 * ext)
+        else:
+            P.axis('chest', (0, 0, 1), -4)
+        P.hinge('spine', FWD, 6); P.hinge('chest', FWD, 4)
+        for sd in 'LR':
+            sg = side_sign(sd)
+            P.hinge('thigh.' + sd, FWD, 12 * sg)
+            P.hinge('shin.' + sd, BACK, 8 + 4 * (sd == 'R'))
+        P.loc = Vector((0, 0, -0.02))
+        return P
+    acts.append(make_action(arm, 'Punch', [(0, guard(0)), (3, guard(0.15)), (6, guard(1.0)), (8, guard(0.95)), (15, guard(0))], 15, cyclic=False))
+    # ---- Aim (pistol, right arm)
+    def aim(b):
+        P = base_pose(arm, 37.0, 8.0)
+        P.q.pop('upperarm.R', None); P.q.pop('forearm.R', None)
+        P.axis('upperarm.R', (0, 1, 0), -45)
+        P.axis('upperarm.R', (1, 0, 0), -86)
+        P.axis('upperarm.R', (0, 0, 1), 14)
+        P.hinge('forearm.R', FWD, 2)
+        P.axis('chest', (0, 0, 1), 10 + 0.8 * b)
+        P.hinge('chest', BACK, 0.8 * b)
+        P.axis('neck', (0, 0, 1), -6)
+        P.hinge('head', FWD, 3)
+        for sd in 'LR':
+            P.hinge('thigh.' + sd, (side_sign(sd), 0, 0), 4)
+        P.hinge('thigh.L', FWD, 6); P.hinge('thigh.R', FWD, -5)
+        return P
+    acts.append(make_action(arm, 'Aim', [(0, aim(0)), (15, aim(1)), (30, aim(0))], 30))
+    return acts
+
+
+# ------------------------------------------------------------------ build
+def build(kind):
+    C.reset(); C._MATS.clear()
+    sc = bpy.context.scene; sc.render.fps = FPS
+    M = make_mats(kind)
+    body, mi = body_mesh(kind, M)
+    head, hair, eyes = head_mesh(M, mi)
+    shoes = [shoe_mesh(M, 1), shoe_mesh(M, -1)]
+    extra = []
+    if kind == 'doctor':
+        extra.append(skirt_mesh(M, body))
+        rib = ribbons(body, M)
+    else:
+        rib = ribbons(body, M, kind)
+    arm = build_armature()
+    # main body: automatic (bone heat) weights
+    C.set_active(body); body.select_set(True)
+    arm.select_set(True); bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.parent_set(type='ARMATURE_AUTO')
+    # rigid / analytic weights for accessory meshes
+    headparts = C.join([head, hair] + eyes, 'headparts')
+    rigid_weights(headparts, [('head', lambda p: clamp01((p[1] - 1.545) / 0.05) + 1e-4), ('neck', lambda p: clamp01((1.595 - p[1]) / 0.05))])
+    for sh, s in zip(shoes, 'LR'):
+        rigid_weights(sh, [('foot.' + s, lambda p: 1.0 if p[2] > -0.0 else 0.6), ('shin.' + s, lambda p: 0.0 if p[2] > 0.0 else 0.4 * clamp01((p[1] - 0.06) / 0.05))])
+    for r in rib:
+        copy_weights(body, r)
+    extra += rib
+    skirts = [o for o in extra if o.name.startswith('skirt')]
+    for sk in skirts:
+        def wl(p, s):
+            sg = 1 if s == 'L' else -1
+            h = clamp01((1.0 - p[1]) / 0.40)
+            side = clamp01(0.5 + sg * p[0] / 0.08)
+            front = 0.9 if p[2] > 0.0 else 0.55
+            return h * front * side
+        rigid_weights(sk, [('hips', lambda p: 1.0 - clamp01((1.0 - p[1]) / 0.40) * (0.9 if p[2] > 0 else 0.55)),
+                           ('thigh.L', lambda p: wl(p, 'L')), ('thigh.R', lambda p: wl(p, 'R'))])
+    parts = [body, headparts] + shoes + extra
+    for o in parts[1:]:
+        o.parent = arm
+        m = o.modifiers.new('arm', 'ARMATURE'); m.object = arm
+    # merge everything into one skinned mesh
+    mesh = C.join(parts, 'ped' if kind != 'doctor' else 'doctor')
+    C.set_active(mesh)
+    bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=4)
+    bpy.ops.object.vertex_group_normalize_all(group_select_mode='ALL', lock_active=False)
+    # clean modifiers: keep a single armature modifier
+    for m in list(mesh.modifiers):
+        if m.type == 'ARMATURE' and m.name != mesh.modifiers[0].name:
+            mesh.modifiers.remove(m)
+    mesh.modifiers[0].object = arm
+    arm.name = 'rig'
+    acts = build_actions(arm)
+    tris = C.tri_count(mesh)
+    lo, hi = C.bbox_world([mesh])
+    print('BUILD', kind, 'tris', tris, 'bbox', tuple(round(v, 3) for v in lo), tuple(round(v, 3) for v in hi),
+          'mats', [m.name for m in mesh.data.materials])
+    path = '%s/%s.glb' % (C.OUT_DIR, kind)
+    C.export_glb(path, [mesh, arm])
+    # previews: rest, then mid-walk, run, sit, aim, punch
+    tgt = (0, 0, 0.95)
+    C.preview('%s/%s_rest.png' % (C.PREV_DIR, kind), target=tgt, dist=4.2, azim=-30, elev=10)
+    C.preview('%s/%s_face.png' % (C.PREV_DIR, kind), target=(0, 0, 1.45), dist=1.3, azim=-25, elev=8, size=(600, 600))
+    for an, fr in (('Walk', 4), ('Run', 5), ('Sit', 0), ('Aim', 0), ('Punch', 6), ('Idle', 30)):
+        a = bpy.data.actions[an]
+        for t in arm.animation_data.nla_tracks:
+            t.mute = True
+        arm.animation_data.action = a
+        sc.frame_set(int(fr))
+        C.preview('%s/%s_%s.png' % (C.PREV_DIR, kind, an.lower()), target=tgt, dist=4.2, azim=-60, elev=10, frame=int(fr))
+        arm.animation_data.action = None
+    C.verify(path)
+
+
+if __name__ == '__main__':
+    for k in (ARGS if ARGS and ARGS[0] != 'all' else ['ped', 'doctor']):
+        build(k)

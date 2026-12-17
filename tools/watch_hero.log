@@ -1,0 +1,32 @@
+2026-12-17 18:59:13 İzleniyor: C:/Users/Monster/Desktop/3d modelle/outputs/FINAL_kahraman/kahraman_animasyonlu.glb
+2026-12-17 20:00:45 İzleniyor: C:/Users/Monster/Desktop/3d modelle/outputs/FINAL_kahraman_gercekci/kahraman_animasyonlu.glb
+2026-12-17 20:06:19 İzleniyor: C:/Users/Monster/AppData/Local/Temp/claude/s/104213364176/scratchpad/outtest altındaki en yeni kahraman: C:/Users/Monster/AppData/Local/Temp/claude/s/104213364176/scratchpad/outtest/YENI_kahraman/kahraman_animasyonlu.glb
+2026-12-17 20:06:39 Yeniden üretiliyor: C:/Users/Monster/AppData/Local/Temp/claude/s/104213364176/scratchpad/outtest/YENI_kahraman/kahraman_animasyonlu.glb
+2026-12-17 20:06:53   ATILDI Icosphere
+2026-12-17 20:06:53   BOY 1.919 olcek 0.8961 taban -0.016
+2026-12-17 20:06:53   YENI BOY 1.72 taban 0.0 arm [1.0, 1.0, 1.0]
+2026-12-17 20:06:53   ZEMIN Idle 0.039
+2026-12-17 20:06:53   ZEMIN Walk 0.066
+2026-12-17 20:06:53   ZEMIN Run 0.0
+2026-12-17 20:06:53   ZEMIN Aim 0.0
+2026-12-17 20:06:53   ZEMIN Punch 0.0
+2026-12-17 20:06:53   ZEMIN Dead -0.072
+2026-12-17 20:06:53 TAMAM EXPORTED C:/Users/Monster/Desktop/acilde-bir-gun/models/gta/hero.glb 3001644 ['Run', 'Walk', 'Jump', 'Idle', 'Aim', 'Punch', 'Sit', 'CarEnter', 'CarExit', 'Dead', 'Fall']
+2026-12-17 20:09:03 Yeni kahraman klasörü: C:/Users/Monster/AppData/Local/Temp/claude/s/104213364176/scratchpad/outtest/FINAL_kahraman_v3
+2026-12-17 20:09:23 Dosya hâlâ yazılıyor, bekleniyor… (FINAL_kahraman_v3, 22054148 bayt)
+2026-12-17 20:09:43 Yeniden üretiliyor: C:/Users/Monster/AppData/Local/Temp/claude/s/104213364176/scratchpad/outtest/FINAL_kahraman_v3/kahraman_animasyonlu.glb
+2026-12-17 20:09:55   ATILDI Icosphere
+2026-12-17 20:09:55   BOY 1.919 olcek 0.8961 taban -0.016
+2026-12-17 20:09:55   YENI BOY 1.72 taban 0.0 arm [1.0, 1.0, 1.0]
+2026-12-17 20:09:55   ZEMIN Idle 0.039
+2026-12-17 20:09:55   ZEMIN Walk 0.066
+2026-12-17 20:09:55   ZEMIN Run 0.0
+2026-12-17 20:09:55   ZEMIN Aim 0.0
+2026-12-17 20:09:55   ZEMIN Punch 0.0
+2026-12-17 20:09:55   ZEMIN Dead -0.072
+2026-12-17 20:09:55 TAMAM EXPORTED C:/Users/Monster/Desktop/acilde-bir-gun/models/gta/hero.glb 3001644 ['Run', 'Walk', 'Jump', 'Idle', 'Aim', 'Punch', 'Sit', 'CarEnter', 'CarExit', 'Dead', 'Fall']
+2026-12-17 20:12:35 Yeni kahraman klasörü: C:/Users/Monster/AppData/Local/Temp/claude/s/104213364176/scratchpad/outtest/BOZUK_kahraman
+2026-12-17 20:12:55 Yeniden üretiliyor: C:/Users/Monster/AppData/Local/Temp/claude/s/104213364176/scratchpad/outtest/BOZUK_kahraman/kahraman_animasyonlu.glb
+2026-12-17 20:12:58 HATA (kod 1): Error: Bad GLB: file size doesn't match | Traceback (most recent call last): | RuntimeError: Error: Bad GLB: file size doesn't match | Error: script failed, file: 'C:\Users\Monster\Desktop\acilde-bir-gun\tools\blender\hero.py', exiting.
+2026-12-17 20:12:58 Önceki hero.glb geri yüklendi.
+2026-12-17 20:13:57 İzleniyor: C:/Users/Monster/Desktop/3d modelle/outputs altındaki en yeni kahraman: C:/Users/Monster/Desktop/3d modelle/outputs/FINAL_kahraman_gercekci/kahraman_animasyonlu.glb

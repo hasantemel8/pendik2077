@@ -1,0 +1,662 @@
+{
+ "Doktor! Nöbet nasıl gidiyor? Baba selam söyledi. Ayın on beşi geçti, iki milyonun faizi işliyor.": {
+  "f": "sedat_50dd003e.mp3",
+  "who": "sedat"
+ },
+ "Biliyoruz. O yüzden sana kolay bir iş ayarladık. Liman konteynerlerinde bir çanta var; al, Köprü altına getir.": {
+  "f": "sedat_b086fe2f.mp3",
+  "who": "sedat"
+ },
+ "Arabanın torpidosuna bir tabanca koydum, 24 mermi. Liman'ın çocukları bu aralar huysuz.": {
+  "f": "sedat_0fb691de.mp3",
+  "who": "sedat"
+ },
+ "Helal doktor. Kaptan'ın adamlarını da gördük, merak etme. Baba bundan 25 bin düştü.": {
+  "f": "sedat_92f938f6.mp3",
+  "who": "sedat"
+ },
+ "Hastaneye dön, önlüğünü giy. Bizim ihtiyacımız olacak.": {
+  "f": "sedat_611f3987.mp3",
+  "who": "sedat"
+ },
+ "Çocuğu kurtardın doktor. Baba bunu unutmaz.": {
+  "f": "sedat_333885ee.mp3",
+  "who": "sedat"
+ },
+ "Ameliyata aldılar, yaşayacak diyorlar. Sağ ol doktor.": {
+  "f": "sedat_773a2e21.mp3",
+  "who": "sedat"
+ },
+ "Hâlâ kanıyor… Bir şey yapın!": {
+  "f": "sedat_66157ec4.mp3",
+  "who": "sedat"
+ },
+ "Şimdi bir şey daha var. Kayıtlara \"inşaatta düştü, demir saplandı\" yazacaksın. Polis bu kapıdan girmeyecek.": {
+  "f": "sedat_6702e38e.mp3",
+  "who": "sedat"
+ },
+ "Akıllı doktor. Baba bundan 50 bin daha düştü.": {
+  "f": "sedat_5fdb5695.mp3",
+  "who": "sedat"
+ },
+ "Hata yaptın doktor. Babanın canı sıkıldı.": {
+  "f": "sedat_a5a706b3.mp3",
+  "who": "sedat"
+ },
+ "Bakkal Nuri üç aydır ödemiyor. Mavi arabasıyla Tevfik İleri'de dolaşıyor. Durdur, parayı al.": {
+  "f": "sedat_438baa0c.mp3",
+  "who": "sedat"
+ },
+ "Borcun da doktor değil.": {
+  "f": "sedat_3159fe9d.mp3",
+  "who": "sedat"
+ },
+ "Ne yaptın doktor?! Ölüden borç tahsil edilmez!": {
+  "f": "sedat_efaef703.mp3",
+  "who": "sedat"
+ },
+ "Neyse… Kartal'a \"Nuri kaza geçirdi\" deriz. Mahalle de ders almış olur. Borcundan 20 bin düşüyorum.": {
+  "f": "sedat_74c364bd.mp3",
+  "who": "sedat"
+ },
+ "İşte böyle doktor. Paranın 8 binini al, baba 40 bin daha düştü.": {
+  "f": "sedat_c05396b5.mp3",
+  "who": "sedat"
+ },
+ "Doktor, birisi depoyu polise ötmüş! Sabah baskın var. Gece git, yak orayı. Tankerin deposunu vur, gerisini ateş halleder.": {
+  "f": "sedat_31584e83.mp3",
+  "who": "sedat"
+ },
+ "Kaptan bizim rakı deposunu bastı, adamlarını koydu. Baba \"ya geri al ya yak\" diyor. Tankeri vur, her şey yansın.": {
+  "f": "sedat_b5e3d4fc.mp3",
+  "who": "sedat"
+ },
+ "Duman Kartal Tepe'den görünüyor. Baba 150 bin düştü!": {
+  "f": "sedat_eb38d7d7.mp3",
+  "who": "sedat"
+ },
+ "Ferhat yaşıyor, ötekiler de kurtulacak diyorlar. Kaptan bizim adamların yemeğine böcek ilacı katmış.": {
+  "f": "sedat_2fea58ab.mp3",
+  "who": "sedat"
+ },
+ "Ferhat'ı yoğun bakıma almışlar… Kaptan yemeğe zehir katmış.": {
+  "f": "sedat_151082a4.mp3",
+  "who": "sedat"
+ },
+ "Baba seni görmek istiyor. Pendik Millet Bahçesi, gece yarısı. Yalnız gel.": {
+  "f": "sedat_ce4bfae6.mp3",
+  "who": "sedat"
+ },
+ "Doktor! Baba limanda olduğunu duydu. O koliler Kaptan'ı bitirir: bize getir, rakipten kurtuluruz, borcun da erir.": {
+  "f": "sedat_84d95bbc.mp3",
+  "who": "sedat"
+ },
+ "Baba memnun. Kaptan'ın elinde artık koz kalmadı.": {
+  "f": "sedat_0f2f43a6.mp3",
+  "who": "sedat"
+ },
+ "Doktor, Komiser Aylin'le çok sık görüşüyorsun. Kardeşin Arda şimdi bizimle. Merak etme, nakli kimin parasıyla olduğunu ona anlattık.": {
+  "f": "kartal_05f15904.mp3",
+  "who": "kartal"
+ },
+ "Doktor, vade doldu. Kardeşin Arda bizim misafirimiz. Karaciğerini kimin parasıyla aldığını hatırlasın diye.": {
+  "f": "kartal_96dc7498.mp3",
+  "who": "kartal"
+ },
+ "Ne yaparsın doktor? Dikiş mi atarsın? Köprü altına gel. Yalnız gel. Ya parayı ya da Kaptan'ın başını getir.": {
+  "f": "kartal_9f4c5f9a.mp3",
+  "who": "kartal"
+ },
+ "Gel doktor, gel. Millet Bahçesi'nde, havuzun başındayım.": {
+  "f": "kartal_1937b513.mp3",
+  "who": "kartal"
+ },
+ "Doktor… Komiser Aylin'le kahve içmişsin. Depoyu da sen ötmüşsün.": {
+  "f": "kartal_b1da1467.mp3",
+  "who": "kartal"
+ },
+ "Ben sana kardeşinin hayatını verdim. Sen bana ihanet. Çocuklar, doktoru emekliye ayırın.": {
+  "f": "kartal_4e94d542.mp3",
+  "who": "kartal"
+ },
+ "Doktor, sana güvendim. Ama Kaptan'ın adamları \"doktor bizimle konuşuyor\" diyor.": {
+  "f": "kartal_245cbcbd.mp3",
+  "who": "kartal"
+ },
+ "Belki. Ama Kartal riski sevmez. Çocuklar…": {
+  "f": "kartal_b194f5ec.mp3",
+  "who": "kartal"
+ },
+ "Komiser Aylin Demir. Bildiriminiz bana ulaştı doktor. Kaynarca'da bu ay dördüncü kurşun yarası… İleride konuşacağız.": {
+  "f": "aylin_7ba8783e.mp3",
+  "who": "aylin"
+ },
+ "Doktor, bu hafta Pendik'te beş metanol vakası, iki ölüm. Rakı Kaynarca'dan çıkıyor diyorlar.": {
+  "f": "aylin_28f7ddc3.mp3",
+  "who": "aylin"
+ },
+ "Kaynarca da Kartal Cemil demek. Sizin nöbetlerinizde arka kapıdan gelip kayda girmeyen yaralılar… Sedat \"Sakal\"ın arabası gece üçte otoparkınızdaydı.": {
+  "f": "aylin_b438c7f6.mp3",
+  "who": "aylin"
+ },
+ "Sizi tutuklamaya gelmedim doktor. Şimdilik. Ama Kartal'ın rakısı insanları kör ediyorsa, bunu durdurabilecek tek tanık sizsiniz.": {
+  "f": "aylin_16fa3c63.mp3",
+  "who": "aylin"
+ },
+ "Bir şey biliyorsanız şimdi söyleyin. Sonra suç ortaklığı olur.": {
+  "f": "aylin_30c45d60.mp3",
+  "who": "aylin"
+ },
+ "Teşekkürler. Yarın sabah baskın var. Bu konuşma hiç yapılmadı.": {
+  "f": "aylin_f8a925e3.mp3",
+  "who": "aylin"
+ },
+ "Peki doktor. Ama siz de biliyorsunuz ki o depo yanmadıkça ölümler sürecek.": {
+  "f": "aylin_765a47fb.mp3",
+  "who": "aylin"
+ },
+ "Depo yanmış doktor. Delil de gitti. Kimin yaptığını sormayacağım… şimdilik.": {
+  "f": "aylin_4bbdceaa.mp3",
+  "who": "aylin"
+ },
+ "Doktor! Köprü altından silah sesi ihbarı geldi, ekiple hemen çıktım. Yerdekiler Kartal'ın adamları… Kardeşinizi tek başınıza mı kurtardınız?": {
+  "f": "aylin_16a6789b.mp3",
+  "who": "aylin"
+ },
+ "Kartal bunu yanına bırakmaz, Arda'yı yine arar. Onu ekip arabamla tanık koruma evine götüreceğim; adresini benden başka kimse bilmeyecek.": {
+  "f": "aylin_7306cc22.mp3",
+  "who": "aylin"
+ },
+ "Sizinle Kartal arasında tek bir bağ kaldı: imzaladığınız o borç senedi. Senedi bulursanız ifadenizle birlikte onu içeri alırız.": {
+  "f": "aylin_73f34377.mp3",
+  "who": "aylin"
+ },
+ "Doktor, otobüsü sıkıştıran kamyon Kaptan'ın nakliye şirketine ait çıktı. Kaza değil, rakı kaçırırken devrilmişler.": {
+  "f": "aylin_b7ee699e.mp3",
+  "who": "aylin"
+ },
+ "Doktor, bu gece limanda operasyon var. Kaptan'ın konteynerinde kaçak ilaç olduğunu biliyoruz: sahte insülin, sahte antibiyotik.": {
+  "f": "aylin_7895a916.mp3",
+  "who": "aylin"
+ },
+ "İçeride bir doktor gözü lazım. Kutuları tanıyacak birini arıyorum. Ekibim arkanda olacak.": {
+  "f": "aylin_b0f52728.mp3",
+  "who": "aylin"
+ },
+ "İyi iş doktor! Takviye geliyor, onlar da… Dikkat, ikinci grup sağdan!": {
+  "f": "aylin_6bc48c11.mp3",
+  "who": "aylin"
+ },
+ "Bu delil için teşekkürler doktor. Kaptan'ın şirketi mühürlendi.": {
+  "f": "aylin_24345acb.mp3",
+  "who": "aylin"
+ },
+ "Koliler kayboldu doktor. Kime verdiğinizi tahmin edebiliyorum.": {
+  "f": "aylin_17f227bb.mp3",
+  "who": "aylin"
+ },
+ "Doktor, telsizden duydum. Millet Bahçesi'nde çatışma… Yaşıyorsan iyi. Kaptan bu gece Kartal'ı vurmaya gidiyor, haberin olsun.": {
+  "f": "aylin_2dbab812.mp3",
+  "who": "aylin"
+ },
+ "Doktor, kapıdayım. Kartal'ın defterleri ve bu çocuklar… hepsini bana teslim edersen bu iş burada biter. Etmezsen bu kapıdan bir daha giremem.": {
+  "f": "aylin_d5805833.mp3",
+  "who": "aylin"
+ },
+ "Hepiniz tutuklusunuz. Doktor, ifadeniz yarın saat dokuzda.": {
+  "f": "aylin_c568c670.mp3",
+  "who": "aylin"
+ },
+ "Yanlış tarafı seçtiniz doktor. Bu dosya kapanmadı.": {
+  "f": "aylin_b8e63fc8.mp3",
+  "who": "aylin"
+ },
+ "Sedat, kardeşimin nakli için aldım o parayı. Ödeyeceğim, söz verdim.": {
+  "f": "deniz_0c7511c7.mp3",
+  "who": "deniz"
+ },
+ "Ben sadece kuryeyim…": {
+  "f": "deniz_c77a14bc.mp3",
+  "who": "deniz"
+ },
+ "Geliyorum. Monitöre bağlayın, iki geniş damar yolu açın.": {
+  "f": "deniz_08b29ecb.mp3",
+  "who": "deniz"
+ },
+ "Ben doktorum Sedat, tahsildar değil!": {
+  "f": "deniz_c901d701.mp3",
+  "who": "deniz"
+ },
+ "Bitti… Şimdi kaybolmam lazım.": {
+  "f": "deniz_b185c54a.mp3",
+  "who": "deniz"
+ },
+ "Arda mı? Geliyorum. Takrolimus düzeyini ve böbrek fonksiyonlarını hemen çalışın.": {
+  "f": "deniz_4cae3fed.mp3",
+  "who": "deniz"
+ },
+ "Hastanenin müşterileri, takılma. Sen ilacını değiştir, yarın nakil polikliniğine git. Gece dışarı çıkma.": {
+  "f": "deniz_ab2d3fd2.mp3",
+  "who": "deniz"
+ },
+ "Ona dokunursan…": {
+  "f": "deniz_05112801.mp3",
+  "who": "deniz"
+ },
+ "Sen yaşa diye. Gerisini ben hallederim.": {
+  "f": "deniz_1cb7be96.mp3",
+  "who": "deniz"
+ },
+ "Önce seni güvenli bir yere götürelim. Sonra konuşuruz.": {
+  "f": "deniz_04fe95e9.mp3",
+  "who": "deniz"
+ },
+ "Arda'yı kaçırmışlardı Komiser. Başka çarem yoktu.": {
+  "f": "deniz_419e51e7.mp3",
+  "who": "deniz"
+ },
+ "Hasta yaşarsa ifade verir. Ama önce yaşaması lazım.": {
+  "f": "deniz_f2e38128.mp3",
+  "who": "deniz"
+ },
+ "Hastalarıma sahte ilaç mı satıyorlar… Geliyorum.": {
+  "f": "deniz_25596360.mp3",
+  "who": "deniz"
+ },
+ "Bu insülin kalemlerinin seri numarası yok… soğuk zincir hiç görmemiş. Bunlar çocuklara gidecekti.": {
+  "f": "deniz_5974379a.mp3",
+  "who": "deniz"
+ },
+ "Burada herkes sadece hasta. Ece, şekere bak, damar yolu açalım.": {
+  "f": "deniz_3ba1570f.mp3",
+  "who": "deniz"
+ },
+ "İnsanlar ölüyordu Cemil Bey! Sahte rakınız çocukları kör ediyordu!": {
+  "f": "deniz_40c75052.mp3",
+  "who": "deniz"
+ },
+ "Yalan! Ben sizin için yaralı diktim, depo yaktım!": {
+  "f": "deniz_060fe26a.mp3",
+  "who": "deniz"
+ },
+ "Hasta hasta. Hazırlayın, geliyorum.": {
+  "f": "deniz_0bae114a.mp3",
+  "who": "deniz"
+ },
+ "Saat 03.47. Kartal Cemil Baran… vefat etti.": {
+  "f": "deniz_639fe5ff.mp3",
+  "who": "deniz"
+ },
+ "Bir gün bana teşekkür edeceksin Ozan. Yaşarsan.": {
+  "f": "deniz_ad53ce69.mp3",
+  "who": "deniz"
+ },
+ "Okursun Ozan. Ben söz veriyorum.": {
+  "f": "deniz_f6de844d.mp3",
+  "who": "deniz"
+ },
+ "Benim değil Serkan. Onların.": {
+  "f": "deniz_0ac5f068.mp3",
+  "who": "deniz"
+ },
+ "Veririm Ozan. Anatomiyle başlarız. Ama önce bu hayattan çıkman lazım.": {
+  "f": "deniz_97695ab3.mp3",
+  "who": "deniz"
+ },
+ "Kimseye söyleme Ozan. Geliyorum.": {
+  "f": "deniz_f75a129d.mp3",
+  "who": "deniz"
+ },
+ "Bana bak Ozan, bana bak! Bastırıyorum, nefes al!": {
+  "f": "deniz_108fc542.mp3",
+  "who": "deniz"
+ },
+ "Ozan? Ozan!": {
+  "f": "deniz_0c1b9fed.mp3",
+  "who": "deniz"
+ },
+ "Ozan bana bunu göstermek için çağırdı. Tunç bize yalan söylüyormuş. Ve bunu bilen tek kişi Ozan'dı.": {
+  "f": "deniz_bb56e2e9.mp3",
+  "who": "deniz"
+ },
+ "Burak, kal benimle! Burak!": {
+  "f": "deniz_0512d109.mp3",
+  "who": "deniz"
+ },
+ "Ben gidiyorum. Sen çocuklarının yanında kal Serkan.": {
+  "f": "deniz_6a9c6df3.mp3",
+  "who": "deniz"
+ },
+ "Mert, nefes al. Ben buradayım.": {
+  "f": "deniz_112ec060.mp3",
+  "who": "deniz"
+ },
+ "Bekle Serkan! Tek başına gitme, geliyorum!": {
+  "f": "deniz_1159d047.mp3",
+  "who": "deniz"
+ },
+ "Söyleyeceğim Serkan. Söz.": {
+  "f": "deniz_11266d71.mp3",
+  "who": "deniz"
+ },
+ "Neden Tunç? Neden hepsi?": {
+  "f": "deniz_765faebc.mp3",
+  "who": "deniz"
+ },
+ "Ozan sana abi derdi Tunç.": {
+  "f": "deniz_b1dae918.mp3",
+  "who": "deniz"
+ },
+ "Göğsümden… geçti… ben doktorum, biliyorum… çok vaktim yok…": {
+  "f": "deniz_1fc3f1cb.mp3",
+  "who": "deniz"
+ },
+ "Hiçbir hesap tutmaz Tunç. Bu hayatta hiçbiri.": {
+  "f": "deniz_54611191.mp3",
+  "who": "deniz"
+ },
+ "Ozan… Burak… Mert… Serkan… Kartal… Geliyorum…": {
+  "f": "deniz_e7e58e92.mp3",
+  "who": "deniz"
+ },
+ "mert": {
+  "f": "serkan_a771da5d.mp3",
+  "who": "serkan"
+ },
+ "ozan": {
+  "f": "serkan_94eef9c1.mp3",
+  "who": "serkan"
+ },
+ "burak": {
+  "f": "serkan_39109a5b.mp3",
+  "who": "serkan"
+ },
+ "tunc": {
+  "f": "serkan_be6f0c53.mp3",
+  "who": "serkan"
+ },
+ "Babam… Bizi sokaktan o aldı doktor. Hepimizi.": {
+  "f": "serkan_fec84e53.mp3",
+  "who": "serkan"
+ },
+ "Abi. Yarın öğlen cenaze var, Kaynarca'da. Yanımızda ol.": {
+  "f": "serkan_83438d5c.mp3",
+  "who": "serkan"
+ },
+ "Abi, cenaze Kaynarca'da. Gel, yanımızda dur.": {
+  "f": "serkan_8dd19a84.mp3",
+  "who": "serkan"
+ },
+ "Babamın mezarına ilk toprağı ben attım. On iki yaşındaydım ilk gördüğümde. Ekmek almıştı bana.": {
+  "f": "serkan_4b5b579b.mp3",
+  "who": "serkan"
+ },
+ "Önce bir nefes alalım Tunç. Abi, iyi misin? Elin kanıyor.": {
+  "f": "serkan_62667509.mp3",
+  "who": "serkan"
+ },
+ "Daha on dokuz yaşındaydı… Daha bıyığı yeni çıkıyordu…": {
+  "f": "serkan_d555d048.mp3",
+  "who": "serkan"
+ },
+ "Telefonu kapalı. Evinde değil. Kaçtı.": {
+  "f": "serkan_112ae5c1.mp3",
+  "who": "serkan"
+ },
+ "Abi, Tunç sanayide Kaptan'ın eski deposuna paralı adam toplamış diyorlar. Gidiyoruz.": {
+  "f": "serkan_480663e5.mp3",
+  "who": "serkan"
+ },
+ "Burak telefonu açmıyor… Abi, Burak!": {
+  "f": "serkan_c6c9a313.mp3",
+  "who": "serkan"
+ },
+ "Burak hayatında üç kelimeden fazla konuşmazdı. Son sözü bile bizim içindi.": {
+  "f": "serkan_f3267edc.mp3",
+  "who": "serkan"
+ },
+ "Mert, sakın tek başına…": {
+  "f": "serkan_40ac9f2d.mp3",
+  "who": "serkan"
+ },
+ "Abi, Mert gitti! \"Tunç'un yerini buldum\" dedi, Tavşantepe'ye tek başına gitti!": {
+  "f": "serkan_397d4231.mp3",
+  "who": "serkan"
+ },
+ "Abi… Tunç aradı. Millet Bahçesi'nde konuşalım diyor, \"aramızda kalsın\" diyor. Çocukları bacanağa bıraktım. Bu işi bitireceğim.": {
+  "f": "serkan_78d0e2a9.mp3",
+  "who": "serkan"
+ },
+ "Geç kaldın abi… Ama iyi ki geldin…": {
+  "f": "serkan_5d4740b0.mp3",
+  "who": "serkan"
+ },
+ "Tunç… \"Pendik'in tek sahibi ben olacağım\" dedi… \"Siz hep fazlaydınız\" dedi…": {
+  "f": "serkan_1aa50e58.mp3",
+  "who": "serkan"
+ },
+ "Kızım Elif ilkokula başladı… oğlum Emir yürümeyi yeni öğrendi… onlara… babanız bir doktorun kollarında öldü de… güzel bir şey söyle…": {
+  "f": "serkan_5b70dbcb.mp3",
+  "who": "serkan"
+ },
+ "Kaptan'ın adamları. Hepsini tek tek…": {
+  "f": "mert_1c956a72.mp3",
+  "who": "mert"
+ },
+ "Bana da ilk silahı o vermişti. \"Kimseyi korkutmak için değil, kimse seni korkutmasın diye\" demişti.": {
+  "f": "mert_817b4b93.mp3",
+  "who": "mert"
+ },
+ "Cenazede! Cenazede ateş açtılar ya!": {
+  "f": "mert_895535e7.mp3",
+  "who": "mert"
+ },
+ "Ozan, bırak. Tunç olmasa elimizde bir kuruş olmazdı.": {
+  "f": "mert_54091ae2.mp3",
+  "who": "mert"
+ },
+ "OZAN! Kim yaptı bunu?! KİM?!": {
+  "f": "mert_17f8ef74.mp3",
+  "who": "mert"
+ },
+ "Hayır… Tunç bizim kardeşimiz… Hayır!": {
+  "f": "mert_2000f040.mp3",
+  "who": "mert"
+ },
+ "Dikkat et Burak. Bir kardeş daha kaybedemem.": {
+  "f": "mert_ba1c35ee.mp3",
+  "who": "mert"
+ },
+ "Tunç burada değil! Bizi buraya o çekti!": {
+  "f": "mert_00c787b7.mp3",
+  "who": "mert"
+ },
+ "Ben o adamı kendi ellerimle bulacağım.": {
+  "f": "mert_dd915ad3.mp3",
+  "who": "mert"
+ },
+ "Abi… haha… bu sefer… pek deli değilmişim…": {
+  "f": "mert_e6b49407.mp3",
+  "who": "mert"
+ },
+ "Beni ilk o dövdü biliyor musun… Tunç… on dört yaşında… sonra kardeş olduk…": {
+  "f": "mert_a4108af1.mp3",
+  "who": "mert"
+ },
+ "Serkan'a söyle… çocukları… alıp gitsin… bu şehirden…": {
+  "f": "mert_30593cba.mp3",
+  "who": "mert"
+ },
+ "Elinden geleni yaptın abi. Gördüm, yaptın.": {
+  "f": "ozan_f0a4b5d6.mp3",
+  "who": "ozan"
+ },
+ "Abi… sen de mi?": {
+  "f": "ozan_b89e3a92.mp3",
+  "who": "ozan"
+ },
+ "Abi! Bize abi dedirttin ya, bitti, artık kaçış yok.": {
+  "f": "ozan_15fd6a1d.mp3",
+  "who": "ozan"
+ },
+ "Ben tıp okuyacaktım abi. Baba söz vermişti, dershane parasını o verecekti.": {
+  "f": "ozan_3c43ca2b.mp3",
+  "who": "ozan"
+ },
+ "Tunç abi her şeyin fiyatını bilir abi. Bir gün bize de öğretecek.": {
+  "f": "ozan_a70a262e.mp3",
+  "who": "ozan"
+ },
+ "Yüz bin mi? Konteynerdeki mal dört yüz bin eder demiştin ya Tunç abi…": {
+  "f": "ozan_4238822d.mp3",
+  "who": "ozan"
+ },
+ "…Tamam abi.": {
+  "f": "ozan_1bf2d274.mp3",
+  "who": "ozan"
+ },
+ "Abi, bir şey diyeceğim. Ben bu işi bırakıp tıbbiyeye girersem… sen bana ders verir misin?": {
+  "f": "ozan_fa78f56f.mp3",
+  "who": "ozan"
+ },
+ "Çıkacağım abi. Son bir iş daha.": {
+  "f": "ozan_66b11954.mp3",
+  "who": "ozan"
+ },
+ "Abi… Tunç'un defterini buldum. Limandan dört yüz değil, yedi yüz bin almış. Bize yalan söylemiş. Mert'e söyleyemedim, inanmaz.": {
+  "f": "ozan_9438b942.mp3",
+  "who": "ozan"
+ },
+ "Sahildeki eski iskeleye gel, kimse yok orada. Defteri sana göstereyim.": {
+  "f": "ozan_e8fe0085.mp3",
+  "who": "ozan"
+ },
+ "Abi… sırtım… yanıyor…": {
+  "f": "ozan_c655e787.mp3",
+  "who": "ozan"
+ },
+ "Defter… cebimde… Tunç… Tunç biliyordu buraya geleceğimi…": {
+  "f": "ozan_ed315f10.mp3",
+  "who": "ozan"
+ },
+ "Tıbbiyeye… girecektim abi… sen… ders verecektin…": {
+  "f": "ozan_9e407704.mp3",
+  "who": "ozan"
+ },
+ "Geliyorlar. Üç araba.": {
+  "f": "burak_177495fb.mp3",
+  "who": "burak"
+ },
+ "Alıcı tek başına gelmedi.": {
+  "f": "burak_36e184c3.mp3",
+  "who": "burak"
+ },
+ "Cebinde defter var. Tunç'un el yazısı.": {
+  "f": "burak_1395746e.mp3",
+  "who": "burak"
+ },
+ "Bulacağız.": {
+  "f": "burak_a5be7e17.mp3",
+  "who": "burak"
+ },
+ "Ben arkadan dolaşacağım. Tac Mahal tarafından. Tek başıma daha sessiz olurum.": {
+  "f": "burak_2b1f7995.mp3",
+  "who": "burak"
+ },
+ "Abi… geldin…": {
+  "f": "burak_9e633fb1.mp3",
+  "who": "burak"
+ },
+ "Tunç… arkamdaydı… \"Sen hep fazla sessizdin Burak\" dedi… gülümsedi…": {
+  "f": "burak_2cbaac03.mp3",
+  "who": "burak"
+ },
+ "Mert'e söyle… tek başına gitmesin…": {
+  "f": "burak_78484aa1.mp3",
+  "who": "burak"
+ },
+ "Sakin Mert. Önce baba, sonra hesap. Doktor… Baba sana güvenirdi. Artık bizim abimiz sensin. Borcun da yok, defterler de bizde.": {
+  "f": "tunc_6b226055.mp3",
+  "who": "tunc"
+ },
+ "Kaptan'ın adamları da gelecekmiş diyorlar. Silahını unutma abi.": {
+  "f": "tunc_a2f9e6de.mp3",
+  "who": "tunc"
+ },
+ "Bu iş artık para işi değil, onur işi. Ama para da lazım. Limandaki işlerini biz alacağız.": {
+  "f": "tunc_57b93162.mp3",
+  "who": "tunc"
+ },
+ "Abi, limanda Kaptan'ın bıraktığı bir iş var: konteyner, mal, alıcı. Gece teslim. Ben pazarlığı yaparım, siz arkamı kollayın.": {
+  "f": "tunc_55089c74.mp3",
+  "who": "tunc"
+ },
+ "Para çantası bende. Siz etrafı tutun.": {
+  "f": "tunc_2c8e6750.mp3",
+  "who": "tunc"
+ },
+ "Mal bizde, para bizde. Payları ben dağıtırım: herkese yüz bin.": {
+  "f": "tunc_5ff0e158.mp3",
+  "who": "tunc"
+ },
+ "Masraflar var Ozan. Polise, limana, şoföre… Sen hesabı bana bırak.": {
+  "f": "tunc_e6406116.mp3",
+  "who": "tunc"
+ },
+ "Abi. Kalan iki kişiyiz. Eski tersane, gece yarısı. Tek gel.": {
+  "f": "tunc_ee287df4.mp3",
+  "who": "tunc"
+ },
+ "Para abi. Hep paraydı. Onlar kardeşlik diye ağladı, ben hesap yaptım. Gel, bitirelim.": {
+  "f": "tunc_c7b1b8ee.mp3",
+  "who": "tunc"
+ },
+ "Biliyor musun abi, Ozan'ı ilk vurduğumda elim titredi. Burak'ta titremedi. Serkan'da hiç.": {
+  "f": "tunc_e1c38540.mp3",
+  "who": "tunc"
+ },
+ "Herkes bana abi derdi. Sonra sana demeye başladılar.": {
+  "f": "tunc_a5a2d187.mp3",
+  "who": "tunc"
+ },
+ "İkimiz de… aynı anda… çektik… Ne komik…": {
+  "f": "tunc_5565ed76.mp3",
+  "who": "tunc"
+ },
+ "Abi… Ozan'ın defteri… o hesap… hiç tutmayacaktı zaten…": {
+  "f": "tunc_b3899f79.mp3",
+  "who": "tunc"
+ },
+ "…": {
+  "f": "tunc_2f8ed7fa.mp3",
+  "who": "tunc"
+ },
+ "Doktor, kırmızı alana göğsünden vurulmuş bir genç getirdiler. Yanında takım elbiseli iki adam var, kimseyi yaklaştırmıyorlar!": {
+  "f": "ece_21e01b3d.mp3",
+  "who": "ece"
+ },
+ "Doktor… kardeşin Arda yeşil alanda. Nakil kontrolüne gelmiş ama elleri titriyor, başı ağrıyormuş. Seni sordu.": {
+  "f": "ece_9a5aaab7.mp3",
+  "who": "ece"
+ },
+ "Doktor! E-5'te otobüs devrildi, beş yaralı aynı anda kapıda. Triyajı sen yap, kimi önce alıyoruz?": {
+  "f": "ece_7361048e.mp3",
+  "who": "ece"
+ },
+ "Doktor, düğünden gelen üçüncü hasta bu! Gözlerinin önünde kar yağıyormuş. Diğer ikisi yoğun bakımda.": {
+  "f": "ece_db7c3d1c.mp3",
+  "who": "ece"
+ },
+ "Doktor! Liman'daki lokantadan beş kişi getirdiler, hepsinin ağzından köpük geliyor, nabızları 40'larda!": {
+  "f": "ece_643a9d8b.mp3",
+  "who": "ece"
+ },
+ "Doktor, Liman çetesinin adamları dokuz yaşında bir kız getirdi. Kusuyor, derin derin soluyor. Babası… Kaptan.": {
+  "f": "ece_3dbd6700.mp3",
+  "who": "ece"
+ },
+ "Doktor! Kartal Cemil'i getirdiler, kasığından vurulmuş, çok kan kaybediyor. Yanında beş adam var, koridoru tuttular, kimseyi yaklaştırmıyorlar.": {
+  "f": "ece_2f3d645d.mp3",
+  "who": "ece"
+ }
+}

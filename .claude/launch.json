@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "pendik2077", "runtimeExecutable": "python", "runtimeArgs": ["C:/Users/Monster/Desktop/acilde-bir-gun/tools/serve.py", "8078"], "port": 8078 }
+  ]
+}

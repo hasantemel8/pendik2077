@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="icon" href="data:,">
+<title>Marvard Acil — İki Hayat</title>
+<meta name="description" content="Pendik'te geçen siberpunk açık dünya tarayıcı oyunu. Hastane, ambulans, kovalamaca.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+} }
+</script>
+<link rel="stylesheet" href="game/style.css">
+</head>
+<body>
+<canvas id="gl" tabindex="0"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="topright">
+    <div id="stars"></div>
+    <div id="money">₺0</div>
+    <div id="weapon">✊ YUMRUK</div>
+  </div>
+  <div id="topleft">
+    <div id="zone">PENDİK</div>
+    <div id="clock">23:40</div>
+  </div>
+  <div id="bars">
+    <div class="bar"><i id="hp"></i></div>
+    <div class="bar armor"><i id="ar"></i></div>
+  </div>
+  <canvas id="minimap" width="220" height="220"></canvas>
+  <div id="speedo" class="hidden"><b id="kmh">0</b><small>KM/S</small><div id="carhp"><i></i></div></div>
+  <div id="mission" class="hidden"><div id="mtitle"></div><div id="mtext"></div><div id="mtimer"></div></div>
+  <div id="prompt" class="hidden"></div>
+  <div id="toasts"></div>
+  <div id="radio" class="hidden"></div>
+  <div id="cross"><i></i><i></i><i></i><i></i><b></b></div>
+  <div id="big" class="hidden"></div>
+</div>
+
+<div id="mapview" class="hidden"><canvas id="bigmap" width="900" height="900"></canvas><div class="maplegend"><b>Sol tık: hedef koy · Sağ tık: kaldır</b> · M: kapat · 🔫 silah bayii · 🏢 emlak · 🚗 galeri · ✈ pist · <span class="c-mis">■</span> görev <span class="c-hosp">■</span> hastane <span class="c-cop">■</span> polis</div></div>
+
+<div id="defib" class="hidden">
+  <div class="dtitle">KOD MAVİ — DEFİBRİLASYON</div>
+  <canvas id="ecg" width="760" height="220"></canvas>
+  <div class="dhelp"><b>BOŞLUK</b> / dokun: imleç yeşil bölgedeyken şok ver · <span id="dshocks"></span></div>
+</div>
+
+<div id="menu">
+  <div class="logo"><span>PENDİK</span><b>2077</b><em>GECE NÖBETİ</em></div>
+  <p class="tag">Pendik'in sokaklarında, acilin floresan ışıkları altında tek kural var: <b>Hipokrat Yemini</b>. Acilin en çılgın doktoru sensin.</p>
+  <button id="play">OYNA</button>
+  <button id="quizBtn" class="alt" disabled>SORU-CEVAP MODU</button>
+  <div class="keys">
+    <div><kbd>W A S D</kbd> yürü / sür</div><div><kbd>Fare</kbd> kamera</div>
+    <div><kbd>Shift</kbd> koş · <kbd>Boşluk</kbd> zıpla / el freni</div><div><kbd>F</kbd> araca bin / in (çal)</div>
+    <div><kbd>Sol tık</kbd> vur / ateş · <kbd>Sağ tık</kbd> nişan</div><div><kbd>1 2 3 4</kbd> yumruk · şok · tabanca · pompalı</div><div><kbd>V</kbd> birinci şahıs (POV)</div><div><kbd>E</kbd> yerden silah al</div>
+    <div><kbd>E</kbd> etkileşim · canlandır</div><div><kbd>H</kbd> korna · <kbd>Q</kbd> radyo · <kbd>M</kbd> harita</div>
+  </div>
+  <div class="small"><span id="loadmsg">Pendik yükleniyor…</span> · <a href="acilde-bir-gun.html">Eski oyun: Acilde Bir Gün</a></div>
+  <div class="small dim">Hayal ürünü bir oyundur; gerçek kurum ve kişilerle resmi bağı yoktur.</div>
+</div>
+
+<div id="touch" class="hidden">
+  <div id="stick"><i></i></div>
+  <div id="tbtns">
+    <button data-k="fire">🔫</button><button data-k="jump">⤒</button>
+    <button data-k="enter">🚗</button><button data-k="act">E</button><button data-k="run">⚡</button>
+  </div>
+</div>
+
+<script type="module" src="game/main.js"></script>
+</body>
+</html>
