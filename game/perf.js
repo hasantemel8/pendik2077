@@ -19,12 +19,15 @@ export function createPerf(G, { renderer, bloom, moon, setDPR }) {
   let hospOn = true, q = null, key = localStorage.getItem('pendik.q') || (matchMedia('(pointer:coarse)').matches ? 'dusuk' : 'orta');
   const setVis = (list, v) => { for (const o of list) o.visible = v; };
 
-  function apply(k, silent) {
+  // byAuto: FPS düşünce otomatik iniş. Gölgeyi KAPATMAZ (kapatmak bütün shader'ları yeniden derletir = saniyelerce donma);
+  // onun yerine gölge haritasını küçültür (derleme gerektirmez), çözünürlüğü/mesafeleri düşürür.
+  function apply(k, silent, byAuto) {
     key = PRESETS[k] ? k : 'orta'; q = PRESETS[key]; localStorage.setItem('pendik.q', key);
+    if (byAuto && q.shadow === 0 && renderer.shadowMap.enabled) q = { ...q, shadow: 512 };
     setDPR(Math.min(devicePixelRatio, q.dpr));
     bloom.enabled = q.bloom;
     const sh = q.shadow > 0;
-    if (renderer.shadowMap.enabled !== sh) { renderer.shadowMap.enabled = sh; G.scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => (m.needsUpdate = true)); }); }
+    if (renderer.shadowMap.enabled !== sh) { renderer.shadowMap.enabled = sh; G.scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => (m.needsUpdate = true)); }); if (!silent && G.hud) G.hud.toast('GRAFİK', 'Gölge ayarı değişti: birkaç saniye takılma olabilir (shader yeniden derleniyor).'); }
     moon.castShadow = sh;
     if (sh && moon.shadow.mapSize.x !== q.shadow) { moon.shadow.mapSize.set(q.shadow, q.shadow); if (moon.shadow.map) { moon.shadow.map.dispose(); moon.shadow.map = null; } }
     G.rainDensity = q.rain;
@@ -61,7 +64,7 @@ export function createPerf(G, { renderer, bloom, moon, setDPR }) {
         const f = el.querySelector('[data-fps]'); if (f) f.textContent = Math.round(fps);
         if (auto && G.started && !G.modal) {
           slow = fps < 32 ? slow + 1 : 0;
-          if (slow >= 2 && key !== 'dusuk') { slow = 0; apply(key === 'yuksek' ? 'orta' : 'dusuk', true); G.hud.toast('GRAFİK', `FPS düştü (${Math.round(fps)}) → kalite ${q.name}. O tuşu ile değiştir.`); }
+          if (slow >= 2 && key !== 'dusuk') { slow = 0; apply(key === 'yuksek' ? 'orta' : 'dusuk', true, true); G.hud.toast('GRAFİK', `FPS düştü (${Math.round(fps)}) → kalite ${q.name}. O tuşu ile değiştir.`); }
         }
       }
       if ((t -= dt) > 0) return; t = 0.25;

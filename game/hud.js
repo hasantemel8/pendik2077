@@ -138,6 +138,14 @@ export function createHUD(G) {
     big(text, sub = '', cls = 'good', dur = 3) { el.big.className = cls; el.big.innerHTML = `${text}<small>${sub}</small>`; bigT = dur; },
     radio(name) { el.radio.textContent = '📻 ' + name; el.radio.classList.remove('hidden'); radioT = 2.5; },
     weapon() { const P = G.player, w = G.WEAPONS[P.weapon]; const m = w.magSize ? (P.mag && P.mag[w.id] != null ? P.mag[w.id] : Math.min(w.magSize, P[w.ammo] || 0)) : null; el.weapon.textContent = w.name + (w.ammo ? (m != null ? ` · ${m} / ${Math.max(0, (P[w.ammo] || 0) - m)}` : ` · ${P[w.ammo]}`) : '') + (P.reloadT > 0 ? ' · DOLDURULUYOR…' : ''); },
+    // şarjör değiştirme göstergesi: nişangâhın altında dolan çubuk + yazı; k=-2 "mermi yok" uyarısı, -1 gizle
+    reloadBar(k) {
+      let r = el.rel; if (!r) { r = el.rel = document.createElement('div'); r.id = 'reloadbar'; r.innerHTML = '<span>ŞARJÖR DEĞİŞİYOR</span><i><b></b></i>'; document.body.appendChild(r); r._b = r.querySelector('b'); r._s = r.querySelector('span'); }
+      if (k === -2) { r._s.textContent = 'MERMİ YOK'; r.className = 'on empty'; r._b.style.width = '0%'; clearTimeout(r._t); r._t = setTimeout(() => { r.className = ''; }, 1400); return; }
+      if (k < 0) { if (r.classList.contains('on') && !r.classList.contains('empty')) r.className = ''; return; }
+      if (!r.classList.contains('on') || r.classList.contains('empty')) { r._s.textContent = 'ŞARJÖR DEĞİŞİYOR'; r.className = 'on'; }
+      r._b.style.width = Math.round(k * 100) + '%';
+    },
     flash() { flashT = 0.3; },
     hitMark(kill) { const b = el.cross.querySelector('b'); if (!b) return; b.className = ''; void b.offsetWidth; b.className = 'hit' + (kill ? ' kill' : ''); },
     headshot() {
@@ -146,17 +154,17 @@ export function createHUD(G) {
     },
     toggleMap(v) { el.mapview.classList.toggle('hidden', !v); },
     update(dt) {
-      const P = G.player;
+      const P = G.player, setT = (e, v) => { if (e && e._t !== v) { e._t = v; e.textContent = v; } };
       let s = ''; for (let i = 0; i < 5; i++) s += `<span class="${i < G.wanted ? 'on' : ''}">★</span>`;
       if (el.stars._w !== G.wanted) { el.stars.innerHTML = s; el.stars._w = G.wanted; }
       shownMoney += (G.money - shownMoney) * Math.min(1, dt * 6); if (Math.abs(G.money - shownMoney) < 1) shownMoney = G.money;
-      el.money.textContent = '₺' + Math.round(shownMoney).toLocaleString('tr-TR');
-      el.hp.style.width = P.hp + '%'; el.ar.style.width = P.armor + '%';
+      setT(el.money, '₺' + Math.round(shownMoney).toLocaleString('tr-TR'));
+      { const hw = Math.round(P.hp * 2) / 2 + '%', aw = Math.round(P.armor * 2) / 2 + '%'; if (el.hp._w !== hw) { el.hp._w = hw; el.hp.style.width = hw; } if (el.ar._w !== aw) { el.ar._w = aw; el.ar.style.width = aw; } }
       const pp = P.craft ? P.craft.pos : P.vehicle ? P.vehicle.pos : P.pos;
-      el.zone.textContent = G.inHospital ? (G.inAcil ? 'MARVARD ACİL · KIRMIZI ALAN' : 'MARVARD ACİL · LOBİ') : G.shop ? G.shop.T.name : (() => { const z = G.world.zoneName(pp.x, pp.z), s = G.world.streetName && G.world.streetName(pp.x, pp.z); return s && !z.includes(s) ? z + ' · ' + s : z; })();
+      setT(el.zone, G.inHospital ? (G.inAcil ? 'MARVARD ACİL · KIRMIZI ALAN' : 'MARVARD ACİL · LOBİ') : G.shop ? G.shop.T.name : (() => { const z = G.world.zoneName(pp.x, pp.z), s = G.world.streetName && G.world.streetName(pp.x, pp.z); return s && !z.includes(s) ? z + ' · ' + s : z; })());
       const min = Math.floor(G.clock) % 60, hr = (23 + Math.floor(G.clock / 60)) % 24;
-      el.clock.textContent = `${G.esnaf ? G.esnaf.dayName() + ' ' : ''}${String(hr).padStart(2, '0')}:${String(min).padStart(2, '0')}  ·  ${G.stats.saved} hayat kurtarıldı${G.esnaf && G.esnaf.health != null ? '  ·  Mahalle sağlığı ' + G.esnaf.health : ''}`;
-      if (P.vehicle) { el.speedo.classList.remove('hidden'); el.kmh.textContent = Math.round(Math.abs(P.vehicle.vf) * 3.6); el.carhp.style.width = Math.max(0, P.vehicle.hp / P.vehicle.spec.hp * 100) + '%'; }
+      setT(el.clock, `${G.esnaf ? G.esnaf.dayName() + ' ' : ''}${String(hr).padStart(2, '0')}:${String(min).padStart(2, '0')}  ·  ${G.stats.saved} hayat kurtarıldı${G.esnaf && G.esnaf.health != null ? '  ·  Mahalle sağlığı ' + G.esnaf.health : ''}`);
+      if (P.vehicle) { el.speedo.classList.remove('hidden'); el.kmh.textContent = Math.round(Math.abs(P.vehicle.vf) * 3.6); { const gv = P.vehicle, ge = el.gear || (el.gear = document.getElementById('gear')); if (ge) { const t = gv.kind === 'moto' ? '' : (gv.gear < 0 ? 'R' : (Math.abs(gv.vf) < 0.3 && !gv.throttle ? 'N' : String(gv.gear))) + (gv.manual ? ' M' : ''); if (ge.textContent !== t) { ge.textContent = t; ge.classList.remove('pop'); void ge.offsetWidth; ge.classList.add('pop'); } } } el.carhp.style.width = Math.max(0, P.vehicle.hp / P.vehicle.spec.hp * 100) + '%'; }
       else el.speedo.classList.add('hidden');
       el.cross.classList.toggle('on', P.weapon > 0 && (!P.vehicle || G.WEAPONS[P.weapon].gun));
       el.cross.style.setProperty('--g', (6 + (P.spread || 0) * 900).toFixed(0) + 'px');
@@ -169,8 +177,9 @@ export function createHUD(G) {
       {
         const sp = P.craft ? Math.min(40, Math.abs(P.craft.speed || 0)) : P.vehicle ? Math.abs(P.vehicle.vf) : 0;
         if (P.craft) G.camYawForMap = -(P.craft.yaw + (G.crafts && G.crafts.oy || 0));
-        drawMap(mctx, 220, pp.x, pp.z, (1.6 - Math.min(0.7, sp / 50) - (P.craft ? 0.35 : 0)) * 1.333, G.camYawForMap + Math.PI, false);
-        if (!el.mapview.classList.contains('hidden')) { const B = G.mapCfg.BIG; drawMap(bctx, B.size, B.cx, B.cz, B.scale, 0, true); }
+        H._mapF = (H._mapF || 0) + 1;   // mini harita 30 Hz yeterli (her kare çizmek ~3-5 ms)
+        if (H._mapF % 2 === 0) drawMap(mctx, 220, pp.x, pp.z, (1.6 - Math.min(0.7, sp / 50) - (P.craft ? 0.35 : 0)) * 1.333, G.camYawForMap + Math.PI, false);
+        if (H._mapF % 2 === 1 && !el.mapview.classList.contains('hidden')) { const B = G.mapCfg.BIG; drawMap(bctx, B.size, B.cx, B.cz, B.scale, 0, true); }
       }
     },
   };

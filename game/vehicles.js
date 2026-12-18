@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { SPECS, vehicleModel, randomPaint, humanModel, randomSkin, skinVehicle } from './assets.js';
 import { clamp, angDiff } from './util.js';
 import { dent, hoodPop, bumperSag, breakLights, clearDamage } from './cardamage.js';
+import { partHit, partsUpdate, repairParts } from './cardparts.js';
 
 const g = 9.81;
 // gerçekçi değerler (oyun için hafif hızlandırılmış). kütle kg, tork Nm, mu sürtünme
@@ -73,7 +74,16 @@ export class Vehicle {
   get vf() { return this.vx * Math.sin(this.yaw) + this.vz * Math.cos(this.yaw); }
   get kmh() { return Math.abs(this.vf) * 3.6; }
   // koltuk: modelde seat_driver varsa onu kullan
-  seatLocal() { return this.seat ? this.seat.clone() : new THREE.Vector3(this.spec.wid * 0.22, 0.2, this.spec.len * 0.02); }
+  // elle vites: X yükselt, Z düşür. Debriyaj anı (shiftT) çekiş keser, gövde hafif öne/arkaya yalpalar
+  shift(d) {
+    const n = this.P.ratios.length; if (this.gear < 0 || this.shiftT > 0.05) return false;
+    const g2 = Math.max(1, Math.min(n, this.gear + d)); if (g2 === this.gear) return false;
+    this.manual = true; this.gear = g2; this.shiftT = d > 0 ? 0.2 : 0.16; this.pv += d > 0 ? 0.16 : -0.12; this.onShift(d); return true;
+  }
+  onShift(d) { this.shiftAnim = { d, t: 0, g: this.gear }; if (this.driver === 'player' && this.G.audio.gearShift) this.G.audio.gearShift(d); }
+  seatLocal() {   // giydirilmiş gövde: koltuk gövdeye göre alçak/ileri-geri (biniş, iniş, NPC sürücü hep aynı yerden)
+    const q = this.seat ? this.seat.clone() : new THREE.Vector3(this.spec.wid * 0.22, 0.2, this.spec.len * 0.02);
+    if (this.skinDrop) q.y -= this.skinDrop; if (this.skinZ) q.z += this.skinZ; return q; }
   toWorld(lx, lz) { const c = Math.cos(this.yaw), s = Math.sin(this.yaw); return new THREE.Vector3(this.pos.x + lx * c + lz * s, 0, this.pos.z - lx * s + lz * c); }
   toLocal(p) { const dx = p.x - this.pos.x, dz = p.z - this.pos.z, c = Math.cos(this.yaw), s = Math.sin(this.yaw); return { x: dx * c - dz * s, z: dx * s + dz * c }; }
   // side: +1 sürücü (sol, yerel +x) kapısı, -1 yolcu (sağ) kapısı
@@ -137,9 +147,9 @@ export class Vehicle {
     const ratio = this.gear < 0 ? 3.3 : R[this.gear - 1];
     const wheelRpm = Math.abs(vLong) / rw * 60 / (2 * Math.PI);
     let rpm = Math.max(850, wheelRpm * ratio * P.final);
-    if (this.gear > 0 && this.shiftT <= 0) {
-      if (rpm > P.rpmMax * 0.93 && this.gear < R.length) { this.gear++; this.shiftT = 0.22; this.pv += 0.18; }
-      else if (this.gear > 1 && rpm < P.rpmMax * 0.38) { this.gear--; this.shiftT = 0.15; }
+    if (this.gear > 0 && this.shiftT <= 0 && !this.manual) {   // otomatik; elle vites (X/Z) seçildiyse sürücüye kalır
+      if (rpm > P.rpmMax * 0.93 && this.gear < R.length) { this.gear++; this.shiftT = 0.22; this.pv += 0.18; this.onShift(1); }
+      else if (this.gear > 1 && rpm < P.rpmMax * 0.38) { this.gear--; this.shiftT = 0.15; this.onShift(-1); }
     }
     this.shiftT -= h;
     const limiter = rpm > P.rpmMax ? 0 : 1;
@@ -272,6 +282,7 @@ export class Vehicle {
     dent(this, p, d, 0.45 + Math.min(0.55, v * 0.025), Math.min(0.24, (v - 5) * 0.012));
     if (v > 11 && Math.abs(uz) > 0.75) bumperSag(this, uz > 0 ? 1 : -1, ux >= 0 ? 1 : -1);
     if (uz > 0.6 && (v > 12 || (v > 8 && Math.random() < 0.5))) breakLights(this);
+    partHit(this, v, ux, uz);
   }
   // tam onarım: yeni gün / tamirci. Patlamış kasa onarılamaz → false
   repair() {
@@ -281,7 +292,7 @@ export class Vehicle {
     this.root.traverse((o) => { if (o.isMesh && o.userData.hits) { o.userData.hits = 0; o.visible = true; } });
     this.glassBroken = false;
     if (this._decals) { for (const x of this._decals) x.parent && x.parent.remove(x); this._decals = []; }
-    clearDamage(this);
+    clearDamage(this); repairParts(this);
     if (this._paint0) { this.paintMats.forEach((m, i) => this._paint0[i] && m.color.copy(this._paint0[i])); this._paint0 = null; }
     if (this.beam) this.beam.visible = this.mode !== 'parked';
     this.sirenOn = this.kind === 'police' && this.mode === 'police';
@@ -619,19 +630,25 @@ export class Vehicle {
       if (this.flat && this.flat[k] && Math.abs(vf) > 6 && Math.random() < 0.5 && this.G.fx.emitA) { const wp = this.hubs[k].getWorldPosition(_wp); this.G.fx.emitA({ x: wp.x, y: 0.05, z: wp.z, vx: -Math.sin(this.yaw) * vf * 0.3 + (Math.random() - 0.5) * 2, vy: Math.random() * 1.5, vz: -Math.cos(this.yaw) * vf * 0.3 + (Math.random() - 0.5) * 2, max: 0.25, size: 0.05, r: 3, g: 1.6, b: 0.4, grav: 6 }); }
     }
     if (this.steering) this.steering.rotation.z = -this.steerV * 7;
+    partsUpdate(this, dt);
     // kapılar
     for (const k of ['FL', 'FR', 'RL', 'RR']) {
       const d = this.doors && this.doors[k]; if (!d) continue;
       // yaylı menteşe: açarken sonda hafif sekme (menteşe stopu), kapanırken hızlanıp çarpma + küçük geri tepme
-      const tgt = this.doorT[k] ? 1 : 0, dv = this.doorV || (this.doorV = { FL: 0, FR: 0, RL: 0, RR: 0 }), slow = this.doorSlow || 0;
-      const kS = slow ? 18 * slow / 3 : tgt ? 46 : 70, cS = slow ? 2 * Math.sqrt(kS) * 1.05 : tgt ? 7.5 : 9;
+      // parça hasarı: ezik kapı tam kapanmaz (aralık kalır), gevşek kapının kilidi tutmaz (zayıf yay, çarpınca geri seker)
+      const pst = this._parts ? this._parts.st[k] : 0, loose = pst === 2 && !this.doorT[k];
+      const tgt = this.doorT[k] ? 1 : pst === 1 ? 0.035 : 0, dv = this.doorV || (this.doorV = { FL: 0, FR: 0, RL: 0, RR: 0 }), slow = this.doorSlow || 0;
+      const kS = loose ? 3.5 : slow ? 18 * slow / 3 : tgt ? 46 : 70, cS = loose ? 1.4 : slow ? 2 * Math.sqrt(kS) * 1.05 : tgt ? 7.5 : 9;
       const nS = Math.min(12, Math.ceil(Math.min(dt, 0.2) / (1 / 60))), hh = Math.min(dt, 0.2) / nS;   // kare hızından bağımsız alt adımlar
       for (let it = 0; it < nS; it++) {
         dv[k] += ((tgt - this.doorOpen[k]) * kS - dv[k] * cS) * hh; this.doorOpen[k] += dv[k] * hh;
-        if (this.doorOpen[k] < 0) { this.doorOpen[k] = -this.doorOpen[k] * 0.15; dv[k] = -dv[k] * 0.12; }   // çarpıp oturur
+        if (this.doorOpen[k] < 0) { this.doorOpen[k] = -this.doorOpen[k] * 0.15; dv[k] = -dv[k] * (loose ? 0.45 : 0.12); }   // çarpıp oturur (gevşek kapı geri seker)
         if (this.doorOpen[k] > 1.06) { this.doorOpen[k] = 1.06; dv[k] = -Math.abs(dv[k]) * 0.35; }   // menteşe stopu
       }
-      d.rotation.y = d.userData.r0 + (k === 'FL' || k === 'RL' ? -1 : 1) * 1.12 * this.doorOpen[k];   // menteşe ön kenarda: dışa doğru aç
+      if (d.userData.up) {   // kelebek kapı (süper spor): ön üst menteşeden yukarı ve biraz dışa kalkar
+        const o = this.doorOpen[k], sd = k === 'FL' || k === 'RL' ? -1 : 1;
+        d.rotation.set(1.05 * o, d.userData.r0 + sd * 0.32 * o, sd * -0.18 * o);
+      } else d.rotation.y = d.userData.r0 + (k === 'FL' || k === 'RL' ? -1 : 1) * 1.12 * this.doorOpen[k];   // menteşe ön kenarda: dışa doğru aç
     }
     if (this.siren) {
       const t = performance.now() / 1000, on = this.sirenOn && this.hp > 0;
@@ -647,7 +664,7 @@ export class Vehicle {
   addNpcDriver() {
     if (this.npcDriver || !this.hasSit) return;
     const h = humanModel('ped');
-    h.play('Sit', 0); h.root.position.copy(this.seatLocal()); (this.bodyNode || this.root).add(h.root);
+    h.play('Sit', 0); h.root.position.copy(this.seatLocal());  (this.bodyNode || this.root).add(h.root);
     this.npcDriver = h;
   }
   dispose() { clearDamage(this); this.G.scene.remove(this.root); }

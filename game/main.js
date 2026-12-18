@@ -1,5 +1,7 @@
 // Marvard Acil — İki Hayat. Ana döngü: render, kamera, nüfus yönetimi, aranma seviyesi, ölüm/yakalanma, iç mekân.
 import * as THREE from 'three';
+import { debrisUpdate } from './cardparts.js';
+import { createLightGuard } from './lightguard.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -594,6 +596,13 @@ function interactions() {
   if ((I.mouse && WEAPONS[P.weapon].auto && I.locked) || I.mousePressed || I.tb.fire) P.attack();
   if (I.pressed('KeyQ')) G.audio.radio();
   if (I.pressed('KeyV')) { G.pov = !G.pov; if (!G.pov) camPitch = 0.2; G.hud.toast('KAMERA', G.pov ? 'Birinci şahıs (POV). V ile geri dön.' : 'Üçüncü şahıs kamera.'); }
+  // elle vites: X yükselt, Z düşür (ilk basışta otomatikten çıkar); B otomatiğe döner
+  if (P.vehicle && P.vehicle.shift && P.vehicle.kind !== 'moto' && !G.modal) {
+    const pv = P.vehicle;
+    if (I.pressed('KeyX')) { if (pv.shift(1) && !pv._manTold) { pv._manTold = true; G.hud.toast('ELLE VİTES', 'X vites yükselt · Z düşür · B otomatik', 'info'); } }
+    if (I.pressed('KeyZ')) pv.shift(-1);
+    if (I.pressed('KeyB') && pv.manual) { pv.manual = false; G.hud.toast('OTOMATİK VİTES', 'Vitesleri araç değiştiriyor', 'info'); }
+  }
   if (I.pressed('KeyH') && P.vehicle) { if (P.vehicle.kind === 'moto' && G.audio.hasSample && G.audio.hasSample('moto_horn')) G.audio.sample('moto_horn', null, 0.6); else G.audio.horn(P.vehicle.pos, 1); }
   if (I.pressed('KeyM')) { G.mapOpen = !G.mapOpen; G.hud.toggleMap(G.mapOpen); }
   if (I.pressed('KeyG') && P.vehicle && P.vehicle.siren) P.vehicle.sirenOn = !P.vehicle.sirenOn;
@@ -683,7 +692,7 @@ function tick(dt, quiet = false) {
     interactions();
     P.update(dt);
     G.crafts.update(dt); if (G.homes) G.homes.update(dt); G.tr.update(dt); if (G.cityLife) G.cityLife.update(dt); G.estate.update(dt);
-    for (const v of G.vehicles) v.update(dt);
+    for (const v of G.vehicles) v.update(dt); debrisUpdate(G, dt);
     vehicleContacts(G.vehicles, G);
     runOvers();
     for (const p of G.peds) p.update(dt);
@@ -725,11 +734,18 @@ function tick(dt, quiet = false) {
   if (started) G.hud.update(dt);
   G.input.endFrame();
   G.perf.update(dt, camera.position);
+  if (!G.lightGuard) G.lightGuard = Q.has('nolg') ? { update() {}, prime() {}, count: {} } : createLightGuard(G);   // ?nolg: karşılaştırma için kapalı
+  G.lightGuard.update();
   composer.render();
   // otomatik kalite (çözünürlük: yalnız Yüksek'te kademeli)
   fpsW.sum += dt; fpsW.n++; fpsW.t += dt;
   if (fpsW.t > 4 && fpsW.n > 60) { const avg = fpsW.sum / fpsW.n; if (G.perf.key === 'yuksek' && avg > 1 / 38 && DPR > 1) { DPR = Math.max(0.75, DPR - 0.25); resize(); } fpsW.sum = 0; fpsW.n = 0; fpsW.t = 0; }
-  if (++frames === 2) { loadmsg.textContent = 'Hazır. Nöbet başlıyor.'; playBtn.disabled = false; document.getElementById('quizBtn').disabled = false; window.__ready = true; if (Q.has('auto')) playBtn.click(); }
+  if (frames === 1) {   // açılışta bütün shader'ları (gizli nesneler dahil) arka planda derle: oyun içinde ilk görülen malzeme donma yapmasın
+    G.lightGuard.prime();
+    if (renderer.compileAsync) { G._warm = performance.now(); loadmsg.textContent = 'Gölgelendiriciler hazırlanıyor… (yalnız ilk açılışta uzun sürer)'; renderer.compileAsync(scene, camera).catch(() => {}).finally(() => { G._warm = 0; }); }
+  }
+  if (frames < 2) frames++;
+  if (frames === 2 && !(G._warm && performance.now() - G._warm < 40000)) { frames = 3; loadmsg.textContent = 'Hazır. Nöbet başlıyor.'; playBtn.disabled = false; document.getElementById('quizBtn').disabled = false; window.__ready = true; if (Q.has('auto')) playBtn.click(); }
 }
 requestAnimationFrame(frame);
 

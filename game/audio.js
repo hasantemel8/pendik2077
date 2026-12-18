@@ -254,12 +254,17 @@ export function createAudio(G) {
     door() { tone(90, 0.12, 0.35, 'square', 0.5); noise(0.12, 700, 1, 0.3); },
     doorOpen() { noise(0.18, 2200, 2, 0.12); tone(180, 0.08, 0.15, 'square', 0.6); },
     doorClose() { tone(70, 0.15, 0.5, 'square', 0.5); noise(0.12, 500, 1, 0.45); },
+    // vites: kol yuvadan çıkar (tık), boşluktan geçer (sürtünme), yeni yuvaya oturur (tok klak)
+    gearShift(d = 1) { noise(0.03, 2600, 5, 0.12); noise(0.07, 1100, 2, 0.07, 'bandpass', sfx, 0.07, 0.03); noise(0.04, 1500, 4, 0.2, 'bandpass', sfx, 0.04, 0.1); tone(d > 0 ? 140 : 120, 0.07, 0.22, 'square', 0.55, sfx, 0.1); },
     jump() { noise(0.06, 900, 1, 0.12); },
     pickup() { tone(880, 0.12, 0.22, 'triangle'); tone(1320, 0.18, 0.22, 'triangle', 1, sfx, 0.08); },
     chime() { tone(880, 0.3, 0.12, 'sine', 1, sfx, 0); tone(660, 0.45, 0.12, 'sine', 1, sfx, 0.25); },   // sıra çağrı gongu
     money() { for (let i = 0; i < 4; i++) tone(1200 + i * 200, 0.1, 0.14, 'square', 1, sfx, i * 0.06); },
     star() { tone(300, 0.3, 0.28, 'sawtooth', 0.7); tone(200, 0.4, 0.22, 'sawtooth', 0.7, sfx, 0.15); },
     beep(f = 1000, d = 0.08, v = 0.18) { tone(f, d, v, 'square'); },
+    dryFire() { noise(0.025, 4200, 6, 0.35); noise(0.03, 1800, 5, 0.2, 'bandpass', sfx, 0.03, 0.012); },   // boş tetik: horoz düşer, mermi yok
+    magOut() { noise(0.05, 1300, 4, 0.22); tone(240, 0.05, 0.12, 'square', 0.7, sfx, 0.02); noise(0.08, 700, 2, 0.12, 'bandpass', sfx, 0.08, 0.12); },   // şarjör tutucu + kayış
+    magIn() { noise(0.04, 1600, 4, 0.3); tone(180, 0.06, 0.22, 'square', 0.6, sfx, 0.01); noise(0.03, 3200, 6, 0.18, 'bandpass', sfx, 0.03, 0.09); },   // şarjör yerine oturur (klik)
     chime() { tone(660, 0.35, 0.035, 'sine'); setTimeout(() => tone(523, 0.45, 0.03, 'sine'), 260); },
     shock() { tone(80, 0.5, 0.8, 'sawtooth', 0.4); noise(0.4, 300, 0.5, 0.6, 'lowpass'); },
     mission() { [0, 4, 7, 12].forEach((k, i) => tone(523 * Math.pow(2, k / 12), 0.25, 0.2, 'square', 1, sfx, i * 0.09)); },

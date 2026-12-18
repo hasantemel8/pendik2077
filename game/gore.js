@@ -3,6 +3,7 @@
 // cam çatlağı, lastik patlaması, motor/depo isabeti, sürücünün vurulması.
 import * as THREE from 'three';
 import { bulletHole } from './cardamage.js';
+import { partShot } from './cardparts.js';
 import { createGlass } from './glass.js';
 
 const R = Math.random;
@@ -271,7 +272,7 @@ export function createGore(G) {
       for (const [k, wh] of Object.entries(v.wheels)) { const wp = wh.getWorldPosition(new THREE.Vector3()); if (wp.distanceTo(h.point) < v.wheelR + 0.08) tire = k; }
       if (tire) zone = 'tire'; else if (!glass && L.z > len * 0.3 && ly < 1.2) zone = 'engine'; else if (!glass && L.z < -len * 0.25 && ly < 0.9) zone = 'tank';
       const body = v.bodyNode || v.root;
-      if (zone !== 'tire' && zone !== 'glass') { bulletHole(v, h, nWorld, w); v.bulletMark && v.bulletMark(h.point, d); }
+      if (zone !== 'tire' && zone !== 'glass') { bulletHole(v, h, nWorld, w); v.bulletMark && v.bulletMark(h.point, d); partShot(v, h.object); }
       if (zone === 'glass') glassSys.hit(v, h, nWorld, d, w);   // ön cam örümcek ağı; yan/arka cam yalnız o pencere dökülür
       if (zone === 'glass') { for (let i = 0; i < 14; i++) fx.emitA({ x: h.point.x, y: h.point.y, z: h.point.z, vx: d.x * 2 + (R() - 0.5) * 3, vy: R() * 2, vz: d.z * 2 + (R() - 0.5) * 3, max: 0.6, size: 0.03, r: 1.2, g: 1.4, b: 1.6, grav: 9 }); G.audio.glass && G.audio.glass(h.point); dmg *= 0.3;
         // sürücü koltuğu yakınından geçen kurşun sürücüyü vurur

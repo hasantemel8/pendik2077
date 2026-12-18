@@ -7,7 +7,7 @@ import { buildCar, CAR_SPECS } from './carbuild.js';
 const loader = new GLTFLoader();
 const A = {};
 const FILES = {
-  car: 'models/gta/car.glb', car_lux: 'models/gta/car_lux.glb', car_coupe: 'models/gta/car_coupe.glb', car_panel: 'models/gta/car_panel.glb', car_klasik: 'models/gta/car_klasik.glb', car_bozkurt: 'models/gta/car_bozkurt.glb', car_sedan: 'models/gta/car_sedan.glb', car_sedan2: 'models/gta/car_sedan2.glb', car_hatch: 'models/gta/car_hatch.glb', car_turbo: 'models/gta/car_turbo.glb', car_gt: 'models/gta/car_gt.glb', car_pikap: 'models/gta/car_pikap.glb', car_wagon: 'models/gta/car_wagon.glb', car_suv: 'models/gta/car_suv.glb', taxi: 'models/gta/taxi.glb', police: 'models/gta/police.glb', dolmus: 'models/gta/dolmus.glb',
+  car: 'models/gta/car.glb', car_lux: 'models/gta/car_lux.glb', car_coupe: 'models/gta/car_coupe.glb', car_panel: 'models/gta/car_panel.glb', car_klasik: 'models/gta/car_klasik.glb', car_ruzgar: 'models/gta/car_ruzgar.glb', car_bozkurt: 'models/gta/car_bozkurt.glb', car_sedan: 'models/gta/car_sedan.glb', car_sedan2: 'models/gta/car_sedan2.glb', car_hatch: 'models/gta/car_hatch.glb', car_turbo: 'models/gta/car_turbo.glb', car_gt: 'models/gta/car_gt.glb', car_pikap: 'models/gta/car_pikap.glb', car_wagon: 'models/gta/car_wagon.glb', car_suv: 'models/gta/car_suv.glb', taxi: 'models/gta/taxi.glb', police: 'models/gta/police.glb', dolmus: 'models/gta/dolmus.glb',
   ped: 'models/gta/ped.glb', ped_f: 'models/gta/ped_f.glb', doctor: 'models/gta/doctor.glb', hero: 'models/gta/hero.glb', simit: 'models/gta/simit_cart.glb', sp_cop: 'models/gta/sp_cop_konteyner.glb', sp_bufe: 'models/gta/sp_bufe2.glb', sp_durak: 'models/gta/sp_durak.glb', sp_saksi: 'models/gta/sp_saksi.glb', sp_pano: 'models/gta/sp_pano.glb', sp_kestane: 'models/gta/sp_kestane.glb', sp_misir: 'models/gta/sp_misir.glb', sp_dondurma: 'models/gta/sp_dondurma.glb', sp_narsuyu: 'models/gta/sp_narsuyu.glb', sp_pazar: 'models/gta/sp_pazar.glb', sp_cekcek: 'models/gta/sp_cekcek.glb', sp_kedievi: 'models/gta/sp_kedievi.glb', sp_cesme: 'models/gta/sp_cesme.glb', sp_bank: 'models/gta/sp_bank.glb', sp_hidrant: 'models/gta/sp_hidrant.glb', sp_trafo: 'models/gta/sp_trafo.glb', sp_koni: 'models/gta/sp_koni.glb', sp_damacana: 'models/gta/sp_damacana.glb', sp_tabure: 'models/gta/sp_tabure.glb', sp_bisiklet: 'models/gta/sp_bisiklet.glb', sp_kilim: 'models/gta/sp_kilim.glb', hp_sandalye: 'models/gta/sp_sandalye.glb', hp_oksijen: 'models/gta/sp_oksijen.glb', hp_ilac: 'models/gta/sp_ilac.glb', sp_tekne: 'models/gta/sp_tekne.glb', hp_ultrason: 'models/gta/sp_ultrason.glb', hp_ventilator: 'models/gta/sp_ventilator.glb', hp_otomat: 'models/gta/sp_otomat.glb', ambulance: 'models/gta/ambulance.glb', ambulance_old: 'models/ambulance.glb',
   bed: 'models/bed.glb', monitor: 'models/monitor.glb', iv: 'models/iv_stand.glb', pistol: 'models/item_tabanca.glb', w_pistol: 'models/gta/w_pistol.glb', w_rifle: 'models/gta/w_rifle.glb', w_shotgun: 'models/gta/w_shotgun.glb', w_knife: 'models/gta/w_knife.glb', defib: 'models/defib.glb',
 };
@@ -37,20 +37,21 @@ export const SKINS = {
   sedan:  { f: 1.3, r0: -1.306, rad: 0.3, x: 0.72, flip: false },
   sedan2: { f: 1.19, r0: -1.266, rad: 0.3, x: 0.74, flip: false },
   hatch:  { f: 1.002, r0: -1.302, rad: 0.31, x: 0.79, flip: false },
-  turbo:  { f: 1.196, r0: -1.567, rad: 0.33, x: 0.9, flip: false },
-  gt:     { f: 1.1, r0: -1.661, rad: 0.33, x: 0.86, flip: false },
+  turbo:  { f: 1.196, r0: -1.567, rad: 0.33, x: 0.9, flip: false, seatDrop: 0.19, seatBack: 0.15 },
+  gt:     { f: 1.1, r0: -1.661, rad: 0.33, x: 0.86, flip: false, seatDrop: 0.15, seatBack: 0.18 },
   pikap:  { f: 1.431, r0: -1.466, rad: 0.35, x: 0.8, flip: false },
   wagon:  { f: 1.284, r0: -1.326, rad: 0.3, x: 0.74, flip: false },
   suv:    { f: 1.125, r0: -1.328, rad: 0.35, x: 0.86, flip: false },
   // dışarıdan gelen hazır modeller (tools/blender/import_cars.py): kendi malzemeleri korunur, markalar uydurma
-  lux:    { f: 1.503, r0: -1.347, rad: 0.336, x: 0.893, flip: false, glb: true, brand: 'NKT', model: 'Vega', badgeY: 0.64 },
-  coupe:  { f: 1.42, r0: -1.272, rad: 0.324, x: 0.86, flip: false, glb: true, brand: 'HT', model: 'Kartal RS', badgeY: 0.5 },
-  klasik: { f: 1.281, r0: -1.13, rad: 0.297, x: 0.796, flip: false, glb: true, brand: 'HT', model: 'Şimşek 73', badgeY: 0.5 },
-  bozkurt: { f: 1.906, r0: -1.595, rad: 0.415, x: 1.039, flip: false, glb: true, brand: 'NKT', model: 'Bozkurt', badgeY: 1.02, spec: { len: 5.6, wid: 2.1, hgt: 2.0, hp: 150, maxV: 50 } },
+  lux:    { f: 1.503, r0: -1.347, rad: 0.336, x: 0.893, flip: false, glb: true, brand: 'NKT', model: 'Vega', badgeY: 0.64 , seatDrop: 0.04, seatFwd: 0.22 },
+  coupe:  { f: 1.42, r0: -1.272, rad: 0.324, x: 0.86, flip: false, glb: true, brand: 'HT', model: 'Kartal RS', badgeY: 0.5 , seatDrop: 0.14 },
+  klasik: { f: 1.281, r0: -1.13, rad: 0.297, x: 0.796, flip: false, glb: true, brand: 'HT', model: 'Şimşek 73', badgeY: 0.5 , seatDrop: 0.23 },
+  ruzgar: { f: 1.163, r0: -1.547, rad: 0.36, x: 0.931, flip: false, glb: true, brand: 'HT', model: 'Rüzgar F', badgeY: 0.42, spec: { maxV: 70, acc: 27, grip: 9 }, phys: { m: 1140, T: 520, rpmMax: 7500, ratios: [3.0, 2.15, 1.6, 1.27, 1.03], final: 3.2, cd: 0.52, mu: 1.2, cgH: 0.42 }, seatDrop: 0.38 },
+  bozkurt: { f: 1.906, r0: -1.595, rad: 0.415, x: 1.039, flip: false, glb: true, brand: 'NKT', model: 'Bozkurt', badgeY: 1.02, spec: { len: 5.6, wid: 2.1, hgt: 2.0, hp: 150, maxV: 50 }, seatFwd: 0.5 },
   panel:  { f: 1.727, r0: -1.598, rad: 0.366, x: 0.958, flip: false, glb: true, brand: 'NT', model: 'Kargo', badgeY: 0.96, paints: [0xf2c200, 0xeeeef0, 0x3fb0f0, 0xf2c200] },
 };
 // trafikte görülme olasılıkları (geri kalanı klasik car.glb)
-const SKIN_ODDS = [['sedan', 0.11], ['sedan2', 0.11], ['hatch', 0.11], ['wagon', 0.07], ['suv', 0.09], ['pikap', 0.07], ['lux', 0.09], ['coupe', 0.04], ['klasik', 0.04], ['bozkurt', 0.04], ['gt', 0.03], ['turbo', 0.02]];
+const SKIN_ODDS = [['sedan', 0.11], ['sedan2', 0.11], ['hatch', 0.11], ['wagon', 0.07], ['suv', 0.09], ['pikap', 0.07], ['lux', 0.09], ['coupe', 0.04], ['klasik', 0.04], ['bozkurt', 0.04], ['ruzgar', 0.015], ['gt', 0.03], ['turbo', 0.02]];
 let NIGHTU = null;
 export function setNightUniform(u) { NIGHTU = u; }
 export function randomSkin() { let r = Math.random(); for (const [k, p] of SKIN_ODDS) { if ((r -= p) < 0) return A['car_' + k] ? k : null; } return null; }
@@ -62,14 +63,23 @@ export function skinVehicle(v, name) {
   const sk = src.scene.clone(true);
   // gövde boyası araca özgü: aracın kendi (rastgele) boyasını alır; hasar/yanık rengi de buna işlesin
   const own = v.paintMats && v.paintMats[0] ? v.paintMats[0].color : null; let pm = null;
+  // eski gövdenin farları/stopları gizlenir: yeni gövdenin kendi lamba malzemeleri araca özgü kopyalanıp
+  // far (hasar) ve stop (fren) listelerine bağlanır; gece yanar, frende parlar
+  const lampC = new Map(), HEADRX = /^(head(light(s|_\d|\.\d+)?)?|LightBulb_.*|Light_White.*|Light)$/i, TAILRX = /^(tail|brakelight(lit)?(\.\d+)?|rear_lamp|red_glass|Plastic_Red.*)$/i;
+  const lamp = (m) => { if (!m || !m.name) return m; const hd = HEADRX.test(m.name), tl = !hd && TAILRX.test(m.name); if (!hd && !tl) return m;
+    if (lampC.has(m)) return lampC.get(m);
+    const c = m.clone(); if (c.emissive && !c.emissiveMap && c.emissive.getHex() === 0) { c.emissive.set(hd ? 0xfff3d8 : 0xc00000); c.emissiveIntensity = hd ? 0.55 : 0.6; }
+    if (c.emissive && c.emissiveMap && tl) c.emissive.set(0xff2a1a);
+    (hd ? v.lights : v.tail).push(c); lampC.set(m, c); return c; };
   sk.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.userData.skin = true;
     if (S.glb) {   // hazır model: kendi malzemeleri kalır; yalnız gövde boyası araca özgü renge döner
       const ms = Array.isArray(o.material) ? o.material : [o.material];
-      const out = ms.map((m) => { if (!m || !/^paint/.test(m.name || '')) return m;
+      const out = ms.map((m) => { if (!m || !/^paint/.test(m.name || '')) return lamp(m);
         if (!pm) { pm = m.clone(); pm.name = 'paint'; pm.color.set(own || (S.paints ? S.paints[(Math.random() * S.paints.length) | 0] : 0xdddddd)); pm.metalness = 0.25; pm.roughness = 0.32; v.paintMats.push(pm); }
         return pm; });
       o.material = Array.isArray(o.material) ? out : out[0]; return; }
-    if (o.userData.keep) { if (own && o.material && o.material.name === 'paint' && !S.fixed) { if (!pm) { pm = o.material.clone(); pm.color.copy(own); pm.metalness = 0.2; pm.roughness = 0.3; v.paintMats.push(pm); } o.material = pm; } return; }
+    if (o.userData.keep) { if (o.material && (o.material.name === 'head' || o.material.name === 'tail')) { o.material = lamp(o.material); return; }
+      if (own && o.material && o.material.name === 'paint' && !S.fixed) { if (!pm) { pm = o.material.clone(); pm.color.copy(own); pm.metalness = 0.2; pm.roughness = 0.3; v.paintMats.push(pm); } o.material = pm; } return; }
     const m = o.material; o.material = new THREE.MeshPhysicalMaterial({ map: m.map, color: 0xffffff, roughness: 0.5, metalness: 0.1, clearcoat: 0.3, clearcoatRoughness: 0.32, envMapIntensity: 0.9 }); } });
   if (S.flip) sk.rotation.y = Math.PI;
   if (S.brand) {   // uydurma marka: ızgaraya amblem, araç adı
@@ -89,9 +99,11 @@ export function skinVehicle(v, name) {
     hb.scale.setScalar(S.rad / (v.wheelR || 0.32));
   }
   // yeni gövdenin kendi kapıları animasyona bağlanır (eski modelin gizli kapıları değil)
-  const nd = {}; sk.traverse((o) => { if (/^door_(FL|FR|RL|RR)$/.test(o.name)) { nd[o.name.slice(5)] = o; o.userData.r0 = o.rotation.y; o.rotation.order = 'YXZ'; } });
+  const nd = {}; sk.traverse((o) => { if (/^door_(FL|FR|RL|RR)$/.test(o.name)) { nd[o.name.slice(5)] = o; o.userData.r0 = o.rotation.y; o.rotation.order = 'YXZ'; o.userData.up = S.doorUp || false; } });
   if (nd.FL || nd.FR) { v.doors0 = v.doors; v.doors = Object.assign({}, v.doors, nd); }
   if (S.spec) { v.spec0 = v.spec; v.spec = Object.assign({}, v.spec, S.spec); if (S.spec.hp) v.hp = v.spec.hp; }   // büyük gövde: çarpışma kutusu da büyür
+  if (S.phys && v.P) { v.P0 = v.P; v.P = Object.assign({}, v.P, S.phys); v.mass = v.P.m / 1300; }   // süper spor: kendi motoru, hafif gövde
+  v.skinDrop = S.seatDrop || 0; v.skinZ = (S.seatFwd || 0) - (S.seatBack || 0);   // alçak tavan: NPC sürücü de bu kadar alçak oturur (oyuncuyu fitHead ölçer)
   v.skin = sk; v.skinName = name; v.skinOrig = orig; v.skinR = S.rad;
   return true;
 }
@@ -111,6 +123,8 @@ export function unskinVehicle(v) {
   for (const [k, p] of Object.entries(v.hub0 || {})) { v.hubs[k].position.copy(p); v.hubs[k].scale.setScalar(1); }
   if (v.doors0) { v.doors = v.doors0; v.doors0 = null; }
   if (v.spec0) { v.spec = v.spec0; v.spec0 = null; }
+  if (v.P0) { v.P = v.P0; v.P0 = null; v.mass = v.P.m / 1300; }
+  v.skinDrop = 0; v.skinZ = 0; v._roofLocal = undefined;
   v.skin = null; v.skinName = null; v.skinOrig = null;
 }
 

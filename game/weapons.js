@@ -302,13 +302,24 @@ export class GunRig {
     } else {
       grip = root.position.clone().addScaledVector(UP, 1.3).addScaledVector(d, 0.45).addScaledVector(right, 0.18);
     }
+    // şarjör değiştirme: silah göğse çekilir, ağzı hafif yukarı ve yana yatar; sol el şarjörü çıkarıp yenisini takar
+    const rk = this.reloadK != null && this.reloadK >= 0 ? this.reloadK : -1, bell = rk < 0 ? 0 : Math.sin(Math.min(1, rk / 0.92) * Math.PI);
+    if (bell > 0) grip.addScaledVector(d, -0.12 * bell).addScaledVector(UP, -0.04 * bell).addScaledVector(right, -0.05 * bell);
     g.position.copy(grip);
     _m.lookAt(_c.set(0, 0, 0), _b.copy(d).negate(), UP); g.quaternion.setFromRotationMatrix(_m);
     g.rotateZ(-this.recoil * 0.12);
+    if (bell > 0) { g.rotateZ(0.75 * bell); g.rotateX(0.3 * bell); }
+    if (rk > 0.8 && rk < 0.86 && this.slideT > 0.2) this.slideT = 0;   // sonda sürgü çekilir
     g.updateMatrixWorld(true);
     // destek eli
     if (!fixed && this.ok && this.B.upL && this.B.foL && this.B.handL) {
       const sp = g.localToWorld(g.userData.support.clone().setZ(g.userData.support.z - (g.userData.pumpBones ? (this._pk || 0) * 0.075 : 0)));
+      if (rk >= 0) {   // sol el: kabza altına iner (eski şarjör), aşağı-yana çekilir, yenisini getirip itiyor, destek yerine döner
+        const ph = rk < 0.15 ? rk / 0.15 : rk < 0.35 ? 1 + (rk - 0.15) / 0.2 : rk < 0.55 ? 2 : rk < 0.72 ? 3 - (rk - 0.55) / 0.17 : rk < 0.9 ? 1 - (rk - 0.72) / 0.18 : 0;
+        const mw = g.localToWorld(_b.set(0, -0.12, 0.05));   // kabza altı (şarjör ağzı)
+        const low = mw.clone().addScaledVector(UP, -0.22).addScaledVector(right, -0.12).addScaledVector(d, -0.05);
+        if (ph <= 1) sp.lerp(mw, ph); else sp.copy(mw).lerp(low, Math.min(1, ph - 1));
+      }
       solveArm(this.B.upL, this.B.foL, this.B.handL, sp, _c.set(0, -1, 0).addScaledVector(right, -0.7), d);
     }
     // sürgü / pompa

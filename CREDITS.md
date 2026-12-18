@@ -35,3 +35,9 @@ Bu üç model Creative Commons Attribution 4.0 lisansıyla paylaşılmıştır (
 
 ## Kullanıcı tarafından sağlanan karakter modelleri (v_*.glb)
 models/v_*.glb: proje sahibinin eklediği insan modelleri; dokular küçültüldü, animasyonlar çıkarıldı, T-pozlu olanların kolları oyun kodunda aşağı indirilir. Orijinal lisans/yazar bilgileri model kaynaklarından kontrol edilmelidir.
+
+## Araç gövdeleri (models/gta/car_*.glb, tools/blender/import_cars.py)
+Tüm araçlarda marka armaları, logolar ve yazılar silindi; oyundaki adlar (NKT, HT, NT) uydurmadır. Tekerlekler oyunun kendi tekerlekleriyle değiştirildi, ölçek/yön düzeltildi, poligon azaltıldı. Değişiklikler yapılmıştır.
+- **Car.glb** — abhijeetkushwah114 — https://sketchfab.com/3d-models/carglb-838e060c52fc487bb8708b1dd8bc3a90 — CC-BY-4.0 → `models/gta/car_klasik.glb` (oyunda "HT Şimşek 73")
+- **2024 F-150 Raptor R** — VTX — https://sketchfab.com/3d-models/2024-ford-f-150-raptor-r-9fbd01c5acfb45e7a7bbdf4c8e2c4aa8 — CC-BY-NC-SA-4.0 (yalnız ticari olmayan kullanım; bu uyarlama da aynı lisansla) → `models/gta/car_bozkurt.glb` (oyunda "NKT Bozkurt")
+- `car_lux.glb` ("NKT Vega"), `car_coupe.glb` ("HT Kartal RS"), `car_panel.glb` ("NT Kargo"), `car_ruzgar.glb` ("HT Rüzgar F"): proje sahibinin indirip eklediği modeller; yazar/lisans bilgisi kaynak sayfalarından kontrol edilmelidir.

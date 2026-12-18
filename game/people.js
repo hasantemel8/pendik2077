@@ -503,9 +503,9 @@ export class Player {
     this.mag = this.mag || {}; const cur = this.mag[w.id] ?? 0, tot = this[w.ammo] || 0;
     if (cur >= w.magSize || tot <= cur) return;
     if (this.rig && this.rig.playAnim) this.rig.playAnim(cur <= 0 ? 'Bos_Sarjor_Degistir' : 'Sarjor_Degistir', w.rel || 1.5);   // silahın kendi şarjör animasyonu
-    this.reloadT = w.rel * (cur > 0 ? 0.85 : 1); this.reloadW = w.id;   // taktik doldurma (namluda mermi varken) daha hızlı
-    G.audio.reload && G.audio.reload(); G.later(this.reloadT * 0.55, () => G.audio.reload && G.audio.reload());
-    G.hud.toast && G.hud.toast('DOLDURULUYOR', w.name, '');
+    this.reloadT = this.reloadDur = w.rel * (cur > 0 ? 0.85 : 1); this.reloadW = w.id;   // taktik doldurma (namluda mermi varken) daha hızlı
+    G.audio.reload && G.audio.reload();
+    G.audio.magOut && G.audio.magOut(); G.later(this.reloadT * 0.62, () => G.audio.magIn && G.audio.magIn());
   }
   // çömelme: kök 0,45 m aşağı, ayaklar yerde kalsın diye bacaklar IK ile bükülür, gövde öne eğilir
   crouchPose() {
@@ -624,24 +624,81 @@ export class Player {
   // alçak tavanlı (spor / yarış) arabada kafa tavandan çıkmasın: oturunca başın üstünü tavanın altına indir (gerekirse koltuğu yatır)
   fitHead(v) {
     const head = this.h.bone && this.h.bone('head'); if (!head) return;
-    if (v._roofY == null) {   // tavan: koltuk hizasındaki gövde parçalarının en üstü (bir kez ölç)
-      const body = v.root; body.updateMatrixWorld(true);
-      const sw = (v.bodyNode || v.root).localToWorld(v.seatLocal().clone()); let top = -1e9;
-      body.traverse((o) => { if (!o.isMesh || !o.visible || o === this.root || this.root.getObjectById(o.id) || o === v.beam) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-        const bb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); if (sw.x > bb.min.x - 0.2 && sw.x < bb.max.x + 0.2 && sw.z > bb.min.z - 0.2 && sw.z < bb.max.z + 0.2 && bb.max.y - bb.min.y < 3) top = Math.max(top, bb.max.y); });
-      v._roofY = top > -1e8 ? top - (v.root.getWorldPosition(new THREE.Vector3()).y) : 9; v._seatDrop = 0; v._recline = 0;
+    // tavanı kafanın TAM ÜSTÜNDEN ölç (görünen gövde parçalarına aşağı doğru ışın): alçak tavanlı
+    // hazır modellerde kutu ölçümü yanıltıyordu. Gerekirse koltuğu (sürücüyü) yeterince alçalt.
+    if (v._roofLocal === undefined) {
+      if ((v._fitWait = (v._fitWait || 0) + 1) < 4) { this.root.position.y = v.seatLocal().y; return; }   // oturuş pozu ve matrisler otursun
+      v.root.updateMatrixWorld(true);
+      const ms = []; v.root.traverse((o) => { if (!o.isMesh || o === v.beam || this.root.getObjectById(o.id)) return;
+        for (let q = o; q; q = q.parent) if (!q.visible) return;
+        const mt = Array.isArray(o.material) ? o.material[0] : o.material; if (mt && mt.transparent && mt.opacity < 0.3) return; ms.push(o); });
+      const hw = head.getWorldPosition(new THREE.Vector3());
+      const rc = new THREE.Raycaster(new THREE.Vector3(hw.x, hw.y + 3, hw.z), new THREE.Vector3(0, -1, 0), 0, 6);
+      const hit = rc.intersectObjects(ms, false)[0];
+      if (!hit && v._fitWait < 30) return;   // ıskaladıysa sonraki karelerde yeniden dene
+      if (hit) v._roofLocal = v.root.worldToLocal(hit.point.clone()).y;
+      else {   // cam tavan vb.: kafanın hizasındaki görünür gövde parçalarının en üstü (yerel kutu)
+        let top = null; const hl = v.root.worldToLocal(hw.clone()), bb = new THREE.Box3();
+        for (const o of ms) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+          const mn = v.root.worldToLocal(bb.min.clone()), mx = v.root.worldToLocal(bb.max.clone());
+          if (hl.x > Math.min(mn.x, mx.x) && hl.x < Math.max(mn.x, mx.x) && hl.z > Math.min(mn.z, mx.z) && hl.z < Math.max(mn.z, mx.z) && Math.max(mn.y, mx.y) < hl.y + 1.2) top = Math.max(top ?? -9, Math.max(mn.y, mx.y)); }
+        v._roofLocal = top;
+      }
+      v._seatDrop = 0; v._fitT = 0; v._fitDone = false; v._seatBack = 0; v._reachDone = false; v._reachOk = 0; v._reachT = 0;
     }
-    // ölçüm makul değilse (tavan koltuğun 0.7–1.5 m üstünde değil) hiç dokunma: normal arabalarda oturuş zaten doğru
-    const seatW = (v.bodyNode || v.root).localToWorld(v.seatLocal().clone()).y, roofW = v.root.getWorldPosition(new THREE.Vector3()).y + v._roofY;
-    if (!(roofW - seatW > 0.7 && roofW - seatW < 1.5)) { v._fitDone = true; v._seatDrop = 0; v._recline = 0; }
-    if (v._fitDone) { this.root.position.y = v.seatLocal().y - v._seatDrop; this.root.rotation.x = 0; return; }
-    const roof = roofW;
-    const top = head.getWorldPosition(new THREE.Vector3()).y + 0.13;   // başın tepesi
-    const over = top - (roof - 0.05);
-    if (over > 0.005) {
-      v._seatDrop = Math.min(0.12, v._seatDrop + over);                                    // yalnız koltuğu alçalt (yatırma kafayı arka direkten çıkarıyordu)
-    } else if ((v._fitT = (v._fitT || 0) + 1) > 40) v._fitDone = true;                    // ~40 kare sığdıysa sabitle
-    this.root.position.y = v.seatLocal().y - v._seatDrop; this.root.rotation.x = 0;
+    const seatAt = () => { const s = v.seatLocal(); this.root.position.y = s.y - (v._seatDrop || 0); this.root.position.z = s.z - (v._seatBack || 0); this.root.rotation.x = 0; };
+    if (v._roofLocal == null || (v._fitDone && v._reachDone)) { seatAt(); return; }
+    if (v._fitDone) { this.fitReach(v); seatAt(); return; }
+    const top = v.root.worldToLocal(head.getWorldPosition(new THREE.Vector3())).y + 0.14;   // başın tepesi (araç ekseninde)
+    const over = top - (v._roofLocal - 0.04);
+    if (over > 0.004) v._seatDrop = Math.min(0.4, v._seatDrop + over * 0.6);
+    else if (++v._fitT > 40) v._fitDone = true;   // ~40 kare sığdıysa sabitle
+    seatAt();
+  }
+  // biniş/inişte kapı boşluğundan geçerken kafa alçak tavan kenarına girmesin: başın hemen üstündeki gövde yüzeyini ölç,
+  // gerekirse gövdeyi o kadar eğdir (sonda koltuk ölçümü devralır). k: 0 kapıda, 1 koltukta
+  duckUnder(v, s, k) {
+    const hd = this.h.bone && this.h.bone('head'); if (!hd || !v.skin) return;
+    if (!s.duckMs) { s.duckMs = []; s.duck = 0; const D = [v.doors && v.doors.FL, v.doors && v.doors.FR];
+      v.skin.traverse((o) => { if (!o.isMesh) return; for (let q = o; q; q = q.parent) if (D.includes(q)) return; s.duckMs.push(o); }); }
+    this.root.updateMatrixWorld(true);
+    const hw = hd.getWorldPosition(new THREE.Vector3()), rc = new THREE.Raycaster(hw.clone().setY(hw.y + 2), new THREE.Vector3(0, -1, 0), 0, 4);
+    const h = rc.intersectObjects(s.duckMs, false).find((x) => x.point.y > hw.y - 0.02 && x.point.y < hw.y + 0.6);   // yalnız başın üstündeki yüzey (torpido/eşik değil)
+    const need = h ? Math.max(0, hw.y + 0.15 - (h.point.y - 0.03)) : 0;
+    s.duck = Math.min(0.45, k > 0.85 ? s.duck * 0.85 : Math.max(s.duck * 0.97, need));   // koltuğa yaklaşınca bırak
+    this.root.position.y -= s.duck;
+  }
+  // alçak/kısa kabinli gövdede eller-kollar ön camdan ya da kapı direğinden dışarı taşmasın: dışarıdan kemiğe ışın at,
+  // kemik gövdenin dış yüzeyinin önündeyse koltuğu biraz geri al (en çok 35 cm)
+  // Oturunca el/parmak/kafa ön camdan ya da yandan dışarı taşıyor mu? Dışarıdan kemiğe ışın atılır; taşıyorsa koltuk geri kayar.
+  // Işın testi pahalı (yüksek çözünürlüklü gövde): her karede yalnız birkaç kemik ölçülür, tam tur bitince karar verilir.
+  fitReach(v) {
+    v.root.updateMatrixWorld(true);
+    if (!v._reachMs) { v._reachMs = []; v.root.traverse((o) => { if (!o.isMesh || o === v.beam || this.root.getObjectById(o.id)) return; for (let q = o; q; q = q.parent) if (!q.visible) return; v._reachMs.push(o); }); }
+    if (!v._reachBones) {   // el bilekleri ve parmak uçları (zincirin son kemikleri)
+      const bs = [];
+      // kafa burada ölçülmez: cam ışına görünmez; tavan payını fitHead ayarlar
+      for (const n of ['hand.L', 'hand.R']) { const b = this.h.bone(n); if (!b) continue; bs.push(b);
+        if (n.startsWith('hand')) b.traverse((o) => { if (o.isBone && o !== b && !o.children.some((c) => c.isBone)) bs.push(o); }); }
+      v._reachBones = bs; v._reachI = 0; v._reachOut = false;
+    }
+    const rc = new THREE.Raycaster(), P0 = new THREE.Vector3(), W = new THREE.Vector3(), B = v._reachBones;
+    for (let k = 0; k < 3 && v._reachI < B.length && !v._reachOut; k++) {
+      const bn = B[v._reachI++]; bn.getWorldPosition(W); const L = v.root.worldToLocal(W.clone());
+      for (const [ax, s] of [['z', 1], ['x', Math.sign(L.x) || 1]]) {
+        const o = L.clone(); o[ax] = s * 4; v.root.localToWorld(P0.copy(o));
+        rc.set(P0, W.clone().sub(P0).normalize()); rc.far = P0.distanceTo(W);
+        const h = rc.intersectObjects(v._reachMs, false)[0];
+        if (!h || s * (L[ax] - v.root.worldToLocal(h.point.clone())[ax]) > (ax === 'z' ? -0.06 : 0)) { v._reachOut = true; break; }   // önde 6 cm pay (parmak eti); yanda kapıya değmesi sorun değil
+      }
+    }
+    if (!v._reachOut && v._reachI < B.length) return;   // tur sürüyor
+    const out = v._reachOut; v._reachI = 0; v._reachOut = false;
+    v._reachN = (v._reachN || 0) + 1;
+    const finish = () => { v._reachDone = true; v._reachMs = null; v._reachBones = null; v._reachN = 0; };
+    if (out && (v._seatBack || 0) < 0.35 && v._reachN < 16) { v._seatBack = (v._seatBack || 0) + 0.025; v._reachOk = 0; }
+    else if (!out && ++v._reachOk > 1) finish();   // iki temiz tur yeter
+    else if (out) finish();
   }
   attachToSeat(v) {
     const parent = v.bodyNode || v.root;
@@ -652,7 +709,7 @@ export class Player {
     const G = this.G;
     v.driver = 'player'; v.mode = 'player'; v.beam.visible = true;
     if (v.kind === 'police' || v.kind === 'ambulance') v.sirenOn = false;
-    this.vehicle = v; this.seq = null;
+    this.vehicle = v; this.seq = null; v._fitWait = 0; if (v._roofLocal === null) v._roofLocal = undefined;
     // önceki iniş (CarExit) animasyonu bitince de tam ağırlıkla takılı kalıyordu: oturuşa karışıp kafayı tavandan çıkarıyordu → diğer animasyonları kes
     if (v.hasSit && this.h.has('Sit')) { this.attachToSeat(v); if (this.h.force) { this.h.anim = null; this.h.force('Sit', 0); } else this.h.play('Sit', 0.15); this.root.visible = true; }
     else this.root.visible = false;
@@ -798,12 +855,13 @@ export class Player {
       }
       if (s.slide) {               // yolcu tarafından girdi: sürücü koltuğuna kay
         const k = Math.min(1, s.t / 0.9), e = k * k * (3 - 2 * k), seat = v.seatLocal();
-        this.root.position.set(seat.x * (2 * e - 1), seat.y + Math.sin(k * Math.PI) * 0.05, seat.z);
+        this.root.position.set(seat.x * (2 * e - 1), seat.y + Math.sin(k * Math.PI) * 0.05, seat.z); this.duckUnder(v, s, Math.min(0.84, k));   // ortadan kayarken de alçak tavana çarpmasın
         if (k >= 1) this.finishEnter(v);
         return;
       }
       // animasyon ayakları kökte; kök koltukta. İlk %55'te yerden koltuk yüksekliğine çık (havada durmasın)
       { const seat = v.seatLocal(), gy = -((v.bodyNode && v.bodyNode.position.y) || 0), k = Math.min(1, s.t / (s.dur * 0.55)), e = k * k * (3 - 2 * k); this.root.position.y = gy + (seat.y - gy) * e; }
+      this.duckUnder(v, s, s.t / s.dur);
       if (s.t > s.dur - 0.35 && v.doorT[door]) { v.doorT[door] = 0; setTimeout(() => G.audio.doorClose(), 200); }
       this.root.getWorldPosition(this.pos); this.pos.y = this.G.floorAt ? this.G.floorAt(this.pos.x, this.pos.z, (v.pos.y || 0) + 0.3) : 0;
       if (s.t >= s.dur) { if (s.mirror) { s.mirror = false; s.slide = true; s.t = 0; this.root.scale.x = 1; this.h.play('Sit', 0.1); } else this.finishEnter(v); }
@@ -811,6 +869,7 @@ export class Player {
     }
     if (s.mode === 'exit') {
       { const seat = v.seatLocal(), gy = -((v.bodyNode && v.bodyNode.position.y) || 0), k = Math.max(0, Math.min(1, (s.t - s.dur * 0.45) / (s.dur * 0.55))), e = k * k * (3 - 2 * k); this.root.position.y = seat.y + (gy - seat.y) * e; }
+      this.duckUnder(v, s, 1 - s.t / s.dur);
       if (s.t > s.dur * 0.85 && v.doorT.FL) { v.doorT.FL = 0; G.audio.doorClose(); }
       this.h.update(dt); this.root.getWorldPosition(this.pos); this.pos.y = this.G.floorAt ? this.G.floorAt(this.pos.x, this.pos.z, (v.pos.y || 0) + 0.3) : 0;
       if (s.t >= s.dur) { const hb = this.h.bone('hips'); const hp = hb ? hb.getWorldPosition(new THREE.Vector3()) : null; this.placeOutside(v, hp); }
@@ -855,7 +914,11 @@ export class Player {
     if (w.magSize) {
       this.mag = this.mag || {};
       if (this.mag[w.id] == null) this.mag[w.id] = Math.min(w.magSize, this[w.ammo] || 0);
-      if (this.mag[w.id] <= 0) { this.cd = 0.25; G.audio.beep(300, 0.04, 0.1); if (this[w.ammo] > 0) this.reload(); return; }
+      if (this.mag[w.id] <= 0) {   // boş tetik: metalik "tık"; yedek yoksa açıkça söyle
+        this.cd = 0.3; G.audio.dryFire ? G.audio.dryFire() : G.audio.beep(300, 0.04, 0.1);
+        if (this[w.ammo] > 0) this.reload();
+        else if (!this._noAmmoT || G.t - this._noAmmoT > 2.5) { this._noAmmoT = G.t; G.hud.toast('MERMİ BİTTİ', w.name + ' boş. Silah bayisinden ya da yerden mermi al.', 'bad'); G.hud.reloadBar && G.hud.reloadBar(-2); }
+        return; }
     }
     this.cd = w.cd; this.aimT = 1.2;
     const dir = new THREE.Vector3(); G.camera.getWorldDirection(dir);
@@ -1053,6 +1116,8 @@ export class Player {
     if (this.heat > 0) { this.heat = Math.max(0, this.heat - dt * 0.9); if (this.heat > 1.2 && this.cd < -0.15 && G.fx.barrelSmoke && Math.random() < dt * 14 && this.rig && this.rig.gun && this.rig.gun.visible !== false) G.fx.barrelSmoke(this.rig.muzzle(new THREE.Vector3()), Math.min(1, this.heat / 4)); }
     if (this.craft) return;
     if (this.fly && this.flyUpdate(dt)) return;
+    if (this.rig) this.rig.reloadK = this.reloadT > 0 ? 1 - this.reloadT / (this.reloadDur || 1) : -1;
+    if (this.G.hud.reloadBar) this.G.hud.reloadBar(this.reloadT > 0 ? 1 - this.reloadT / (this.reloadDur || 1) : -1);
     if (this.reloadT > 0) { this.reloadT -= dt; if (this.reloadT <= 0 || WEAPONS[this.weapon].id !== this.reloadW) { const rw = WEAPONS.find((x) => x.id === this.reloadW); if (this.reloadT <= 0 && rw) { this.mag[rw.id] = Math.min(rw.magSize, this[rw.ammo] || 0); this.G.hud.weapon(); } this.reloadT = 0; } }
     if (G.input.pressed('KeyR') && !this.dead && !G.modal && !G.clinicOpen) this.reload();
     if (this.dead) {

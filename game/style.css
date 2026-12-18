@@ -44,6 +44,10 @@ kbd { font: 700 12px Arial, sans-serif; color: #15171a; background: #f2f2f0; bor
 .bar.armor i { background: #4f86c6; }
 #speedo { position: absolute; right: 26px; bottom: 24px; text-align: right; }
 #speedo b { font: 700 56px 'Rajdhani', Arial, sans-serif; color: #fff; text-shadow: var(--sh); }
+#speedo #gear { display: inline-block; margin-right: 14px; vertical-align: 14px; min-width: 34px; padding: 2px 8px; border: 2px solid rgba(255,255,255,.75); border-radius: 6px; font: 700 26px 'Rajdhani', Arial, sans-serif; color: #ffd84a; text-align: center; text-shadow: var(--sh); }
+#speedo #gear:empty { display: none; }
+#speedo #gear.pop { animation: gearpop .25s ease-out; }
+@keyframes gearpop { 0% { transform: scale(1.35); color: #fff; } 100% { transform: scale(1); } }
 #speedo small { display: block; font: 700 13px 'Rajdhani', Arial, sans-serif; color: #d6d6d2; letter-spacing: .3em; text-shadow: var(--sh); }
 #carhp { width: 160px; height: 6px; margin: 6px 0 0 auto; background: rgba(0,0,0,.5); }
 #carhp i { display: block; height: 100%; width: 100%; background: var(--ye); }
@@ -108,3 +112,13 @@ body.touch #speedo { bottom: auto; top: 260px; }
 #hs{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;font:800 34px Rajdhani,Arial,system-ui;letter-spacing:.12em;color:#ff3b30;text-shadow:0 2px 0 #000,0 0 8px rgba(0,0,0,.6);opacity:0}
 #hs.on{animation:hsPop .9s ease-out forwards}
 @keyframes hsPop{0%{opacity:0;transform:translate(-50%,-50%) scale(1.8)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(.95)}}
+
+/* şarjör değiştirme / mermi yok göstergesi (nişangâhın altında) */
+#reloadbar { position: fixed; left: 50%; top: calc(50% + 46px); transform: translateX(-50%); display: none; text-align: center; pointer-events: none; z-index: 30; }
+#reloadbar.on { display: block; }
+#reloadbar span { display: block; font: 700 15px 'Rajdhani', Arial, sans-serif; letter-spacing: .18em; color: #ffd84a; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+#reloadbar i { display: block; width: 130px; height: 5px; margin: 4px auto 0; background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.5); border-radius: 3px; overflow: hidden; }
+#reloadbar b { display: block; height: 100%; width: 0; background: #ffd84a; }
+#reloadbar.empty span { color: #ff4d4d; animation: relblink .35s steps(2) 3; }
+#reloadbar.empty i { display: none; }
+@keyframes relblink { 50% { opacity: .2; } }

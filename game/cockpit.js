@@ -117,8 +117,10 @@ export function createCockpit(G) {
     // orta tünel, vites, el freni, bardaklık
     box(0.26, 0.24, 0.95, shared.plastic, 0, top - 0.52, ez + 0.15, 0.05);
     const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.06, 0.08, 12), shared.leather); boot.position.set(0, top - 0.36, ez + 0.36); g.add(boot);
-    const lever = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.14, 8), shared.alu); lever.position.set(0, top - 0.27, ez + 0.36); g.add(lever);
-    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.033, 16, 12), shared.leather); knob.position.set(0, top - 0.19, ez + 0.36); g.add(knob);
+    // vites kolu körüğün dibinden döner (H düzeni): vites değişince boşa geçip yeni yuvaya oturur
+    const stick = new THREE.Group(); stick.position.set(0, top - 0.36, ez + 0.36); g.add(stick);
+    const lever = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.14, 8), shared.alu); lever.position.set(0, 0.09, 0); stick.add(lever);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.033, 16, 12), shared.leather); knob.position.set(0, 0.17, 0); stick.add(knob);
     const hb = box(0.05, 0.04, 0.24, shared.leather, 0, top - 0.37, ez + 0.02, 0.015); hb.rotation.x = 0.25;
     for (const dz of [0.17, 0.25]) { const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.01, 16), shared.gloss); cup.position.set(-0.06, top - 0.395, ez + dz); g.add(cup); }
     // kapı döşemeleri
@@ -178,7 +180,7 @@ export function createCockpit(G) {
     g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
     g.visible = false;
     if (v.steering) hideList.push(v.steering);
-    return { g, wheel, hideList, nazar, cluster: { cv: clusterCv, tex: clusterTex }, scr: { cv: scrCv, tex: scrTex }, t: 0, sw: 0, swV: 0, lastV: 0 };
+    return { g, wheel, stick, stickX: 0, stickZ: 0, hideList, nazar, cluster: { cv: clusterCv, tex: clusterTex }, scr: { cv: scrCv, tex: scrTex }, t: 0, sw: 0, swV: 0, lastV: 0 };
   }
   // minibüs/ambulans: modelin kendi kabini kalır; yalnız kapalı kabuk (taban, yan alt döşeme, tavan, arka bölme)
   function buildShell(v) {
@@ -200,7 +202,9 @@ export function createCockpit(G) {
   // fotoğraftan üretilmiş gövdeli araçlarda POV'da gövde gizlenir, iskelet aracın gerçek iç/kaput parçaları açılır
   const setShown = (c, on) => { c.g.visible = on; const v = c.v;
     if (v && v.skin) { v.skin.visible = !on; for (const o of v.skinOrig) o.visible = on; }
-    for (const o of c.hideList) o.visible = !on; };
+    // gövde giydirilmiş araçta eski modelin direksiyonu (skinOrig) dışarıdayken gizli kalmalı: tavanın üstünde görünüyordu
+    for (const o of c.hideList) o.visible = !on && !(v && v.skin && v.skinOrig && hasHidden(o, v)); };
+  const hasHidden = (o, v) => { let h = false; o.traverse((q) => { if (q.isMesh && v.skinOrig.includes(q)) h = true; }); return h; };
 
   return {
     update(dt, v) {
@@ -210,6 +214,13 @@ export function createCockpit(G) {
       let c = built.get(v); if (!c) { c = build(v); c.v = v; built.set(v, c); }
       if (!cur) setShown(c, true); cur = { v, c };
       c.wheel.rotation.z = -(v.steerV || 0) * 7;
+      if (c.stick) {   // H düzeni: 1-2 sol, 3-4 orta, 5 sağ, R en sağ geri; tekler ileri, çiftler geri
+        const gr = v.gear || 1, col = gr < 0 ? 1.5 : gr <= 2 ? -1 : gr <= 4 ? 0 : 1, fw = gr < 0 ? -1 : gr % 2 ? 1 : -1;
+        const sa = v.shiftAnim; let tx = fw * 0.32, tz = -col * 0.22;
+        if (sa) { sa.t += dt; if (sa.t < 0.09) tx = 0; else if (sa.t > 0.5) v.shiftAnim = null; }   // önce boşa
+        const kk = Math.min(1, dt * 22); c.stickX += (tx - c.stickX) * kk; c.stickZ += (tz - c.stickZ) * kk;
+        c.stick.rotation.set(c.stickX, 0, c.stickZ);
+      }
       // ibreler / ekran (her 2 karede bir)
       c.t += dt; if (c.t > 0.05) { c.t = 0; drawCluster(c.cluster.cv, v); c.cluster.tex.needsUpdate = true; drawScreen(c.scr.cv); c.scr.tex.needsUpdate = true; }
       // nazar boncuğu: ivme ve dönüşle sallanır (sönümlü sarkaç)

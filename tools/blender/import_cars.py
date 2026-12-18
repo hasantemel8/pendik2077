@@ -5,6 +5,7 @@
 # - gövde malzemesini 'paint' adlandırır (oyun her araca kendi rengini verir), ağır modeli sadeleştirir
 # Kullanım: blender -b --factory-startup -P import_cars.py -- <girdi.glb> <çıktı.glb> <ayar adı>
 import bpy, bmesh, sys, json, math, mathutils, os
+from mathutils.bvhtree import BVHTree
 
 CFG = {
     # forward: modelin önünün baktığı Blender ekseni; length: hedef boy (m)
@@ -28,6 +29,8 @@ CFG['bozkurt'] = dict(forward='-Y', length=5.6, wheel_mats=None, wheel_names='te
 CFG['ruzgar'] = dict(forward='-Y', length=4.29, wheel_mats=['tire', 'tire_side', 'material_48', 'rimbolt', 'rimlogo', 'brakedisk'], split_loose=True,
                      paint=['McLaren_F1_1993'], decimate=None, tex_blackout={},
                      drop_mats=['floor', 'material', 'F1_nip_logo', 'McLAREN_sidelogo', 'McLAREN_sidelogo_FBUMP', 'McLaren_logo', 'McLaren_supportlogo', 'plate_F', 'plate_R', 'door_stitch', 'F1_side'], strip_tex=['windo_F'])   # ön camdaki marka şeridi dokuda
+DOORS = {'lux': (0.82, -0.28, 0.3, 1.42), 'coupe': (0.95, -0.52, 0.3, 1.3), 'klasik': (0.69, -0.44, 0.3, 1.25), 'ruzgar': (0.78, -0.42, 0.44, 1.1), 'bozkurt': (1.3, 0.14, 0.45, 1.95), 'panel': (1.62, 0.45, 0.45, 2.1)}   # ön kapı bölgesi (oyun ekseni z ileri): menteşe z, arka kenar z, alt y, üst y
+DOOR_UP = set()   # yukarı açılan kapı
 argv = sys.argv[sys.argv.index('--') + 1:]
 src, dst, key = argv[:3]
 C = CFG[key]
@@ -167,6 +170,84 @@ if C['decimate']:
             except Exception as e: print('smooth', e)
         elif n < 20 and o.dimensions.length < 0.05:
             bpy.data.objects.remove(o, do_unlink=True)
+    obs = [o for o in bpy.context.scene.objects if o.type == 'MESH']
+
+# 5b) ön kapıları gövdeden kes: kapı bölgesindeki dış kabuk yüzleri (boya, cam, kol, ayna) ayrı nesne olur,
+# başlangıç noktası menteşede (ön kenar) durur; oyun bu düğümü door_FL / door_FR adıyla döndürür
+if key in DOORS:
+    zf, zb, y0, y1 = DOORS[key]
+    obs = [o for o in bpy.context.scene.objects if o.type == 'MESH']
+    BIN = 0.05; bins = {}
+    for o in obs:
+        for v in o.data.vertices:
+            gz = -v.co.y
+            if zb <= gz <= zf and y0 <= v.co.z <= y1:
+                b = int(v.co.z / BIN); bins[b] = max(bins.get(b, 0), abs(v.co.x))
+    def outer(z): return max(bins.get(int(z / BIN) + d, 0) for d in (-1, 0, 1))
+    # büyük üçgenli gövdeler: önce kapı sınırlarından düzlemle kes (UV korunur) ki kapı tam kenarından ayrılsın
+    for o in obs:
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        for co, no in (((0, -zf, 0), (0, 1, 0)), ((0, -zb, 0), (0, 1, 0)), ((0, 0, y0), (0, 0, 1)), ((0, 0, y1), (0, 0, 1))):
+            g = bm.verts[:] + bm.edges[:] + bm.faces[:]
+            bmesh.ops.bisect_plane(bm, geom=g, plane_co=co, plane_no=no, dist=0.0005)
+        bmesh.ops.dissolve_degenerate(bm, dist=0.0004, edges=bm.edges[:])
+        bm.to_mesh(o.data); bm.free()
+    # yandan bakınca görünen dış yüzey: her yüzün hizasından içeri ışın at, en dıştaki isabet x'i
+    trees = []
+    for o in obs:
+        bm = bmesh.new(); bm.from_mesh(o.data); trees.append(BVHTree.FromBMesh(bm)); bm.free()
+    def skin_x(y, z, side):
+        best = None
+        for t in trees:
+            h = t.ray_cast(mathutils.Vector((side * 4, y, z)), mathutils.Vector((-side, 0, 0)), 8)
+            if h[0] is not None and (best is None or side * h[0].x > side * best): best = h[0].x
+        return best
+    for side, dname in ((1, 'door_FL'), (-1, 'door_FR')):
+        before = set(o.name for o in bpy.context.scene.objects)
+        for o in [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('door_')]:
+            bm = bmesh.new(); bm.from_mesh(o.data); bm.normal_update(); n = 0
+            T = 0.03
+            def inwin(p): return zb - T < -p.y < zf + T and y0 - T < p.z < y1 + T and p.x * side > 0
+            # bağımsız parçalar (kapı paneli, kol, ayna, cam ayrı modellenmişse): tamamen pencerenin içindeyse bütün olarak kapıya
+            seen = set(); whole = set()
+            for f0 in bm.faces:
+                if f0.index in seen: continue
+                comp = []; st = [f0]; seen.add(f0.index)
+                while st:
+                    f = st.pop(); comp.append(f)
+                    for e in f.edges:
+                        for g in e.link_faces:
+                            if g.index not in seen: seen.add(g.index); st.append(g)
+                vs = {v for f in comp for v in f.verts}
+                if len(comp) < 4000 and all(inwin(v.co) for v in vs) and max(abs(v.co.x) for v in vs) > outer(sum(v.co.z for v in vs) / len(vs)) - 0.2:
+                    whole.update(f.index for f in comp)
+            for f in bm.faces:
+                if f.index in whole: sel = True
+                else:   # büyük kabuk: yalnız TÜM köşeleri pencerede kalan dış yüzler (sınırı aşan uzun üçgenler gövdede kalır, kıymık olmaz)
+                    sel = False
+                    if all(inwin(v.co) for v in f.verts) and abs(f.normal.z) < 0.9:
+                        c = f.calc_center_median(); hx = skin_x(c.y, c.z, side)
+                        sel = hx is not None and side * c.x >= side * hx - 0.05   # dış kabuk (ya da hemen arkasındaki cam/kol)
+                f.select_set(sel); n += sel
+            bm.select_flush_mode(); bm.to_mesh(o.data); bm.free()
+            if not n: continue
+            bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+            bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.separate(type='SELECTED'); bpy.ops.object.mode_set(mode='OBJECT')
+        parts = [o for o in bpy.context.scene.objects if o.name not in before and o.type == 'MESH']
+        if not parts: print('DOOR none', dname); continue
+        bpy.ops.object.select_all(action='DESELECT')
+        for o in parts: o.select_set(True)
+        bpy.context.view_layer.objects.active = parts[0]
+        if len(parts) > 1: bpy.ops.object.join()
+        d = bpy.context.view_layer.objects.active; d.name = dname
+        hy = (y0 + y1) / 2; hx = side * outer(hy)
+        if key in DOOR_UP: hy = y1 - 0.12; hx = side * (outer(hy) - 0.05)   # kelebek kapı: menteşe ön camın üst köşesinde
+        bpy.context.scene.cursor.location = (hx, -zf, hy)
+        bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
+        # tek katlı dış kabuk açılınca içten saydam görünüyordu: kalınlık ver (iç yüz de aynı malzeme/dokuyla dolu)
+        md = d.modifiers.new('kalinlik', 'SOLIDIFY'); md.thickness = 0.03; md.offset = -1; md.use_rim = True; md.use_even_offset = False; md.use_quality_normals = True
+        bpy.ops.object.select_all(action='DESELECT'); d.select_set(True); bpy.context.view_layer.objects.active = d; bpy.ops.object.modifier_apply(modifier='kalinlik')
+        print('DOOR', dname, len(d.data.polygons), 'faces')
     obs = [o for o in bpy.context.scene.objects if o.type == 'MESH']
 
 # 6) malzemeler: gövde 'paint'; dokudaki marka yazıları karartılır
