@@ -421,15 +421,16 @@ export function humanModel(kind = 'ped', colors = null) {
       for (const s of ['L', 'R']) for (const f of ['index', 'middle', 'ring', 'pinky']) for (let k = 1; k <= 3; k++) {
         const b = h.bone(`f_${f}.0${k}.${s}`); if (!b) continue;
         const amt = (s === 'R' && f === 'index' ? 0.45 : 1) * [0, 0.7, 0.85, 0.6][k];
-        FG.push({ b, sg: s === 'L' ? -1 : 1, amt, cq: null, cl: new THREE.Quaternion() });
+        FG.push({ b, sg: s === 'L' ? -1 : 1, amt, base: [0, 0.7, 0.85, 0.6][k], idx: s === 'R' && f === 'index', cq: null, cl: new THREE.Quaternion() });
       }
       let grip = 0; const inv = new THREE.Quaternion();
       h.fingers = (dt) => {
+        if (h.fingerLock) return;   // silah tutuşu parmakları kendisi yerleştiriyor
         grip += ((h.anim === 'Aim' ? 1 : 0) - grip) * Math.min(1, dt * 10);
         for (const g of FG) {
           const gk = g.sg < 0 ? Math.max(grip, h.gripL || 0) : grip;   // sol el: telefonu kavrar
           if (g.cq && g.b.quaternion.equals(g.cq)) g.b.quaternion.multiply(inv.copy(g.cl).invert());   // klip bu kemiği yazmadıysa önceki kıvrımı geri al (birikmesin)
-          g.cl.setFromAxisAngle(Z, g.sg * g.amt * gk); g.b.quaternion.multiply(g.cl); g.cq = g.b.quaternion.clone();
+          g.cl.setFromAxisAngle(Z, g.sg * (g.idx && h.idxR != null ? h.idxR * g.base : g.amt * (h.curl && (g.sg > 0 || h.curlL) ? h.curl : 1)) * gk);   // h.idxR: tetik parmağı kıvrımı (silah tutuşu ayarlar) g.b.quaternion.multiply(g.cl); g.cq = g.b.quaternion.clone();
         }
       };
     }

@@ -188,7 +188,7 @@ export function createTurkiye(G) {
     const cands = [[-60, 92], [-52, 92], [-68, 92], [-60, 84]];
     for (const [x, z] of cands) if (free(x, z, 2.6)) { spot = { x, z }; break; }
     if (!spot) spot = { x: -60, z: 92 };
-    if (spot) {
+    if (false) {   // büst kaldırıldı (kaba görünüyordu)
       const bronze = M(0x9a7444, { metalness: 0.8, roughness: 0.42 }), stone = M(0xd9d4c8, { roughness: 0.75 });
       const b = new THREE.Group(); b.position.set(spot.x, 0, spot.z);
       const add = (g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; b.add(o); return o; };

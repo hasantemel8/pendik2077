@@ -355,7 +355,7 @@ export function createAudio(G) {
       if (pp && (A._mpT = (A._mpT || 0) - dt) <= 0) { A._mpT = 0.4; for (const c of G.vehicles) if (c.kind === 'moto' && c !== v && c.driver && Math.abs(c.vf || 0) > 9 && c.pos.distanceTo(pp) < 18) { if (!c._passSnd || t - c._passSnd > 14) { c._passSnd = t; sample('moto_pass', c.pos, 0.55, 1, 60); } } }
       // uzun koşu sonrası nefes nefese
       const sp = !v && P.vel ? Math.hypot(P.vel.x, P.vel.z) : 0; A._run = Math.max(0, Math.min(14, (A._run || 0) + (sp > 4.5 ? dt : -dt * 1.5)));
-      lp('panting').set(G.started && A._run > 8 && !P.dead ? 0.22 * Math.min(1, (A._run - 8) / 4) : 0);
+      lp('panting').set(G.started && A._run > 8 && !P.dead ? 0.06 * Math.min(1, (A._run - 8) / 4) : 0);
       lp('wind_rattle').set(G.started && wk > 0.85 && !inside && !v ? 0.12 : 0);
       // gök gürültüsü: sağanakta ara sıra
       if (G.started && wk > 0.75 && (thT -= dt) <= 0) { thT = 45 + Math.random() * 70; sample(inside || v ? 'thunder_in' : 'thunder', null, (inside ? 0.5 : 0.7) * (0.6 + Math.random() * 0.4)); }

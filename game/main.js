@@ -49,6 +49,13 @@ import { initSurprises } from './surprises.js';
 const Q = new URLSearchParams(location.search);
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
+// ekran kartı belleği dolup bağlam kaybolursa (bembeyaz ekran): ilerlemeyi kaydet, kaliteyi bir kademe indir ve sayfayı yeniden aç
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  try { const k = localStorage.getItem('pendik.q') || 'orta'; localStorage.setItem('pendik.q', { yuksek: 'orta', orta: 'dusuk', dusuk: 'cokdusuk' }[k] || 'cokdusuk'); } catch (er) {}
+  try { if (window.G && G.story && G.story.save) G.story.save(); } catch (er) {}
+  setTimeout(() => location.reload(), 600);
+}, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false;   // gölge haritası iki karede bir yenilenir (kare döngüsünde): gölge maliyeti yarıya iner
@@ -172,6 +179,7 @@ G.npcShot = (pos) => { if (G.player && G.player.pos.distanceTo(pos) < 70) G.gunf
 let crimeCd = {};
 G.crime = (n, why, minOnly = false) => {
   if (G.policeCalm) return;   // duygusal hikâye sahnesi: polis karışmaz
+  if (G.missions && G.missions.active) return;   // görev çatışması: polis karışmaz (görev bitince suçlar yeniden sayılır)
   if (n <= 0) return;
   if ((crimeCd[why] || 0) > G.t) return;
   crimeCd[why] = G.t + 3;
@@ -189,7 +197,7 @@ G.crime = (n, why, minOnly = false) => {
 
 // ateşli silahla (ya da patlamayla) öldürme: doğrudan 3 yıldız → polis jop değil silahla gelir
 G.gunKill = (why) => {
-  if (G.policeCalm) return;
+  if (G.policeCalm || (G.missions && G.missions.active)) return;
   G.crime(2, why);
   if (G.wanted < 3) { G.wanted = 3; G.starT = G.t; G.wantedHeat = 0; G.audio.star(); G.hud.toast('POLİS TELSİZİ', `★★★ Silahlı şüpheli! Sebep: ${why} · ekipler silahlı`, 'bad'); }
 };
@@ -760,6 +768,21 @@ function tick(dt, quiet = false) {
     if (started && !G.modal && !Q.has('nores')) { if (avg > 1 / 32 && DPR > lo + 0.01) { DPR = Math.max(lo, DPR - 0.125); resize(); } else if (avg < 1 / 50 && DPR < base - 0.01) { DPR = Math.min(base, DPR + 0.125); resize(); } }
     fpsW.sum = 0; fpsW.n = 0; fpsW.t = 0; }
   if (frames === 1 && !Q.has('nochunk')) { try { G.chunks = chunkInstanced([G.world.group, scene.children.find((c) => c.name === 'suburbs')]); console.info('bölge parçası', G.chunks.length); } catch (e) { console.warn('chunk', e); } }
+  // Düşük/Çok Düşük: büyük dokuları küçült (ekran kartı belleği ~500 MB'tan ~1/4'üne; zayıf kartta bellek dolunca ekran bembeyaz kalıyordu)
+  G._texF = (G._texF || 0) + 1;
+  if (G._texF % 120 === 30 && G.perf && (G.perf.key === 'dusuk' || G.perf.key === 'cokdusuk')) {
+    const MAX = G.perf.key === 'cokdusuk' ? 256 : 512, KEYS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'bumpMap'];
+    const done = G._texDone || (G._texDone = new WeakSet());
+    scene.traverse((o) => { if (!o.material) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) for (const k of KEYS) {
+      const t = m[k]; if (!t || done.has(t)) continue; done.add(t); const im = t.image;
+      if (!im || !(im.width > MAX || im.height > MAX) || t.isDataTexture || t.isCompressedTexture || t.isVideoTexture) continue;
+      if (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap || im instanceof HTMLImageElement) {
+        const f = MAX / Math.max(im.width, im.height);
+        createImageBitmap(im, { resizeWidth: Math.max(1, Math.round(im.width * f)), resizeHeight: Math.max(1, Math.round(im.height * f)), resizeQuality: 'medium' })
+          .then((bm) => { if (im.close) im.close(); t.image = bm; t.needsUpdate = true; }).catch(() => {});
+      }
+    } });
+  }
   if (frames === 1) {   // küçük sabit eşyalar gölge düşürmez (gölge geçişi her şeyi ikinci kez çizer); yaya/araç/oyuncu hariç
     const dyn = new Set([...G.vehicles.map((v) => v.root), ...G.peds.map((p) => p.root), G.player.root].filter(Boolean)); let nOff = 0; const _s = new THREE.Vector3();
     const walk = (o) => { if (dyn.has(o)) return; if (o.isMesh && o.castShadow) { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
