@@ -5,7 +5,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildWorld, U, SEA } from './world.js';
-import { loadAssets, ASSETS, humanModel } from './assets.js';
+import { loadAssets, ASSETS, humanModel, setNightUniform } from './assets.js';
 import { placeStreetProps, placeHospitalProps, placeCoastProps } from './streetprops.js';
 import { createTwoLives } from './twolives.js';
 import { createAcilFlow } from './acilflow.js';
@@ -279,6 +279,7 @@ G.respawnHospital = (msg) => { respawn(msg); nextDay(); };   // hikâye sonu: ha
 let bustT = 0;
 
 /* ---------- oyuncu aracının gerçek farları (tek spot, hep sahnede; yayadayken şiddet 0) ---------- */
+setNightUniform(U.uNight);
 const headSpot = new THREE.SpotLight(0xe8f0ff, 0, 70, 0.5, 0.45, 1.4); scene.add(headSpot, headSpot.target);
 function updateHeadlights() {
   const v = G.player.vehicle;
@@ -286,7 +287,7 @@ function updateHeadlights() {
   const f = v.fwd, L = v.spec.len / 2;
   headSpot.position.set(v.pos.x + f.x * L, v.pos.y + 0.85, v.pos.z + f.z * L);
   headSpot.target.position.set(v.pos.x + f.x * (L + 22), v.pos.y + (v.tPitch ? Math.tan(v.tPitch) * 22 : 0), v.pos.z + f.z * (L + 22)); headSpot.target.updateMatrixWorld();
-  headSpot.intensity = G.pov ? 380 : 520;   // kör etmesin
+  { const nk = Math.min(1, Math.max(0.1, (U.uNight.value - 0.3) / 0.5)) * (1 + 0.3 * (G.wetK || 0) * (1 - U.uNight.value)); headSpot.intensity = (G.pov ? 380 : 520) * nk; }   // gündüz sönük, gece tam; kör etmesin
 }
 /* ---------- iç mekân: konuma göre (ışınlanma yok) ---------- */
 G.enterInterior = () => {};
@@ -460,6 +461,16 @@ function populate(dt) {
   }
   // yayalar
   const civ = G.peds.filter((p) => !p.cop).length;
+  // yaya gölgeleri yalnız yakında (35 m): uzaktakiler seçilmiyor ama gölge geçişinde kemikli mesh başına ciddi maliyet
+  if ((populate.sT = (populate.sT || 0) - dt) <= 0) {
+    populate.sT = 0.5; const cp = camera.position;
+    for (const p of G.peds) {
+      const on = p.pos.distanceTo(cp) < 35;
+      if (p._shOn === on) continue; p._shOn = on;
+      if (!p._shM) { p._shM = []; p.root.traverse((o) => { if (o.isMesh && o.castShadow) p._shM.push(o); }); }
+      for (const o of p._shM) o.castShadow = on;
+    }
+  }
   // yakındaki bloklardan doğur (eskiden tüm haritadan rastgele blok seçiliyordu → büyük haritada denemelerin çoğu boşa gidiyor, sokaklar boş kalıyordu)
   if ((populate.nT = (populate.nT || 0) - dt) <= 0) { populate.nT = 1; populate.near = G.world.blocks.filter((b) => !b.hosp && Math.hypot((b.cx ?? (b.x0 + b.x1) / 2) - pp.x, (b.cz ?? (b.z0 + b.z1) / 2) - pp.z) < 170); }
   const wantPeds = Math.round(PEDS * (G.pedMul || 1)), nearB = populate.near || [];

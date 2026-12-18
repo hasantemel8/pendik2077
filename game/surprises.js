@@ -1440,7 +1440,7 @@ export function initSurprises(G, scene) {
       const h = hour(), wd = ((Math.floor(((G.clock || 0) + 1380) / 1440) % 7) + 7) % 7, want = h >= 7 && h < 15 && wd === 1;   // yalnız SALI
       if (want !== pazar.on) pazarSet(want);
       if (pazar.on) pazar.g.visible = pazar.center.distanceTo(cp) < 170 && !G.inHospital;
-      if (G.audio.loopSample) { pazar.wl = pazar.wl || G.audio.loopSample('walla_crowd', 80); pazar.wl.set(pazar.on && !G.inHospital ? 0.3 : 0, pazar.center); }
+      if (G.audio.loopSample) { pazar.wl = pazar.wl || G.audio.loopSample('walla_crowd', 80); pazar.wl.set(pazar.on && !G.inHospital ? 0.17 : 0, pazar.center); }
     }
     for (const f of figs) if (f.vis && !f.seated) f.h.update(dt);
     // sahne canlandırma

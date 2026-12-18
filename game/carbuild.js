@@ -30,8 +30,8 @@ function mats(s) {
   const k = s.paint + ':' + (s.roof || 0);
   if (M[k]) return M[k];
   const o = (M[k] = {
-    paint: new THREE.MeshPhysicalMaterial({ color: s.paint, roughness: 0.32, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.06 }),
-    roof: new THREE.MeshPhysicalMaterial({ color: s.roof ?? s.paint, roughness: 0.32, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.06 }),
+    paint: new THREE.MeshPhysicalMaterial({ name: 'paint', color: s.paint, roughness: 0.32, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.06 }),
+    roof: new THREE.MeshPhysicalMaterial({ name: s.roof != null ? 'roof' : 'paint', color: s.roof ?? s.paint, roughness: 0.32, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.06 }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0x0b1014, roughness: 0.04, metalness: 0.6, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.4, side: THREE.DoubleSide }),
     black: new THREE.MeshStandardMaterial({ color: 0x0d0e10, roughness: 0.62, metalness: 0.1 }),
     chrome: new THREE.MeshStandardMaterial({ color: 0xd6d9dd, roughness: 0.18, metalness: 1 }),

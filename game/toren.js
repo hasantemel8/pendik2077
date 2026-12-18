@@ -325,7 +325,7 @@ export function createToren(G, scene) {
     // müzik
     if (near && (Wd.mus -= dt) <= 0) { Wd.mus = 2.56; G.surprises && G.surprises.snd && G.surprises.snd.zurna(WEDC); }
     // kalabalık uğultusu + gece havai fişek
-    if (G.audio.loopSample) { Wd.wl = Wd.wl || G.audio.loopSample('walla_crowd', 70); Wd.wl.set(0.32, WEDC); }
+    if (G.audio.loopSample) { Wd.wl = Wd.wl || G.audio.loopSample('walla_crowd', 70); Wd.wl.set(0.2, WEDC); }
     if (near && G.audio.sample && h >= 21 && (Wd.fw = (Wd.fw == null ? 8 : Wd.fw) - dt) <= 0) { Wd.fw = 25 + Math.random() * 30; G.audio.sample('fireworks', WEDC, 0.9, 1, 260); }
     // halay: halka yavaşça döner, omuz omuza, hafif zıplama
     const ringR = 4.2, w = 0.16;

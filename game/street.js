@@ -96,6 +96,8 @@ export function createStreet(G) {
       const r = kind === 'gun' || kind === 'boom' ? 55 : kind === 'kill' ? 40 : 16;
       const pl = G.player;
       if (G.arms && G.arms.clerkEvent) G.arms.clerkEvent(pos, kind, src);
+      // bir yumruk olayında en çok 2 kişi araya girer; oyuncuya zaten 3 sivil saldırıyorsa kimse eklenmez
+      let joins = kind === 'fist' ? Math.max(0, G.peds.filter((q) => !q.dead && !q.cop && !q.gang && q.state === 'fight' && q.target === pl).length - 1) : 0;
       for (const p of G.peds) {
         if (p.dead || p.cop || p === src || p.gang || p.clerk) continue;
         const d = p.pos.distanceTo(pos); if (d > r) continue;
@@ -104,12 +106,14 @@ export function createStreet(G) {
           const aimedAt = pl.aimT > 0 && pl.gunOut && d < 10 && Math.abs(angDiff(pl.yaw, Math.atan2(p.pos.x - pl.pos.x, p.pos.z - pl.pos.z))) < 0.35;
           if (aimedAt) { S.surrender(p); continue; }
           if (p.armed && p.temper === 'brave' && d < 20 && R() < 0.6) { S.fight(p, pl); say(p, 'angry'); continue; }
-          p.state = 'flee'; p.fear = 8 + R() * 6; p.target = null; p.fleeFrom = pos.clone(); p.fleeOff = 0;
+          p.state = 'flee'; p.fear = 8 + R() * 6; p.target = null; p.fleeFrom = pos.clone(); p.fleeOff = 0; p.panicGen = 0;   // ciddi olay: panik yayılır
           if (R() < 0.5) say(p, 'scared'); else if (R() < 0.5) G.audio.scream(p.pos);
           if (p.temper !== 'coward' && R() < 0.35) p.callLater = 2.5 + R() * 3;
         } else if (kind === 'fist' || kind === 'bump' || kind === 'car') {
           if (p.state === 'fight') continue;
-          if (kind !== 'bump' && p.temper === 'brave' && d < 10 && R() < 0.45 && !pl.vehicle) { S.fight(p, pl); say(p, 'angry'); }
+          // yumruk: cesurlar sık, sıradan vatandaş ara sıra araya girip karşılık verir; geri kalanı durup izler
+          const joinP = p.temper === 'brave' ? 0.45 : p.temper === 'normal' ? 0.14 : 0;
+          if (kind !== 'bump' && d < 10 && !pl.vehicle && R() < joinP && joins < 2) { joins++; S.fight(p, pl); say(p, 'angry'); }
           else if (d < 14 && p.state === 'walk' && kind !== 'bump') { p.state = 'watch'; p.watchT = 5 + R() * 4; p.watchAt = pos.clone(); if (R() < 0.4) say(p, 'watch'); if (R() < 0.2) p.callLater = 3 + R() * 3; }
         }
       }

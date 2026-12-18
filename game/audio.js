@@ -195,8 +195,9 @@ export function createAudio(G) {
       hospG.gain.setTargetAtTime(G.inHospital ? 0.12 : 0, t, 0.4);
       windG.gain.setTargetAtTime(v ? Math.min(0.12, Math.abs(v.vf) * 0.003) : 0.03, t, 0.2);
       // uzaktan korna/siren
-      if (!inside && !v && G.started) { distantT -= dt; if (distantT < 0) { distantT = 30 + Math.random() * 40; const r = Math.random();   // seyrek; araç içinde hiç (gereksiz dıt-dıt yok)
-        if (r < 0.5) { tone(380, 0.3, 0.012, 'triangle'); tone(470, 0.3, 0.01, 'triangle'); } else if (r < 0.75) { for (let k = 0; k < 6; k++) tone(k % 2 ? 900 : 700, 0.45, 0.012, 'triangle', 1, sfx, k * 0.45); } else noise(1.2, 120, 0.5, 0.05, 'lowpass'); } }
+      if (!inside && !v && G.started && !(A.hasSample && A.hasSample('amb_day'))) { distantT -= dt; if (distantT < 0) { distantT = 90 + Math.random() * 90;   // gerçek ambiyans kayıtları varken yapay korna/siren hiç çalmaz
+        const r = Math.random();   // seyrek; araç içinde hiç (gereksiz dıt-dıt yok)
+        if (r < 0.5) { tone(380, 0.3, 0.012, 'triangle'); tone(470, 0.3, 0.01, 'triangle'); } else if (r < 0.75) { noise(1.2, 120, 0.5, 0.04, 'lowpass'); } else noise(1.2, 120, 0.5, 0.05, 'lowpass'); } }
       // ayak sesleri
       if (P && !v && !P.dead && P.pos.y < 0.05) {
         const sp = Math.hypot(P.vel.x, P.vel.z);
@@ -277,7 +278,7 @@ export function createAudio(G) {
     },
     radio() { station = (station + 1) % STATIONS.length; G.hud.radio(STATIONS[station]); if (station === 0) { mood = null; for (const d of decks) d.live = false; } },
     get musicMood() { return mood; }, get musicTrack() { const d = decks.find((x) => x.live); return d ? d.track : 0; }, get musicTime() { const d = decks.find((x) => x.live); return d ? [d.el.currentTime, d.el.paused, d.el.error && d.el.error.code] : null; },
-    rainVol: 1,
+    rainVol: 0.45,   // yağmur genel ses düzeyi (kullanıcı: daha da kıs)
     setMaster(v) { if (master) master.gain.value = v; },
   };
   // ---------- ÖRNEK SESLER (Sonniss GDC 2026, telifsiz) ----------
@@ -330,17 +331,17 @@ export function createAudio(G) {
       lp('hum_fluor').set(G.inHospital ? 0.06 : 0);
       // yağmur
       if (has('rain_loop')) { rainG.gain.setTargetAtTime(rainG.gain.value * 0.35, t, 0.4); G._rainB.gain.setTargetAtTime(G._rainB.gain.value * 0.35, t, 0.4); }
-      lp('rain_loop').set(!G.started ? 0 : (inside ? 0.04 : v ? 0.1 : 0.42) * wk * A.rainVol);
-      lp('rain_window').set(v && G.started ? 0.28 * wk * A.rainVol : 0);
+      lp('rain_loop').set(!G.started ? 0 : (inside ? 0.025 : v ? 0.05 : 0.2) * wk * A.rainVol);
+      lp('rain_window').set(v && G.started ? 0.13 * wk * A.rainVol : 0);
       // şehir: gündüz merkez / banliyö avlusu / gece sokağı
       const sub = pp && Math.abs(pp.x) > 450, k = !G.started ? 0 : inside ? 0.035 : v ? 0.06 : 0.2;
       if (has('amb_day')) humG.gain.setTargetAtTime(humG.gain.value * 0.5, t, 0.4);
-      lp('amb_day').set(!night && !sub ? k : 0); lp('amb_court').set(!night && sub ? k * 0.9 : 0); lp('amb_night').set(night ? k * 0.8 : 0);
+      lp('amb_day').set(!night && !sub ? k : 0); lp('amb_court').set(!night && sub ? k * 0.35 : 0); lp('amb_night').set(night ? k * 0.4 : 0);
       // sahil dalgaları
       const dz = pp ? 384 - pp.z : 999; lp('waves').set(G.started && dz < 90 && !G.inHospital ? 0.45 * Math.max(0, 1 - Math.max(0, dz) / 90) ** 1.3 * (v ? 0.5 : 1) : 0);
       // çay ocağı / kahve uğultusu (en yakın açık çay ocağı)
       if ((cafeT -= dt) <= 0) { cafeT = 0.5; cafeN = null; let bd = 30; for (const s of ((G.tr && G.tr.shops) || [])) { if (s.kind !== 'cay') continue; const d = pp ? Math.hypot(s.x - pp.x, s.z - pp.z) : 1e9; if (d < bd) { bd = d; cafeN = d; } } if (G.esnaf && (hr < 7 || hr >= 23)) cafeN = null; }
-      lp('walla_cafe').set(cafeN != null && !v && !inside ? 0.3 * (1 - cafeN / 30) : 0);
+      lp('walla_cafe').set(cafeN != null && !v && !inside ? 0.12 * (1 - cafeN / 30) : 0);
       // araç içi
       lp('car_interior').set(v && Math.abs(v.vf || 0) > 2 && v.kind !== 'moto' ? Math.min(0.14, Math.abs(v.vf) * 0.006) : 0);
       lp('radio_static').set(v && (v.kind === 'police' || v.siren) && v.kind !== 'ambulance' ? 0.035 : 0);

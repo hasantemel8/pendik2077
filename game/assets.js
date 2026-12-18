@@ -7,7 +7,7 @@ import { buildCar, CAR_SPECS } from './carbuild.js';
 const loader = new GLTFLoader();
 const A = {};
 const FILES = {
-  car: 'models/gta/car.glb', car_sedan: 'models/gta/car_sedan.glb', car_sedan2: 'models/gta/car_sedan2.glb', car_hatch: 'models/gta/car_hatch.glb', car_turbo: 'models/gta/car_turbo.glb', car_gt: 'models/gta/car_gt.glb', car_pikap: 'models/gta/car_pikap.glb', car_wagon: 'models/gta/car_wagon.glb', car_suv: 'models/gta/car_suv.glb', taxi: 'models/gta/taxi.glb', police: 'models/gta/police.glb', dolmus: 'models/gta/dolmus.glb',
+  car: 'models/gta/car.glb', car_lux: 'models/gta/car_lux.glb', car_coupe: 'models/gta/car_coupe.glb', car_panel: 'models/gta/car_panel.glb', car_klasik: 'models/gta/car_klasik.glb', car_bozkurt: 'models/gta/car_bozkurt.glb', car_sedan: 'models/gta/car_sedan.glb', car_sedan2: 'models/gta/car_sedan2.glb', car_hatch: 'models/gta/car_hatch.glb', car_turbo: 'models/gta/car_turbo.glb', car_gt: 'models/gta/car_gt.glb', car_pikap: 'models/gta/car_pikap.glb', car_wagon: 'models/gta/car_wagon.glb', car_suv: 'models/gta/car_suv.glb', taxi: 'models/gta/taxi.glb', police: 'models/gta/police.glb', dolmus: 'models/gta/dolmus.glb',
   ped: 'models/gta/ped.glb', ped_f: 'models/gta/ped_f.glb', doctor: 'models/gta/doctor.glb', hero: 'models/gta/hero.glb', simit: 'models/gta/simit_cart.glb', sp_cop: 'models/gta/sp_cop_konteyner.glb', sp_bufe: 'models/gta/sp_bufe2.glb', sp_durak: 'models/gta/sp_durak.glb', sp_saksi: 'models/gta/sp_saksi.glb', sp_pano: 'models/gta/sp_pano.glb', sp_kestane: 'models/gta/sp_kestane.glb', sp_misir: 'models/gta/sp_misir.glb', sp_dondurma: 'models/gta/sp_dondurma.glb', sp_narsuyu: 'models/gta/sp_narsuyu.glb', sp_pazar: 'models/gta/sp_pazar.glb', sp_cekcek: 'models/gta/sp_cekcek.glb', sp_kedievi: 'models/gta/sp_kedievi.glb', sp_cesme: 'models/gta/sp_cesme.glb', sp_bank: 'models/gta/sp_bank.glb', sp_hidrant: 'models/gta/sp_hidrant.glb', sp_trafo: 'models/gta/sp_trafo.glb', sp_koni: 'models/gta/sp_koni.glb', sp_damacana: 'models/gta/sp_damacana.glb', sp_tabure: 'models/gta/sp_tabure.glb', sp_bisiklet: 'models/gta/sp_bisiklet.glb', sp_kilim: 'models/gta/sp_kilim.glb', hp_sandalye: 'models/gta/sp_sandalye.glb', hp_oksijen: 'models/gta/sp_oksijen.glb', hp_ilac: 'models/gta/sp_ilac.glb', sp_tekne: 'models/gta/sp_tekne.glb', hp_ultrason: 'models/gta/sp_ultrason.glb', hp_ventilator: 'models/gta/sp_ventilator.glb', hp_otomat: 'models/gta/sp_otomat.glb', ambulance: 'models/gta/ambulance.glb', ambulance_old: 'models/ambulance.glb',
   bed: 'models/bed.glb', monitor: 'models/monitor.glb', iv: 'models/iv_stand.glb', pistol: 'models/item_tabanca.glb', w_pistol: 'models/gta/w_pistol.glb', w_rifle: 'models/gta/w_rifle.glb', w_shotgun: 'models/gta/w_shotgun.glb', w_knife: 'models/gta/w_knife.glb', defib: 'models/defib.glb',
 };
@@ -42,9 +42,17 @@ export const SKINS = {
   pikap:  { f: 1.431, r0: -1.466, rad: 0.35, x: 0.8, flip: false },
   wagon:  { f: 1.284, r0: -1.326, rad: 0.3, x: 0.74, flip: false },
   suv:    { f: 1.125, r0: -1.328, rad: 0.35, x: 0.86, flip: false },
+  // dışarıdan gelen hazır modeller (tools/blender/import_cars.py): kendi malzemeleri korunur, markalar uydurma
+  lux:    { f: 1.503, r0: -1.347, rad: 0.336, x: 0.893, flip: false, glb: true, brand: 'NKT', model: 'Vega', badgeY: 0.64 },
+  coupe:  { f: 1.42, r0: -1.272, rad: 0.324, x: 0.86, flip: false, glb: true, brand: 'HT', model: 'Kartal RS', badgeY: 0.5 },
+  klasik: { f: 1.281, r0: -1.13, rad: 0.297, x: 0.796, flip: false, glb: true, brand: 'HT', model: 'Şimşek 73', badgeY: 0.5 },
+  bozkurt: { f: 1.906, r0: -1.595, rad: 0.415, x: 1.039, flip: false, glb: true, brand: 'NKT', model: 'Bozkurt', badgeY: 1.02, spec: { len: 5.6, wid: 2.1, hgt: 2.0, hp: 150, maxV: 50 } },
+  panel:  { f: 1.727, r0: -1.598, rad: 0.366, x: 0.958, flip: false, glb: true, brand: 'NT', model: 'Kargo', badgeY: 0.96, paints: [0xf2c200, 0xeeeef0, 0x3fb0f0, 0xf2c200] },
 };
 // trafikte görülme olasılıkları (geri kalanı klasik car.glb)
-const SKIN_ODDS = [['sedan', 0.13], ['sedan2', 0.13], ['hatch', 0.12], ['wagon', 0.08], ['suv', 0.1], ['pikap', 0.07], ['gt', 0.03], ['turbo', 0.02]];
+const SKIN_ODDS = [['sedan', 0.11], ['sedan2', 0.11], ['hatch', 0.11], ['wagon', 0.07], ['suv', 0.09], ['pikap', 0.07], ['lux', 0.09], ['coupe', 0.04], ['klasik', 0.04], ['bozkurt', 0.04], ['gt', 0.03], ['turbo', 0.02]];
+let NIGHTU = null;
+export function setNightUniform(u) { NIGHTU = u; }
 export function randomSkin() { let r = Math.random(); for (const [k, p] of SKIN_ODDS) { if ((r -= p) < 0) return A['car_' + k] ? k : null; } return null; }
 export function skinVehicle(v, name) {
   const S = SKINS[name], src = A['car_' + name]; if (!S || !src || v.skin) return false;
@@ -52,10 +60,25 @@ export function skinVehicle(v, name) {
   const orig = [];
   v.root.traverse((o) => { if (o.isMesh && o !== v.beam && !wheelSet.has(o) && o.visible) { orig.push(o); o.visible = false; } });
   const sk = src.scene.clone(true);
+  // gövde boyası araca özgü: aracın kendi (rastgele) boyasını alır; hasar/yanık rengi de buna işlesin
+  const own = v.paintMats && v.paintMats[0] ? v.paintMats[0].color : null; let pm = null;
   sk.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.userData.skin = true;
-    if (o.userData.keep) return;
+    if (S.glb) {   // hazır model: kendi malzemeleri kalır; yalnız gövde boyası araca özgü renge döner
+      const ms = Array.isArray(o.material) ? o.material : [o.material];
+      const out = ms.map((m) => { if (!m || !/^paint/.test(m.name || '')) return m;
+        if (!pm) { pm = m.clone(); pm.name = 'paint'; pm.color.set(own || (S.paints ? S.paints[(Math.random() * S.paints.length) | 0] : 0xdddddd)); pm.metalness = 0.25; pm.roughness = 0.32; v.paintMats.push(pm); }
+        return pm; });
+      o.material = Array.isArray(o.material) ? out : out[0]; return; }
+    if (o.userData.keep) { if (own && o.material && o.material.name === 'paint' && !S.fixed) { if (!pm) { pm = o.material.clone(); pm.color.copy(own); pm.metalness = 0.2; pm.roughness = 0.3; v.paintMats.push(pm); } o.material = pm; } return; }
     const m = o.material; o.material = new THREE.MeshPhysicalMaterial({ map: m.map, color: 0xffffff, roughness: 0.5, metalness: 0.1, clearcoat: 0.3, clearcoatRoughness: 0.32, envMapIntensity: 0.9 }); } });
   if (S.flip) sk.rotation.y = Math.PI;
+  if (S.brand) {   // uydurma marka: ızgaraya amblem, araç adı
+    sk.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(sk);
+    const bd = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.1), badgeMat(S.brand)); bd.position.set(0, S.badgeY, bb.max.z - 0.02); bd.userData.skin = true;
+    // ızgaranın önünde dursun: o hizadaki en öndeki noktaya göre biraz ileri
+    sk.add(bd);
+    v.brand = S.brand; v.model = S.model; v.brandMark = S.brand[0]; v.brandName = S.brand + ' ' + S.model;
+  }
   v.root.add(sk); v.root.updateMatrixWorld(true); if (v.bodyNode) v.bodyNode.attach(sk);
   // tekerlekler gövdenin kesik yuvalarına
   const hubs = v.hubs || {}, f = S.flip ? -S.r0 : S.f, r = S.flip ? -S.f : S.r0;
@@ -68,14 +91,26 @@ export function skinVehicle(v, name) {
   // yeni gövdenin kendi kapıları animasyona bağlanır (eski modelin gizli kapıları değil)
   const nd = {}; sk.traverse((o) => { if (/^door_(FL|FR|RL|RR)$/.test(o.name)) { nd[o.name.slice(5)] = o; o.userData.r0 = o.rotation.y; o.rotation.order = 'YXZ'; } });
   if (nd.FL || nd.FR) { v.doors0 = v.doors; v.doors = Object.assign({}, v.doors, nd); }
+  if (S.spec) { v.spec0 = v.spec; v.spec = Object.assign({}, v.spec, S.spec); if (S.spec.hp) v.hp = v.spec.hp; }   // büyük gövde: çarpışma kutusu da büyür
   v.skin = sk; v.skinName = name; v.skinOrig = orig; v.skinR = S.rad;
   return true;
+}
+const BADGE = {};
+function badgeMat(txt) {
+  if (BADGE[txt]) return BADGE[txt];
+  const c = document.createElement('canvas'); c.width = 256; c.height = 100; const g = c.getContext('2d');
+  g.fillStyle = '#1a1c20'; g.beginPath(); g.roundRect(4, 4, 248, 92, 40); g.fill();
+  g.strokeStyle = '#d6dade'; g.lineWidth = 7; g.stroke();
+  g.fillStyle = '#e8ebee'; g.font = 'bold 62px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 128, 54);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return (BADGE[txt] = new THREE.MeshStandardMaterial({ map: t, metalness: 0.6, roughness: 0.3, polygonOffset: true, polygonOffsetFactor: -2 }));
 }
 export function unskinVehicle(v) {
   if (!v.skin) return; v.skin.parent && v.skin.parent.remove(v.skin);
   for (const o of v.skinOrig) o.visible = true;
   for (const [k, p] of Object.entries(v.hub0 || {})) { v.hubs[k].position.copy(p); v.hubs[k].scale.setScalar(1); }
   if (v.doors0) { v.doors = v.doors0; v.doors0 = null; }
+  if (v.spec0) { v.spec = v.spec0; v.spec0 = null; }
   v.skin = null; v.skinName = null; v.skinOrig = null;
 }
 
@@ -88,8 +123,9 @@ export const SPECS = {
   van:       { len: 5.4, wid: 2.0, hgt: 2.2, maxV: 46, acc: 13, grip: 6, steer: 0.55, hp: 200 },
 };
 // canlı ama gerçekçi fabrika renkleri (metalik/düz karışık); hepsi aynı olmasın
-const PAINTS = [0xb3121f, 0x1d4fb8, 0x202226, 0xeeeef0, 0x3a3f46, 0x6b1a7a, 0x0e7d6a, 0xd9821a, 0x111111, 0x8f9aa5,
-  0xf2c200, 0x3fa2e0, 0x7cc243, 0xe8541e, 0x9be0c8, 0xe9dcc0, 0x6e0f1e, 0x1d5e3a, 0xf6f4ee, 0x5a3420, 0x2b8a9e, 0xc94f7c, 0x8a7a3a, 0x24304a];
+// canlı renkler ağırlıklı; gri/siyah/beyaz yalnız birkaç tane (sokak renksiz görünmesin)
+const PAINTS = [0xc8141f, 0x1f56d6, 0xeeeef0, 0x7a22a0, 0x0f9a80, 0xf08a14, 0x2b2e34, 0xf2c200, 0x3fb0f0, 0x6fcf3a,
+  0xf0541a, 0x58d8b8, 0xe9dcc0, 0x8e1028, 0x1f7a44, 0xd8325e, 0x2aa0b8, 0xb89a2a, 0x2a3f7a, 0xe23a2a, 0x2468c8, 0xff9a3c, 0x9a3a1a, 0x4ac06a];
 // hayal ürünü markalar ve modeller (gerçek marka/logo yok)
 const BRANDS = [
   { b: 'DORUK', m: ['Kaptan', 'Yayla', 'Rüzgar 1.6'], c: '#c9ced4' }, { b: 'ANKA', m: ['Şahin GT', 'Kuzgun', 'Atmaca'], c: '#d4b25a' },
@@ -149,8 +185,8 @@ export function vehicleModel(kind, paint) {
             const c = new THREE.MeshPhysicalMaterial({ name: m.name, color: m.color.clone(), map: m.map || null, metalness: kind === 'car' ? 0.6 : 0.35, roughness: 0.38,
               clearcoat: 1, clearcoatRoughness: 0.035, envMapIntensity: 1.25 });
             if (paint != null && n === 'paint') c.color.set(paint);
-            if (kind === 'car' && n === 'paint') { const hsl = {}; c.color.getHSL(hsl); const solid = hsl.s > 0.55 || Math.random() < 0.3;   // canlı renkler çoğu zaman düz boya
-              c.metalness = solid ? 0.12 : 0.55 + Math.random() * 0.2; c.roughness = solid ? 0.3 : 0.36; }
+            if (kind === 'car' && n === 'paint') { const hsl = {}; c.color.getHSL(hsl); const solid = hsl.s > 0.4 || Math.random() < 0.5;   // canlı renkler çoğu zaman düz boya
+              c.metalness = solid ? 0.08 : 0.25 + Math.random() * 0.12; c.roughness = solid ? 0.3 : 0.34; c.envMapIntensity = 0.9; }   // yüksek metalik boya gece griye dönüyordu
             if (n === 'paint' || (kind === 'ambulance' && n === 'body')) paintMats.push(c); return c;
           }
           if (n === 'tire') return TIRE || (TIRE = new THREE.MeshStandardMaterial({ name: 'tire', color: 0x0d0d0e, roughness: 0.93, metalness: 0, map: tireTex() }));
@@ -178,6 +214,8 @@ export function vehicleModel(kind, paint) {
   const beam = new THREE.Mesh(new THREE.PlaneGeometry(5, 16).rotateX(-Math.PI / 2).rotateY(Math.PI).translate(0, 0.06, spec.len / 2 + 7.6),
     new THREE.MeshBasicMaterial({ map: beamTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(0.14, 0.14, 0.17), toneMapped: false }));
   root.add(beam);
+  // gündüz far lekesi neredeyse görünmez; akşam karardıkça açılır (U.uNight: 0.08 gündüz … 1 gece)
+  beam.onBeforeRender = () => { const n = NIGHTU ? NIGHTU.value : 1; beam.material.opacity = Math.min(1, Math.max(0.06, (n - 0.3) / 0.5)); };
   // plakalar, egzoz ucu, geri vites lambası (modelin gerçek yüzeyine ışınla oturtulur)
   const extra = carExtras(kind, spec, root, bodyNode);
   root.traverse((o) => { if (o.isMesh && o !== beam) o.castShadow = true; });
@@ -337,7 +375,7 @@ export function humanModel(kind = 'ped', colors = null) {
       update(dt) { mixer.update(dt); if (h.fingers) h.fingers(dt); if (h.react) h.react(dt); if (h.post) h.post(dt); },
       has(n) { return !!actions[n]; },
       duration(n) { return actions[n] ? actions[n].getClip().duration : 0; },
-      force(name, fade = 0.12) { const a = actions[name]; if (!a) return; a.reset().play(); a.timeScale = 1; if (cur && cur !== a) { if (fade > 0) a.crossFadeFrom(cur, fade, false); else { mixer.stopAllAction(); a.reset().play(); a.setEffectiveWeight(1); } } cur = a; h.anim = name; },
+      force(name, fade = 0.12) { const a = actions[name]; if (!a) return; a.reset().play(); a.timeScale = 1; if (fade <= 0) { mixer.stopAllAction(); a.reset().play(); a.setEffectiveWeight(1); } else if (cur && cur !== a) a.crossFadeFrom(cur, fade, false); cur = a; h.anim = name; },
       hand() { let hb = null; root.traverse((o) => { if (o.isBone && /hand[._]?r|hand_r|handr/i.test(o.name)) hb = o; }); return hb; },
       // tek bir pozu kesin uygula (karışım yok): oturan/yatan NPC'ler için
       pose(name, t = 0) { mixer.stopAllAction(); const a = actions[name] || actions.Idle; if (!a) return; a.reset().play(); a.setEffectiveWeight(1); a.time = t; cur = a; h.anim = name; mixer.update(0); },

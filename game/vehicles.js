@@ -61,7 +61,8 @@ export class Vehicle {
     for (const [k, w] of Object.entries(this.wheels)) { const hb = new THREE.Object3D(); hb.position.copy(w.position); w.parent.add(hb); hb.add(w); w.position.set(0, 0, 0); this.hubs[k] = hb; }
     this.wheelR = kind === 'ambulance' ? 0.38 : kind === 'dolmus' || kind === 'van' ? 0.36 : 0.32;
     this.beam.visible = mode !== 'parked';
-    if (kind === 'car' && skin !== false) { const k = skin || randomSkin(); if (k) skinVehicle(this, k); }   // gövde çeşitliliği
+    if (kind === 'car' && skin !== false) { const k = skin || randomSkin(); if (k) skinVehicle(this, k); }
+    else if (kind === 'dolmus' && skin !== false && Math.random() < 0.65) skinVehicle(this, 'panel');   // NT Kargo panelvan dolmuş   // gövde çeşitliliği
     this.doorOpen = { FL: 0, FR: 0, RL: 0, RR: 0 }; this.doorT = { FL: 0, FR: 0, RL: 0, RR: 0 };
     G.scene.add(this.root);
     this.skid = skids(G.scene);
@@ -678,7 +679,9 @@ export function vehicleContacts(list, G) {
         a.impact(-rv, nx, nz); b.impact(-rv, -nx, -nz);
         if (pa || pb) { const o = pa ? b : a; if (-rv > 2.5 && G.street) G.street.roadRage(o, -rv); if (o.kind === 'police' && -rv > 3) o.damage(0.01, true); if (o.kind !== 'police' && -rv > 8 && G.copsNear(a.pos, 50)) G.crime(1, 'kaza');
           if (o.mode === 'traffic' && -rv > 4) { o.mode = 'held'; setTimeout(() => { if (o.mode === 'held' && !(G.player.seq && G.player.seq.v === o)) { o.mode = 'traffic'; o.ai.edge = null; } }, 3000); } }
-        if (-rv > 3) G.audio.crash(Math.min(1, -rv / 18), a.pos);
+        // oyuncu yoksa (iki NPC sürtündü) yalnız gerçek çarpışmada ve en sık 6 sn'de bir ses: sokakta sürekli metal "dın" olmasın
+        if (pa || pb) { if (-rv > 3) G.audio.crash(Math.min(1, -rv / 18), a.pos); }
+        else if (-rv > 7 && G.t > (G._npcCrashT || 0)) { G._npcCrashT = G.t + 6; G.audio.crash(Math.min(0.6, -rv / 24), a.pos); }
       }
     }
   }

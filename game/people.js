@@ -335,13 +335,14 @@ export class Ped {
       this.steerTo(want, dt, 5);
       sp = this.panicSp || (this.panicSp = 4.8 + Math.random() * 1.8); anim = 'Run';
       // panik bulaşır: koşan biri yanından geçen yayayı da kaçırır
-      if (Math.random() < dt * 2.5) for (const o of G.peds) {
+      // yalnız ciddi olaylarda (silah, ölüm, patlama) ve en çok iki halka: yumruk yiyen biri kaçınca bütün sokak kaçışmaz
+      if (this.panicGen != null && this.panicGen < 2 && Math.random() < dt * 2.5) for (const o of G.peds) {
         if (o === this || o.dead || o.cop || o.gang || (o.state !== 'walk' && o.state !== 'watch')) continue;
-        if (Math.abs(o.pos.x - this.pos.x) > 7 || Math.abs(o.pos.z - this.pos.z) > 7 || Math.random() > 0.55) continue;
-        o.state = 'flee'; o.fear = 4 + Math.random() * 5; o.fleeFrom = src; o.fleeOff = 0;
+        if (Math.abs(o.pos.x - this.pos.x) > 7 || Math.abs(o.pos.z - this.pos.z) > 7 || Math.random() > 0.45) continue;
+        o.state = 'flee'; o.fear = 4 + Math.random() * 5; o.fleeFrom = src; o.fleeOff = 0; o.panicGen = this.panicGen + 1;
         if (Math.random() < 0.3) G.audio.scream(o.pos); else if (G.street && Math.random() < 0.25) G.street.say(o, 'scared');
       }
-      if (this.fear <= 0) { this.state = 'walk'; this.fleeFrom = null; this.fleeOff = 0; if (this.block) this.snapToBlock(); }
+      if (this.fear <= 0) { this.state = 'walk'; this.fleeFrom = null; this.fleeOff = 0; this.panicGen = null; if (this.block) this.snapToBlock(); }
     } else if (this.block) {
       const b = this.block, C = [[b.x0, b.z0], [b.x1, b.z0], [b.x1, b.z1], [b.x0, b.z1]];
       let tgt = this.retTarget || C[this.corner];
@@ -626,7 +627,7 @@ export class Player {
     if (v._roofY == null) {   // tavan: koltuk hizasındaki gövde parçalarının en üstü (bir kez ölç)
       const body = v.root; body.updateMatrixWorld(true);
       const sw = (v.bodyNode || v.root).localToWorld(v.seatLocal().clone()); let top = -1e9;
-      body.traverse((o) => { if (!o.isMesh || o === this.root || this.root.getObjectById(o.id)) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      body.traverse((o) => { if (!o.isMesh || !o.visible || o === this.root || this.root.getObjectById(o.id) || o === v.beam) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
         const bb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); if (sw.x > bb.min.x - 0.2 && sw.x < bb.max.x + 0.2 && sw.z > bb.min.z - 0.2 && sw.z < bb.max.z + 0.2 && bb.max.y - bb.min.y < 3) top = Math.max(top, bb.max.y); });
       v._roofY = top > -1e8 ? top - (v.root.getWorldPosition(new THREE.Vector3()).y) : 9; v._seatDrop = 0; v._recline = 0;
     }
@@ -652,7 +653,8 @@ export class Player {
     v.driver = 'player'; v.mode = 'player'; v.beam.visible = true;
     if (v.kind === 'police' || v.kind === 'ambulance') v.sirenOn = false;
     this.vehicle = v; this.seq = null;
-    if (v.hasSit && this.h.has('Sit')) { this.attachToSeat(v); this.h.play('Sit', 0.15); this.root.visible = true; }
+    // önceki iniş (CarExit) animasyonu bitince de tam ağırlıkla takılı kalıyordu: oturuşa karışıp kafayı tavandan çıkarıyordu → diğer animasyonları kes
+    if (v.hasSit && this.h.has('Sit')) { this.attachToSeat(v); if (this.h.force) { this.h.anim = null; this.h.force('Sit', 0); } else this.h.play('Sit', 0.15); this.root.visible = true; }
     else this.root.visible = false;
     G.onEnterVehicle && G.onEnterVehicle(v);
   }
