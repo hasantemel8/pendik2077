@@ -460,8 +460,11 @@ function populate(dt) {
   }
   // yayalar
   const civ = G.peds.filter((p) => !p.cop).length;
-  if (civ < Math.round(PEDS * (G.pedMul || 1))) {
-    const b = G.world.blocks[Math.floor(Math.random() * G.world.blocks.length)];
+  // yakındaki bloklardan doğur (eskiden tüm haritadan rastgele blok seçiliyordu → büyük haritada denemelerin çoğu boşa gidiyor, sokaklar boş kalıyordu)
+  if ((populate.nT = (populate.nT || 0) - dt) <= 0) { populate.nT = 1; populate.near = G.world.blocks.filter((b) => !b.hosp && Math.hypot((b.cx ?? (b.x0 + b.x1) / 2) - pp.x, (b.cz ?? (b.z0 + b.z1) / 2) - pp.z) < 170); }
+  const wantPeds = Math.round(PEDS * (G.pedMul || 1)), nearB = populate.near || [];
+  for (let k = 0, tries = civ < wantPeds * 0.6 ? 4 : 1; k < tries && civ + k < wantPeds && nearB.length; k++) {
+    const b = nearB[Math.floor(Math.random() * nearB.length)];
     const side = Math.floor(Math.random() * 4), t = Math.random();
     const x = side < 2 ? b.x0 + t * (b.x1 - b.x0) : side === 2 ? b.x0 : b.x1, z = side >= 2 ? b.z0 + t * (b.z1 - b.z0) : side === 0 ? b.z0 : b.z1;
     const d = Math.hypot(x - pp.x, z - pp.z);
