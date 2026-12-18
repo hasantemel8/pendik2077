@@ -879,7 +879,7 @@ export function createStory(G) {
       A().setObj(null); G.target = null; }
     yield* waitS(0.6);
     yield* say(lines);
-    if (m) killCrew(key);
+    killCrew(key);   // ekip üyesi sahneye gelemese bile ölüm kaydedilir
     yield* waitS(1.5);
     G.policeCalm = false;   // sahne bitti: polis yeniden normal
   }
@@ -1021,7 +1021,7 @@ export function createStory(G) {
     if (m && m.ped) { m.dying = true; m.ped.h.force && m.ped.h.force('Dead', 0.1); G.fx.blood && G.fx.blood(m.ped.pos); G.audio.hurt && G.audio.hurt(m.ped.pos, 1); }
     yield* waitS(1.6);
     yield* say([['ozan', 'Abi… sırtım… yanıyor…'], ['deniz', 'Bana bak Ozan, bana bak! Bastırıyorum, nefes al!'], ['ozan', 'Defter… cebimde… Tunç… Tunç biliyordu buraya geleceğimi…'], ['ozan', 'Tıbbiyeye… girecektim abi… sen… ders verecektin…'], ['deniz', 'Ozan? Ozan!']]);
-    if (m) killCrew('ozan');
+    killCrew('ozan');
     yield* shot('ev_ozan', 'OZAN', '19 yaşındaydı. Tıbbiyeye girecekti.', 6);
     // kontrol sende: ekibi ararsın, arabayla gelip inerler, Ozan'ın başına toplanırlar; konuşma ondan sonra
     const body = m && m.ped ? m.ped.pos.clone() : pier.clone();

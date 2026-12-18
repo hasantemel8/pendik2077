@@ -5,3 +5,6 @@ export const QUIZ = [["Göğüs ağrılı hastada EKG en geç kaç dakikada çek
 // genişletilmiş havuz (45 vaka): aynı şema
 import { MORE } from './cases_more.js';
 CASES.push(...MORE);
+// 3D girişimli ek havuz (14 vaka)
+import { EXTRA } from './cases_extra.js';
+CASES.push(...EXTRA);

@@ -13,7 +13,7 @@ import { createTwoLives } from './twolives.js';
 import { createAcilFlow } from './acilflow.js';
 import { createRep } from './rep.js';
 import { createTurf } from './turf.js';
-import { createPerf } from './perf.js';
+import { createPerf, chunkInstanced } from './perf.js';
 import { createWeather } from './weather.js';
 import { Vehicle, vehicleContacts } from './vehicles.js';
 import { Ped, Player, WEAPONS, nearestVehicle } from './people.js';
@@ -51,6 +51,7 @@ const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;   // gölge haritası iki karede bir yenilenir (kare döngüsünde): gölge maliyeti yarıya iner
 const MOB = matchMedia('(pointer:coarse)').matches;
 let DPR = Math.min(devicePixelRatio, MOB ? 1.25 : 1.75);
 renderer.setPixelRatio(DPR); renderer.setSize(innerWidth, innerHeight, false);
@@ -100,10 +101,11 @@ sky.renderOrder = -10; scene.add(sky);
 
 // post: bloom neonları parlatır
 const size = renderer.getDrawingBufferSize(new THREE.Vector2());
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: MOB ? 0 : 4 }));
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: MOB ? 0 : 2 }));   // MSAA 4x → 2x (fark gözle zor seçilir, dolum maliyeti yarı)
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.5, 0.45, 0.92);
 composer.addPass(bloom); composer.addPass(new OutputPass());
+{ const bs = bloom.setSize.bind(bloom); bloom.setSize = (w, h) => bs(Math.max(1, w >> 1), Math.max(1, h >> 1)); bloom.setSize(size.x, size.y); }   // parıltı yarım çözünürlükte (bulanık olduğu için fark edilmez)
 window.__dbg = { bloom, hemi, moon, setCam: (y, p, d) => { camYaw = y; camPitch = p; if (d) camDist = d; } };
 function resize() {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
@@ -701,7 +703,11 @@ function tick(dt, quiet = false) {
     interactions();
     P.update(dt);
     G.crafts.update(dt); if (G.homes) G.homes.update(dt); G.tr.update(dt); if (G.cityLife) G.cityLife.update(dt); G.estate.update(dt);
-    for (const v of G.vehicles) v.update(dt); debrisUpdate(G, dt);
+    { const cp = camera.position;   // kameradan 80 m ötedeki sıradan trafik: 2 karede bir (birikmiş süreyle) güncellenir
+      for (const v of G.vehicles) { const far = v.driver === 'npc' && v.mode === 'traffic' && v !== G.chaseTarget && v.pos.distanceToSquared(cp) > 6400;
+        if (!far) { const a = v._acc || 0; v._acc = 0; v._fc = 0; v.update(dt + a); continue; }
+        v._acc = (v._acc || 0) + dt; v._fc = (v._fc || 0) + 1; if (v._fc >= 2) { v.update(v._acc); v._acc = 0; v._fc = 0; } } }
+    debrisUpdate(G, dt);
     vehicleContacts(G.vehicles, G);
     runOvers();
     for (const p of G.peds) p.update(dt);
@@ -745,10 +751,23 @@ function tick(dt, quiet = false) {
   G.perf.update(dt, camera.position);
   if (!G.lightGuard) G.lightGuard = Q.has('nolg') ? { update() {}, prime() {}, count: {} } : createLightGuard(G);   // ?nolg: karşılaştırma için kapalı
   G.lightGuard.update();
+  G._shF = (G._shF || 0) + 1; renderer.shadowMap.needsUpdate = G._shF % 2 === 0 || G._shF < 4;
   if (G.lite) renderer.render(scene, camera); else composer.render();   // Çok Düşük: son işlem (bloom/MSAA) atlanır
-  // otomatik kalite (çözünürlük: yalnız Yüksek'te kademeli)
   fpsW.sum += dt; fpsW.n++; fpsW.t += dt;
-  if (fpsW.t > 4 && fpsW.n > 60) { const avg = fpsW.sum / fpsW.n; if (G.perf.key === 'yuksek' && avg > 1 / 38 && DPR > 1) { DPR = Math.max(0.75, DPR - 0.25); resize(); } fpsW.sum = 0; fpsW.n = 0; fpsW.t = 0; }
+  // otomatik çözünürlük (bütün ayarlarda): 4 sn ortalaması 32 FPS altındaysa çözünürlük 1/8 adım iner (en fazla ayarın %60'ına),
+  // 50 FPS üstüne çıkınca ayarın kendi değerine doğru geri çıkar. Kalite/shader değişmez → takılma yapmaz
+  if (fpsW.t > 4 && fpsW.n > 30) { const avg = fpsW.sum / fpsW.n, base = G.perf.dpr || DPR, lo = Math.max(0.5, base * 0.6);
+    if (started && !G.modal && !Q.has('nores')) { if (avg > 1 / 32 && DPR > lo + 0.01) { DPR = Math.max(lo, DPR - 0.125); resize(); } else if (avg < 1 / 50 && DPR < base - 0.01) { DPR = Math.min(base, DPR + 0.125); resize(); } }
+    fpsW.sum = 0; fpsW.n = 0; fpsW.t = 0; }
+  if (frames === 1 && !Q.has('nochunk')) { try { G.chunks = chunkInstanced([G.world.group, scene.children.find((c) => c.name === 'suburbs')]); console.info('bölge parçası', G.chunks.length); } catch (e) { console.warn('chunk', e); } }
+  if (frames === 1) {   // küçük sabit eşyalar gölge düşürmez (gölge geçişi her şeyi ikinci kez çizer); yaya/araç/oyuncu hariç
+    const dyn = new Set([...G.vehicles.map((v) => v.root), ...G.peds.map((p) => p.root), G.player.root].filter(Boolean)); let nOff = 0; const _s = new THREE.Vector3();
+    const walk = (o) => { if (dyn.has(o)) return; if (o.isMesh && o.castShadow) { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+        const r = g.boundingSphere.radius * Math.max(...o.getWorldScale(_s).toArray());
+        if (/^(dash|ydash|zebra|curb|sigLens|sigBox)$/.test(o.name) || (!o.isInstancedMesh && r < 0.5) || (o.isInstancedMesh && g.boundingSphere.radius < 0.45)) { o.castShadow = false; nOff++; } }
+      for (const c of o.children) walk(c); };
+    walk(scene); console.info('gölgesi kapatılan küçük parça', nOff);
+  }
   if (frames === 1) {   // açılışta bütün shader'ları (gizli nesneler dahil) arka planda derle: oyun içinde ilk görülen malzeme donma yapmasın
     G.lightGuard.prime();
     if (renderer.compileAsync) { G._warm = performance.now(); loadmsg.textContent = 'Gölgelendiriciler hazırlanıyor… (yalnız ilk açılışta uzun sürer)'; renderer.compileAsync(scene, camera).catch(() => {}).finally(() => { G._warm = 0; }); }

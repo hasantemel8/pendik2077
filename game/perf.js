@@ -58,11 +58,33 @@ export function createPerf(G, { renderer, bloom, moon, setDPR }) {
   const toggle = (v = el.style.display === 'none') => { el.style.display = v ? 'block' : 'none'; G.modal = v || (G.story && G.story.dialog) || false; if (v) document.exitPointerLock?.(); };
   addEventListener('keydown', (e) => { if (e.code === 'KeyO' && !e.repeat && !(G.story && G.story.dialog) && !G.clinicOpen) toggle(); });
 
+  // araç ayrıntı kademesi: 35 m ötesinde küçük parçalar gizlenir + gölge yok, 90 m ötesinde orta parçalar da gizlenir.
+  // Yalnız kendi gizlediklerimizi geri açarız (oyunun gizlediği far/stop/eski gövde parçalarına dokunulmaz).
+  const _ws = new THREE.Vector3();
+  function vehLod(v, d2) {
+    const tier = d2 > 90 * 90 ? 2 : d2 > 35 * 35 ? 1 : 0;
+    let L = v._lod;
+    if (!L || L.n !== v.root.children.length || L.skin !== v.skinName) {   // önbellek (skin değişince yeniden)
+      if (L) restore(L);
+      L = v._lod = { n: v.root.children.length, skin: v.skinName, tier: 0, small: [], mid: [], cast: [] };
+      const ctl = [v.beam, v.siren].filter(Boolean), under = (o) => { for (let x = o; x && x !== v.root; x = x.parent) if (ctl.includes(x)) return true; return false; };   // görünürlüğünü oyunun yönettiği parçalar (far konisi, siren)
+      v.root.traverse((o) => { if (!o.isMesh || !o.visible || o.userData.noLod || under(o)) return; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+        const r = g.boundingSphere.radius * o.getWorldScale(_ws).length() / 1.732;
+        if (r < 0.3) L.small.push(o); else if (r < 0.7) L.mid.push(o); if (o.castShadow) L.cast.push(o); });
+    }
+    if (tier === L.tier) return;
+    restore(L); L.tier = tier;
+    if (tier >= 1) { for (const o of L.small) if (o.visible) { o.visible = false; o.userData.lodHid = true; } for (const o of L.cast) o.castShadow = false; }
+    if (tier >= 2) for (const o of L.mid) if (o.visible) { o.visible = false; o.userData.lodHid = true; }
+  }
+  function restore(L) { for (const o of L.small) if (o.userData.lodHid) { o.visible = true; o.userData.lodHid = false; } for (const o of L.mid) if (o.userData.lodHid) { o.visible = true; o.userData.lodHid = false; } for (const o of L.cast) o.castShadow = true; L.tier = 0; }
+  G.vehLodReset = (v) => { if (v && v._lod) { restore(v._lod); v._lod = null; } };
+
   apply(key, true);
   let t = 0, fpsT = 0, fpsN = 0, slow = 0;
   const c = new THREE.Vector3();
   return {
-    get key() { return key; }, apply, toggle,
+    get key() { return key; }, get dpr() { return Math.min(devicePixelRatio, q.dpr); }, apply, toggle,
     update(dt, cam) {
       fpsT += dt; fpsN++;
       if (fpsT > 3) {
@@ -80,8 +102,41 @@ export function createPerf(G, { renderer, bloom, moon, setDPR }) {
       const hv = Math.hypot(dx, dz) < 60;
       if (hv !== hospOn) { hospOn = hv; setVis(hosp, hv); }
       for (const s of shops) { const v = s.ctr.distanceTo(cam) - s.r < 45; if (v !== s.on) { s.on = v; setVis(s.list, v); } }
-      for (const v of G.vehicles) { const root = v.root; if (root) root.visible = v.driver === 'player' || c.copy(v.pos).sub(cam).lengthSq() < q.veh * q.veh; }
+      // bölge parçaları: küçük eşya kalite mesafesinde, büyükler sisin her şeyi örttüğü ~450 m'de kesilir
+      if (G.chunks) { const lim = Math.max(140, q.props * 1.6), far = Math.min(450, (q.far || 5000) - 20);
+        for (const ch of G.chunks) { const d = ch.ctr.distanceTo(cam) - ch.r, v = d < (ch.small ? lim : far); if (v !== ch.on) { ch.on = v; ch.m.visible = v; } } }
+      for (const v of G.vehicles) { const root = v.root; if (!root) continue; const d2 = c.copy(v.pos).sub(cam).lengthSq(); root.visible = v.driver === 'player' || d2 < q.veh * q.veh; if (root.visible) vehLod(v, v.driver === 'player' ? 0 : d2); }
       for (const p of G.peds) { if (p.root && !p.dead && p.root.parent === G.scene && !p.inCar && p.state !== 'car') p.root.visible = c.copy(p.pos).sub(cam).lengthSq() < q.ped * q.ped; }
     },
   };
+}
+
+// ---------- haritaya yayılmış tekrar eden parçaları bölgelere böl ----------
+// Tek bir InstancedMesh bütün haritaya yayılınca ekranda küçük bir köşesi görünse bile tamamı çizilir (ayıklanamaz).
+// Açılışta bir kez: her biri ~110 m'lik hücrelere bölünür; hücre kendi sınır küresini taşır → kamera dışındaysa ya da
+// uzaktaysa hiç çizilmez. Oyun sırasında sıra numarasıyla güncellenen parçalar (trafik ışığı, hareketli olanlar) bölünmez.
+export function chunkInstanced(roots, { cell = 110, skip = /^sig/ } = {}) {
+  const chunks = [], m4 = new THREE.Matrix4(), p = new THREE.Vector3(), c = new THREE.Color();
+  const list = [];
+  for (const r of roots) if (r) r.traverse((o) => { if (o.isInstancedMesh && o.count >= 24 && !skip.test(o.name || '') && o.instanceMatrix.usage !== THREE.DynamicDrawUsage && !o.userData.noChunk) list.push(o); });
+  for (const im of list) {
+    const cells = new Map();
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, m4); p.setFromMatrixPosition(m4); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z);
+      const k = Math.floor(p.x / cell) + ',' + Math.floor(p.z / cell); (cells.get(k) || cells.set(k, []).get(k)).push(i); }
+    if (cells.size < 2 || Math.max(x1 - x0, z1 - z0) < cell * 1.5) continue;
+    if (!im.geometry.boundingSphere) im.geometry.computeBoundingSphere();
+    const small = im.geometry.boundingSphere.radius < 2;
+    for (const idx of cells.values()) {
+      const n = new THREE.InstancedMesh(im.geometry, im.material, idx.length);
+      idx.forEach((i, j) => { im.getMatrixAt(i, m4); n.setMatrixAt(j, m4); if (im.instanceColor) { im.getColorAt(i, c); n.setColorAt(j, c); } });
+      n.name = im.name; n.castShadow = im.castShadow; n.receiveShadow = im.receiveShadow; n.renderOrder = im.renderOrder; n.layers.mask = im.layers.mask;
+      n.customDepthMaterial = im.customDepthMaterial; n.customDistanceMaterial = im.customDistanceMaterial; n.userData = { ...im.userData, chunk: true };
+      n.position.copy(im.position); n.quaternion.copy(im.quaternion); n.scale.copy(im.scale); n.visible = im.visible;
+      n.computeBoundingSphere(); im.parent.add(n);
+      chunks.push({ m: n, small, ctr: n.boundingSphere.center.clone().applyMatrix4(im.matrixWorld), r: n.boundingSphere.radius, on: true });
+    }
+    im.parent.remove(im);
+  }
+  return chunks;
 }

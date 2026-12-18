@@ -56,6 +56,7 @@ let NIGHTU = null;
 export function setNightUniform(u) { NIGHTU = u; }
 export function randomSkin() { let r = Math.random(); for (const [k, p] of SKIN_ODDS) { if ((r -= p) < 0) return A['car_' + k] ? k : null; } return null; }
 export function skinVehicle(v, name) {
+  if (v.G && v.G.vehLodReset) v.G.vehLodReset(v);   // ayrıntı kademesinin gizlediklerini geri aç
   const S = SKINS[name], src = A['car_' + name]; if (!S || !src || v.skin) return false;
   const wheelSet = new Set(); for (const w of Object.values(v.wheels || {})) w.traverse((o) => wheelSet.add(o));
   const orig = [];
@@ -134,6 +135,7 @@ function badgeMat(txt) {
   return (BADGE[txt] = new THREE.MeshStandardMaterial({ map: t, metalness: 0.6, roughness: 0.3, polygonOffset: true, polygonOffsetFactor: -2 }));
 }
 export function unskinVehicle(v) {
+  if (v.G && v.G.vehLodReset) v.G.vehLodReset(v);   // ayrıntı kademesinin gizlediklerini geri aç
   if (!v.skin) return; v.skin.parent && v.skin.parent.remove(v.skin);
   for (const o of v.skinOrig) o.visible = true;
   for (const [k, p] of Object.entries(v.hub0 || {})) { v.hubs[k].position.copy(p); v.hubs[k].scale.setScalar(1); }

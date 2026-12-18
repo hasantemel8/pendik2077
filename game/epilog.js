@@ -108,7 +108,7 @@ export function createEpilog(G) {
     };
     for (const k of ['serkan', 'mert', 'ozan', 'burak', 'tunc']) {
       const c = CREW[k], cf = CF[k];
-      const isDead = dead.includes(k) || (k === 'tunc' && S.ended === 'KİRLİ KAN');
+      const isDead = dead.includes(k) || S.ended === 'KİRLİ KAN';   // kirli kan sonu: hikâyeye göre ekipten kimse sağ kalmadı (atlanan bölüm/kayıt eksikliği "hayatta" göstermesin)
       if (isDead) add(k, c.name, c.colors, 'ped_m', 'dead', 'VEFAT', cf.dead);
       else add(k, c.name, c.colors, 'ped_m', cf.alive[0], cf.alive[0] === 'jail' ? 'CEZAEVİ' : 'HAYATTA', cf.alive[1]);
     }

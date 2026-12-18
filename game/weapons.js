@@ -233,6 +233,8 @@ export function solveArm(up, fo, hand, target, pole, handDir) {
 }
 
 /* ---------------- silah tutan kişi (oyuncu ya da polis) ---------------- */
+// geri tepme yayı: [sertlik, sönüm, darbe, burulma, seri tırmanış]
+const RSPR = { pistol: [620, 30, 0.85, 0.09, 0], smg: [1300, 52, 0.42, 0.05, 0.1], rifle: [950, 44, 0.6, 0.04, 0.12], shotgun: [420, 24, 1.15, 0.07, 0], taser: [700, 34, 0.4, 0.03, 0] };
 export class GunRig {
   constructor(G, h, kinds = ['pistol', 'taser', 'shotgun', 'smg', 'rifle']) {
     this.G = G; this.h = h;
@@ -246,8 +248,8 @@ export class GunRig {
     this.B = { up: b('upperarm.R'), fo: b('forearm.R'), hand: b('hand.R'), upL: b('upperarm.L'), foL: b('forearm.L'), handL: b('hand.L'), chest: b('chest'), head: b('head'), knuckle: b('f_middle.01.R') };   // knuckle: yalnız beş parmaklı (gerçekçi) kahramanda var
     this.ok = !!(this.B.up && this.B.fo && this.B.hand && this.B.chest);
   }
-  set(kind) { if (kind && !this.models[kind]) kind = null; this.kind = kind; for (const [k, m] of Object.entries(this.models)) m.visible = k === kind; if (!kind) this.flash.visible = false; }
-  fire() { if (this.gun && this.gun.userData.acts) this.playAnim('Ates', this.kind === 'rifle' ? 0.2 : 0.3); this.G.muzzleFlash && this.gun && this.G.muzzleFlash(this.muzzle(new THREE.Vector3()), this.kind); this.recoil = 1; this.rv = 0; this.slideT = 0; this.flashT = 0.05; this.flash.rotation.z = R() * 6.28; this.flash.scale.setScalar(this.kind === 'shotgun' ? 0.22 : this.kind === 'rifle' ? 0.2 + R() * 0.05 : this.kind === 'smg' ? 0.14 + R() * 0.04 : 0.12 + R() * 0.04); }
+  set(kind) { if (kind && !this.models[kind]) kind = null; if (kind !== this.kind) this.locked = false; this.kind = kind; for (const [k, m] of Object.entries(this.models)) m.visible = k === kind; if (!kind) this.flash.visible = false; }
+  fire(empty = false) { if (this.gun && this.gun.userData.acts) this.playAnim('Ates', this.kind === 'rifle' ? 0.2 : 0.3); this.G.muzzleFlash && this.gun && this.G.muzzleFlash(this.muzzle(new THREE.Vector3()), this.kind); { const sp = RSPR[this.kind] || RSPR.pistol; this.rv = (this.recoil > 0.3 ? this.rv * 0.4 : 0) + 2 * Math.sqrt(sp[0]) * sp[2] * (0.85 + R() * 0.3); this.tw = (R() - 0.5) * sp[3]; this.climb = Math.min(1, (this.climb || 0) + sp[4]); this.locked = !!empty; } this.slideT = 0; this.flashT = 0.05; this.flash.rotation.z = R() * 6.28; this.flash.scale.setScalar(this.kind === 'shotgun' ? 0.22 : this.kind === 'rifle' ? 0.2 + R() * 0.05 : this.kind === 'smg' ? 0.14 + R() * 0.04 : 0.12 + R() * 0.04); }
   playAnim(name, dur) { const g = this.gun, U = g && g.userData; if (!U || !U.acts) return; const ac = U.acts[name]; if (!ac) return; for (const o of Object.values(U.acts)) if (o !== ac) o.stop(); ac.reset(); ac.timeScale = dur ? ac.getClip().duration / dur : 1; ac.play(); }
   get gun() { return this.kind && this.models[this.kind]; }
   muzzle(out) { const g = this.gun; if (!g) return out.set(0, 0, 0); g.updateMatrixWorld(true); return g.userData.muzzle.getWorldPosition(out); }
@@ -256,15 +258,18 @@ export class GunRig {
     const g = this.gun; if (!g) return;
     if (g.userData.mixer) g.userData.mixer.update(dt);
     // yaylı geri tepme
-    this.rv += (-this.recoil * 260 - this.rv * 22) * dt; this.recoil = Math.max(0, this.recoil + this.rv * dt * 0.0045 - dt * 3.2);
+    // yaylı geri tepme: ani itiş (hız darbesi) → sönümlü yay, hafif taşmayla toparlanır. recoil: 0..~1
+    { const sp = RSPR[this.kind] || RSPR.pistol, n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n; let x = this.recoilX || 0;
+      for (let i = 0; i < n; i++) { this.rv += (-sp[0] * x - sp[1] * this.rv) * h; x += this.rv * h; }
+      this.recoilX = x; this.recoil = Math.max(0, x); this.climb = Math.max(0, (this.climb || 0) - dt * 2.2); }
     this.slideT += dt; this.flashT -= dt;
     this.ready += ((aiming ? 1 : 0) - this.ready) * Math.min(1, dt * 12);
     const fwd = _a.set(Math.sin(yaw), 0, Math.cos(yaw));
     const right = new THREE.Vector3().crossVectors(fwd, UP).normalize();
     // nişan yönü (alçak hazırda 55° aşağı)
     const d = this.dir.copy(aimDir).lerp(_b.copy(fwd).multiplyScalar(0.6).add(_c.set(0, -0.8, 0)), 1 - this.ready).normalize();
-    const kick = this.recoil * (this.kind === 'shotgun' ? 0.5 : this.kind === 'smg' ? 0.14 : this.kind === 'rifle' ? 0.22 : 0.35);
-    d.applyAxisAngle(right, -kick).normalize();
+    const kick = this.recoil * (this.kind === 'shotgun' ? 0.3 : this.kind === 'smg' ? 0.07 : this.kind === 'rifle' ? 0.11 : 0.16);   // namlu kalkışı (azaltıldı)
+    d.applyAxisAngle(right, -kick - (this.climb || 0) * (this.kind === 'smg' ? 0.035 : this.kind === 'rifle' ? 0.05 : 0)).normalize();   // seri atışta namlu yavaşça tırmanır
     const isS = !!g.userData.twoHand, isPump = this.kind === 'shotgun';   // uzun silahlar omuza dayalı
     root.updateMatrixWorld(true);
     // NPC rahat taşıma: nişan yokken kollara IK uygulanmaz (yürüme animasyonu bozulmasın); silah sağ elde, namlu yere/öne bakar
@@ -283,7 +288,7 @@ export class GunRig {
       const chest = this.B.chest.getWorldPosition(new THREE.Vector3());
       // tabanca: göğüs önünde iki el (izosel duruş); pompalı: omuza dayalı
       // nişanda eller göz hizasına kalkar (alçak hazırda göğüs önü)
-      grip = chest.clone().addScaledVector(UP, (isS ? 0.07 : 0.14) + this.ready * (isS ? 0.12 : 0.16)).addScaledVector(d, (isS ? 0.28 : 0.46) + this.ready * 0.04 - this.recoil * 0.06).addScaledVector(right, isS ? 0.13 : 0.02);
+      grip = chest.clone().addScaledVector(UP, (isS ? 0.07 : 0.1) + this.ready * (isS ? 0.07 : 0.06)).addScaledVector(d, (isS ? 0.28 : 0.46) + this.ready * 0.04 - this.recoil * 0.06).addScaledVector(right, isS ? 0.13 : 0.02);
       if (this.ready < 0.5 && !isS) grip.addScaledVector(fwd, -0.12);
       const GG = this.G || this._G, PL = GG && GG.player;
       if (GG && GG.pov && PL && PL.rig === this && !PL.vehicle && !PL.craft) {
@@ -307,7 +312,7 @@ export class GunRig {
     if (bell > 0) grip.addScaledVector(d, -0.12 * bell).addScaledVector(UP, -0.04 * bell).addScaledVector(right, -0.05 * bell);
     g.position.copy(grip);
     _m.lookAt(_c.set(0, 0, 0), _b.copy(d).negate(), UP); g.quaternion.setFromRotationMatrix(_m);
-    g.rotateZ(-this.recoil * 0.12);
+    g.rotateZ(-this.recoil * 0.06 + (this.tw || 0) * this.recoil); g.rotateY((this.tw || 0) * this.recoil * 0.5);   // atış başına küçük burulma (bilek torku)
     if (bell > 0) { g.rotateZ(0.75 * bell); g.rotateX(0.3 * bell); }
     if (rk > 0.8 && rk < 0.86 && this.slideT > 0.2) this.slideT = 0;   // sonda sürgü çekilir
     g.updateMatrixWorld(true);
@@ -324,7 +329,9 @@ export class GunRig {
     }
     // sürgü / pompa
     const st = this.slideT, tr = g.userData.travel || 0;
-    const k = isPump ? (st < 0.25 ? 0 : st < 0.42 ? (st - 0.25) / 0.17 : st < 0.58 ? 1 - (st - 0.42) / 0.16 : 0) : (st < 0.03 ? st / 0.03 : st < 0.09 ? 1 - (st - 0.03) / 0.06 : 0);
+    let k = isPump ? (st < 0.25 ? 0 : st < 0.42 ? (st - 0.25) / 0.17 : st < 0.58 ? 1 - (st - 0.42) / 0.16 : 0) : (st < 0.03 ? st / 0.03 : st < 0.09 ? 1 - (st - 0.03) / 0.06 : 0);
+    if (this.locked && !isPump && st > 0.03) k = 1;   // şarjör boşaldı: sürgü geride kilitli kalır
+    if (rk > 0.85) this.locked = false;
     if (g.userData.slide) g.userData.slide.position.z = -k * tr;
     if (g.userData.pump) g.userData.pump.position.z = -k * tr;
     if (g.userData.pumpBones) for (const [b, y0] of g.userData.pumpBones) b.position.y = y0 - k * tr;

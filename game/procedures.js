@@ -2,6 +2,7 @@
 //  usg  : FAST ultrason (4 pencere, serbest sıvı kararı)
 //  tube : göğüs tüpü (güvenli üçgende giriş yeri + adım sırası)
 //  appy : laparoskopik apendektomi (trokar yerleri → tut, klipsle, kes)
+//  suture: yara dikişi (hazırlık sırası + aralıklı dikiş yerleşimi) · needle: iğne dekompresyonu · lp: lomber ponksiyon
 // Kendi küçük three.js sahnesi ve renderer'ı vardır; açıkken oyun duraklar (G.modal).
 import * as THREE from 'three';
 
@@ -247,22 +248,146 @@ export function createProcedures(G) {
     }
   }
 
+  /* ======================= YARA DİKİŞİ (basit ayrı dikiş) ======================= */
+  function suture(c) {
+    open(); cam.position.set(0, 0.55, 0.32); cam.lookAt(0, 0.08, 0);
+    const skin = SKIN();
+    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.42, 10, 32), skin); arm.rotation.z = Math.PI / 2; arm.position.set(0, 0.06, 0); arm.castShadow = true; scene.add(arm);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.055, 24, 16), skin); hand.scale.set(1.3, 0.55, 1); hand.position.set(0.29, 0.05, 0); scene.add(hand);
+    const L = 0.07, x0 = -L / 2, x1 = L / 2, top = 0.06 + 0.045;
+    const wound = new THREE.Mesh(new THREE.BoxGeometry(L, 0.0025, 0.005), new THREE.MeshStandardMaterial({ color: 0x6a0808, roughness: 0.4 })); wound.position.set(0, top + 0.0003, 0); wound.rotation.y = 0.12; scene.add(wound);
+    const ooze = new THREE.Mesh(new THREE.PlaneGeometry(L * 1.05, 0.012), new THREE.MeshBasicMaterial({ color: 0x9a1010, transparent: true, opacity: 0.55, depthWrite: false })); ooze.rotation.x = -Math.PI / 2; ooze.rotation.z = 0.12; ooze.position.set(0, top + 0.0006, 0); scene.add(ooze);
+    const ax = new THREE.Vector3(Math.cos(0.12), 0, -Math.sin(0.12));   // yara ekseni
+    window.__procDbg = { cam, scene };
+    const S = sidePanel('YARA DİKİŞİ', `${c.age} yaş · ${c.sex} · ${c.cc}`, '1) Hazırlığı <b>doğru sırayla</b> yap.');
+    const PREP = ['Tendon/sinir muayenesi (distal nörovasküler kontrol)', 'Lokal anestezi (lidokain, yara kenarından)', 'Bol serum fizyolojik ile basınçlı irrigasyon', 'Steril örtü, yabancı cisim için yara tabanını görerek eksplorasyon'];
+    let wrong = 0, next = 0;
+    S.ctl.innerHTML = PREP.map((t, i) => ({ t, i })).sort(() => R() - 0.5).map((s) => `<button class="btn" data-i="${s.i}">${s.t}</button>`).join('');
+    S.ctl.querySelectorAll('.btn').forEach((b) => (b.onclick = () => { const i = +b.dataset.i; if (i !== next) { wrong++; logLine(S.log, false, 'Önce: ' + PREP[next]); return; } b.classList.add('done'); logLine(S.log, true, PREP[i]); next++; if (i === 2) ooze.material.opacity = 0.15; if (next === PREP.length) stitch(); }));
+    const st = [], sM = new THREE.MeshStandardMaterial({ color: 0x1a2a8a, roughness: 0.4 });
+    const surfP = (p) => new THREE.Vector3(p.x, top + 0.001, p.z);
+    function stitch() {
+      S.task.innerHTML = '2) Yara boyunca <b>ayrı dikişler</b> at: her dikiş yarayı ortalasın, aralar eşit (~1 cm, toplam 6–8 dikiş). Yaranın üstüne tıkla. Bitince <b>Düğümle ve bitir</b>.';
+      S.ctl.innerHTML = '<button class="btn go">Düğümle ve bitir ▸</button>'; hint.textContent = 'Sol tık: dikiş at · Yara mavi iplikle kapanmalı';
+      cv.onclick = (e) => { const h = pickOn([arm], e); if (!h) return; const p = h.point; const rel = p.clone().sub(wound.position); const along = rel.dot(ax), off = rel.clone().addScaledVector(ax, -along).length();
+        if (Math.abs(along) > L * 0.62) { logLine(S.log, false, 'Yaranın dışı'); return; }
+        const g = new THREE.Group(); const arc = new THREE.Mesh(new THREE.TorusGeometry(0.0055, 0.0007, 6, 16, Math.PI), sM); arc.rotation.y = Math.PI / 2; g.add(arc);
+        const knot = new THREE.Mesh(new THREE.SphereGeometry(0.0013, 8, 6), sM); knot.position.set(0, 0.0055, 0.004); g.add(knot);
+        g.position.copy(surfP(p)); g.rotation.y = 0.12; scene.add(g); st.push({ along, off, g });
+        logLine(S.log, off < 0.0035, off < 0.0035 ? `Dikiş ${st.length}: kenarlar eşit` : `Dikiş ${st.length}: yara ortalanmadı (kenar dudaklanır)`); };
+      S.ctl.querySelector('.btn').onclick = () => {
+        if (st.length < 3) { logLine(S.log, false, 'En az birkaç dikiş gerekli'); return; }
+        const a = st.map((s) => s.along).sort((p, q) => p - q), gaps = []; for (let i = 1; i < a.length; i++) gaps.push(a[i] - a[i - 1]);
+        const ends = Math.max(a[0] - (-L / 2), L / 2 - a[a.length - 1]), mean = gaps.reduce((p, q) => p + q, 0) / gaps.length, sd = Math.sqrt(gaps.reduce((p, q) => p + (q - mean) ** 2, 0) / gaps.length);
+        const cen = st.filter((s) => s.off < 0.0035).length / st.length, nOk = st.length >= 6 && st.length <= 9, big = Math.max(...gaps);
+        let sc = 30 * cen + (nOk ? 20 : st.length >= 5 && st.length <= 10 ? 10 : 0) + Math.max(0, 25 - sd * 4000) + (ends < 0.008 ? 10 : 0) + Math.max(0, 15 - wrong * 5);
+        ooze.visible = false;
+        finish(sc, `${st.length} dikiş · ortalama aralık ${(mean * 100).toFixed(1)} cm${big > 0.016 ? ' · bir yerde aralık çok geniş: yara orada açık kalır' : ''}${ends >= 0.008 ? ' · yara uçları kapanmadı' : ''}. Tetanoz aşı durumu sorgulandı; dikişler önkolda 10–14 günde alınır.`);
+      };
+    }
+    cur = { tick() {} };
+  }
+
+  /* ======================= İĞNE DEKOMPRESYONU ======================= */
+  function needle(c) {
+    open(); const P = patient(); cam.position.set(0, 0.95, 0.15); cam.lookAt(0, 0.12, -0.2);
+    const side = c.side || 1;   // +1: hastanın sağı (x>0)
+    const surf = (z, x) => { const f = Math.max(1e-3, 1 - (z / 0.36) ** 2 - (x / 0.2) ** 2); return new THREE.Vector3(x, 0.11 + 0.12 * Math.sqrt(f) + 0.002, z); };
+    const ribM = new THREE.MeshStandardMaterial({ color: 0xe8c9b0, roughness: 0.7, transparent: true, opacity: 0.6 });
+    for (const s of [-1, 1]) for (let i = 0; i < 7; i++) { const z = -0.29 + i * 0.04, pts = []; for (let x = 0.03; x <= 0.18; x += 0.015) pts.push(surf(z + x * 0.25, s * x)); scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.0035, 6), ribM)); }
+    const clav = []; for (let x = 0.02; x <= 0.17; x += 0.015) clav.push(surf(-0.325, side * x)); scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(clav), 16, 0.006, 6), ribM));
+    const S = sidePanel('İĞNE DEKOMPRESYONU', `${c.age} yaş · ${c.sex} · ${c.cc}`, `Tansiyon pnömotoraks: <b>${side > 0 ? 'SAĞ' : 'SOL'}</b> tarafta solunum sesi yok, trakea karşı tarafa itilmiş, hipotansiyon. Giriş yerini seç: <b>4–5. interkostal aralık, ön aksiller hattın hemen önü</b> (erişkinde ilk tercih) ya da 2. aralık orta klavikular hat. Kaburgayı say, göğse tıkla.`);
+    hint.textContent = 'Sol tık: kateter girişi · İnce çizgiler kaburgalar, kalın çizgi klavikula';
+    const ndl = new THREE.Group(); const cat = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, 0.09, 8), new THREE.MeshStandardMaterial({ color: 0xcfd8df, metalness: 0.9, roughness: 0.2 })); cat.position.y = 0.045; ndl.add(cat);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.005, 0.02, 12), new THREE.MeshStandardMaterial({ color: 0xff7a1a })); hub.position.y = 0.095; ndl.add(hub); ndl.visible = false; scene.add(ndl);
+    let done = false, puff = 0;
+    window.__procDbg = { cam, scene };
+    cv.onclick = (e) => {
+      if (done) return; const h = pickOn([P.torso], e); if (!h) return; const p = h.point; done = true;
+      ndl.position.copy(p); ndl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), h.face.normal.clone().transformDirection(P.torso.matrixWorld)); ndl.visible = true;
+      const right = Math.sign(p.x) === side, ics = Math.round((p.z + 0.29 - 0.02 - Math.abs(p.x) * 0.25) / 0.04) + 2;   // kaburga aralığı ≈
+      const lat = Math.abs(p.x), mcl = Math.abs(lat - 0.09) < 0.03, aal = lat > 0.14;
+      let sc = 0, msg;
+      if (!right) msg = 'YANLIŞ TARAF: sağlam akciğere iğne → iki taraflı pnömotoraks!';
+      else if (aal && ics >= 4 && ics <= 5) { sc = 70; msg = '4–5. aralık, ön aksiller hat: göğüs duvarı ince, kateter plevraya ulaşır.'; }
+      else if (mcl && ics === 2) { sc = 55; msg = '2. aralık orta klavikular hat: kabul edilir, ama göğüs duvarı kalın olabilir; kateter kısa kalabilir.'; }
+      else if (lat < 0.05) { msg = 'Sternuma çok yakın: a. mammaria interna / kalp yaralanma riski!'; sc = 5; }
+      else { msg = `Uygun olmayan aralık (≈${ics}. aralık).`; sc = 20; }
+      logLine(S.log, sc >= 55, msg); if (sc >= 55) { puff = 1; G.audio && G.audio.noise && G.audio.noise(0.9, 2400, 0.6, 0.08, 'highpass'); }
+      setTimeout(() => { S.task.innerHTML = sc >= 55 ? 'Hava tıslayarak çıktı; tansiyon yükseliyor. Sırada ne var?' : 'Hasta düzelmedi. Sırada ne var?';
+        S.ctl.innerHTML = ['Kateteri yerinde bırakıp kesin tedavi: göğüs tüpü', 'Kateter yeterli, hasta taburcu', 'Akciğer grafisi çıkana kadar bekle'].map((t, i) => `<button class="btn" data-i="${i}">${t}</button>`).join('');
+        S.ctl.querySelectorAll('.btn').forEach((b) => (b.onclick = () => { const ok = b.dataset.i === '0'; finish(sc + (ok ? 30 : 0), msg + (ok ? ' Doğru: iğne dekompresyonu geçici bir köprüdür; ardından tüp torakostomi.' : ' Yanlış: iğne geçici bir çözümdür; kesin tedavi göğüs tüpüdür.')); })); }, 1200);
+    };
+    cur = { tick() { if (puff > 0) { puff -= 0.01; P.torso.scale.y = 0.12 * (1 + 0.02 * Math.sin(performance.now() / 300)); } } };
+  }
+
+  /* ======================= LOMBER PONKSİYON ======================= */
+  function lp(c) {
+    open(); cam.position.set(0, 0.55, 0.62); cam.lookAt(0, 0.22, 0);
+    const skin = SKIN(), g = new THREE.Group(); scene.add(g);
+    // yan yatış, fetal pozisyon: sırt kameraya bakar (x: baş(-)/kalça(+), y yukarı)
+    const back = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), skin); back.scale.set(0.34, 0.2, 0.12); back.position.set(-0.08, 0.22, -0.04); g.add(back);
+    const hip = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), skin); hip.scale.set(0.16, 0.19, 0.13); hip.position.set(0.24, 0.2, -0.04); g.add(hip);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.1, 24, 16), skin); head.position.set(-0.47, 0.24, 0.02); g.add(head);
+    const zs = (x) => -0.04 + 0.12 * Math.sqrt(Math.max(0, 1 - ((x + 0.08) / 0.34) ** 2)) + 0.001;
+    const LV = ['L1', 'L2', 'L3', 'L4', 'L5', 'S1'], sp = [];
+    const boneM = new THREE.MeshStandardMaterial({ color: 0xe9cdb4, roughness: 0.7 });
+    LV.forEach((n, i) => { const x = -0.06 + i * 0.038, m = new THREE.Mesh(new THREE.SphereGeometry(0.009, 12, 8), boneM); m.scale.set(1.4, 0.8, 0.6); m.position.set(x, 0.22, zs(x)); g.add(m); sp.push(x); });
+    const crestX = sp[3] - 0.004;   // Tuffier hattı L4 dikeni / L4-L5 hizasında
+    const bz = (x, y) => -0.04 + 0.12 * Math.sqrt(Math.max(0, 1 - ((x + 0.08) / 0.34) ** 2 - ((y - 0.22) / 0.2) ** 2)) + 0.002;   // sırt yüzeyi
+    { const cr = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 8), boneM); cr.scale.set(1.6, 0.7, 0.6); cr.position.set(crestX, 0.36, bz(crestX, 0.36)); g.add(cr);   // üstteki iliak kanat tepesi
+      const pts = []; for (let y = 0.35; y >= 0.225; y -= 0.005) pts.push(new THREE.Vector3(crestX, y, bz(crestX, y)));
+      const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: 0x19f0ff, dashSize: 0.008, gapSize: 0.006, transparent: true, opacity: 0.8 })); ln.computeLineDistances(); g.add(ln); }   // Tuffier hattı
+    const S = sidePanel('LOMBER PONKSİYON', `${c.age} yaş · ${c.sex} · ${c.cc}`, '1) Giriş aralığını seç: iki <b>iliak kanat tepesini</b> birleştiren hat (Tuffier) L4 dikeni hizasından geçer. <b>L3–L4 ya da L4–L5</b> aralığına, orta hatta tıkla.');
+    hint.textContent = 'Sol tık: giriş noktası · Küçük çıkıntılar dikenler · kesikli çizgi: iliak kanat tepesinden inen Tuffier hattı';
+    const ndl = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.1, 8), new THREE.MeshStandardMaterial({ color: 0xd0d8de, metalness: 0.9, roughness: 0.2 })); ndl.visible = false; g.add(ndl);
+    const drip = new THREE.Mesh(new THREE.SphereGeometry(0.004, 10, 8), new THREE.MeshPhysicalMaterial({ color: c.csf === 'bulanik' ? 0xe8e0b0 : c.csf === 'kanli' ? 0xc02020 : 0xf0f8ff, transmission: c.csf === 'kanli' ? 0 : 0.6, roughness: 0.1, transparent: true, opacity: 0.85 })); drip.visible = false; g.add(drip);
+    let sc = 0, at = null;
+    window.__procDbg = { cam, scene };
+    cv.onclick = (e) => {
+      if (at) return; const h = pickOn([back, hip], e); if (!h) return; at = h.point.clone();
+      const mid = Math.abs(at.y - 0.22) < 0.02; let k = -1; for (let i = 0; i < sp.length - 1; i++) if (at.x > sp[i] && at.x < sp[i + 1]) k = i;
+      const nm = k >= 0 ? `${LV[k]}–${LV[k + 1]}` : 'diken üstü';
+      const okLvl = k === 2 || k === 3; sc += okLvl ? 25 : k === 1 ? 5 : 0; sc += mid ? 15 : 0;
+      logLine(S.log, okLvl && mid, `${nm} aralığı${mid ? ', orta hat' : ', orta hattan kaymış (kemiğe takılır)'}${k <= 1 && k >= 0 ? ' · çok yukarı: konus medullaris riski!' : ''}`);
+      ndl.position.copy(at).add(new THREE.Vector3(0.006, 0, 0.05)); ndl.rotation.set(Math.PI / 2, 0, 0); ndl.rotateZ(0.2); ndl.visible = true;
+      S.task.innerHTML = '2) İğneyi hangi yöne ilerletirsin?';
+      S.ctl.innerHTML = ['Hafif sefalad, göbeğe doğru; kesik ucu (bevel) yukarı/yana', 'Dik olarak kaudale (aşağı)', 'Yana doğru 45°'].map((t, i) => `<button class="btn" data-i="${i}">${t}</button>`).join('');
+      S.ctl.querySelectorAll('.btn').forEach((b) => (b.onclick = () => { const ok = b.dataset.i === '0'; sc += ok ? 20 : 0; logLine(S.log, ok, ok ? 'Doğru açı: dikenler arasından ligamentum flavumu geçti, "pop" hissi' : 'Kemiğe takıldı; geri çekip yeniden yönlendirdin'); order(); }));
+    };
+    const ORDER = ['Stile çıkar, BOS gelişini gözle', 'Manometre ile açılış basıncını ölç', 'BOS’u 4 tüpe sırayla topla (hücre, biyokimya, kültür, hücre)', 'Stileyi geri tak, iğneyi çıkar'];
+    function order() {
+      S.task.innerHTML = '3) BOS alma adımlarını <b>sırayla</b> uygula.'; let nx = 0, wr = 0;
+      S.ctl.innerHTML = ORDER.map((t, i) => ({ t, i })).sort(() => R() - 0.5).map((s) => `<button class="btn" data-i="${s.i}">${s.t}</button>`).join('');
+      S.ctl.querySelectorAll('.btn').forEach((b) => (b.onclick = () => { const i = +b.dataset.i; if (i !== nx) { wr++; logLine(S.log, false, 'Önce: ' + ORDER[nx]); return; } b.classList.add('done'); logLine(S.log, true, ORDER[i]); nx++;
+        if (i === 0) { drip.visible = true; drip.position.copy(at).add(new THREE.Vector3(0.006, 0, 0.1)); }
+        if (i === 1) logLine(S.log, true, `Açılış basıncı: ${c.csf === 'bulanik' ? '34' : c.csf === 'kanli' ? '26' : '15'} cmH₂O`);
+        if (nx === ORDER.length) setTimeout(() => finish(sc + Math.max(0, 40 - wr * 10), `BOS görünümü: <b>${c.csf === 'bulanik' ? 'bulanık' : c.csf === 'kanli' ? 'kanlı, tüpler boyunca temizlenmiyor (ksantokromi bakılmalı)' : 'berrak'}</b>. Sıra hatası: ${wr}.${c.csf === 'bulanik' ? ' Ampirik antibiyotik LP için geciktirilmez.' : ''}`), 1200); }));
+    }
+    cur = { tick() { if (drip.visible) { drip.position.y -= 0.0012; if (drip.position.y < at.y - 0.12) drip.position.y = at.y - 0.005; } } };
+  }
+
   // vaka metninden uygun girişimi seç
   function kindFor(c) {
     const t = JSON.stringify(c).toLocaleLowerCase('tr-TR');
+    if (c.proc) return c.proc;   // vaka girişimi açıkça belirtmişse
+    if (/tansiyon pnömotoraks|iğne dekompresyon/.test(t)) return 'needle';
+    // dikiş ve LP yalnız vakada açıkça (proc) belirtilince: metin eşleşmesi yanlış vakalara düşüyordu
     if (/pnömotoraks|pnomotoraks|hemotoraks|göğüs tüpü|tüp torakostomi/.test(t)) return 'tube';
     if (/apandisit|appendisit|sağ alt kadran/.test(t)) return 'appy';
     if (/fast|serbest sıvı|dalak|karaciğer laserasyonu|ektopik|künt karın|trafik kazası|düştü/.test(t)) return 'usg';
     return null;
   }
-  const NAMES = { usg: 'FAST USG', tube: 'Göğüs tüpü takma', appy: 'Laparoskopik apendektomi' };
+  const NAMES = { usg: 'FAST USG', tube: 'Göğüs tüpü takma', appy: 'Laparoskopik apendektomi', suture: 'Yara dikişi', needle: 'İğne dekompresyonu', lp: 'Lomber ponksiyon' };
   return {
     kindFor, NAMES,
     // c: vaka; dönen söz {score, ok}
     run(kind, c) {
       return new Promise((res) => {
         resolveFn = res; const cc = { age: c.age || 40, sex: c.sex || '', cc: c.cc || '', fluid: /serbest sıvı|dalak|laserasyon|ektopik|hipotansi|şok/i.test(JSON.stringify(c)) };
-        if (kind === 'usg') usg(cc); else if (kind === 'tube') tube(cc); else appy(cc);
+        const tx = JSON.stringify(c).toLocaleLowerCase('tr-TR'); cc.side = c.side != null ? c.side : /\bsol\b/.test(tx) && !/\bsağ\b/.test(tx) ? -1 : 1;
+        cc.csf = c.csf || (/menenjit|pürülan/.test(tx) ? 'bulanik' : /subaraknoid|ksantokromi/.test(tx) ? 'kanli' : 'berrak');
+        ({ usg, tube, appy, suture, needle, lp })[kind](cc);
       });
     },
     get open() { return root.classList.contains('on'); },

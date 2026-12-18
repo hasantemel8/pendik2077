@@ -407,8 +407,12 @@ export class Ped {
         this.rig.relax = true; this.rig.update(dt, dir, aiming, this.root, this.yaw);
       }
     };
-    if (this.rig) for (const m of Object.values(this.rig.models)) m.visible = this.rig.kind && this.pos.distanceToSquared(G.camera.position) < 2500;
-    this.h.update(dt);
+    const cd2 = this.pos.distanceToSquared(G.camera.position);
+    if (this.rig) for (const m of Object.values(this.rig.models)) m.visible = this.rig.kind && cd2 < 2500;
+    // uzaktaki yaya: animasyon seyrek güncellenir (birikmiş süreyle; yürüyüş hızı değişmez). 35 m: her kare, 35–70: 2, 70+: 3, görünmüyorsa 6
+    const every = !this.root.visible ? 6 : cd2 > 4900 ? 3 : cd2 > 1225 ? 2 : 1;
+    this._adt = (this._adt || 0) + dt; this._af = (this._af || 0) + 1;
+    if (this._af >= every) { this.h.update(this._adt); this._adt = 0; this._af = 0; }
   }
   dispose() { this.G.scene.remove(this.root); if (this.rig) this.rig.dispose(); }
 }
@@ -1025,10 +1029,10 @@ export class Player {
     if (!v && this.blind) { const far = G.camera.position.clone().addScaledVector(dir, 70); o.copy(muzzle).addScaledVector(dir, 0.05); dir = far.sub(o).normalize(); dir.x += (Math.random() - 0.5) * 0.09; dir.y += (Math.random() - 0.5) * 0.06; dir.z += (Math.random() - 0.5) * 0.09; dir.normalize(); }   // körlemesine: dağınık
     // araçtan: kendi aracını delme (ışını kabinin dışından başlat)
     if (v) o.addScaledVector(dir, Math.max(0, G.camera.position.distanceTo(v.pos) * 0.2 + v.spec.len * 0.5 - 1));
-    this.rig.fire(); G.shake(w.id === 'shotgun' ? 0.42 : w.id === 'rifle' ? 0.14 : w.id === 'smg' ? 0.09 : 0.16);
-    if (w.id !== 'taser') { this.camKickYaw = (this.camKickYaw || 0) + (Math.random() - 0.5) * (w.id === 'shotgun' ? 0.05 : w.id === 'pistol' ? 0.018 : 0.014); G.fovPunch = Math.max(G.fovPunch || 0, w.id === 'shotgun' ? 4 : w.id === 'rifle' ? 1.6 : 1.1); }
+    this.rig.fire(!!(w.magSize && this.mag && this.mag[w.id] === 0)); G.shake(w.id === 'shotgun' ? 0.2 : w.id === 'rifle' ? 0.06 : w.id === 'smg' ? 0.035 : 0.06);   // geri tepme sarsıntısı azaltıldı
+    if (w.id !== 'taser') { this.camKickYaw = (this.camKickYaw || 0) + (Math.random() - 0.5) * (w.id === 'shotgun' ? 0.03 : w.id === 'pistol' ? 0.008 : 0.006); G.fovPunch = Math.max(G.fovPunch || 0, w.id === 'shotgun' ? 2 : w.id === 'rifle' ? 0.7 : 0.45); }
     this.bloom = Math.min(0.03, (this.bloom || 0) + (w.id === 'shotgun' ? 0.02 : w.bloom || 0.008));
-    this.camKick = (this.camKick || 0) + (w.id === 'shotgun' ? 0.095 : (w.kick || 0.018) * 1.9);
+    this.camKick = (this.camKick || 0) + (w.id === 'shotgun' ? 0.055 : (w.kick || 0.018) * 0.95);
     const muzzle = this.rig.muzzle(new THREE.Vector3());
     if (w.id === 'pistol' || w.id === 'smg' || w.id === 'rifle') { G.audio.shot(this.pos, w.id === 'rifle' ? 1.35 : w.id === 'smg' ? 0.8 : 1, w.id === 'rifle' ? 0.7 : w.id === 'smg' ? 1.25 : 1, w.id); const gm = this.rig.models[w.id]; setTimeout(() => G.shells && G.shells.eject(gm), 20); }
     else if (w.id === 'shotgun') { G.audio.shotgun(this.pos); setTimeout(() => G.audio.pump(), 120); }
