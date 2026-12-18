@@ -6,6 +6,11 @@ import { solveArm } from './weapons.js';
 const R = Math.random;
 const pick = (a) => a[Math.floor(R() * a.length)];
 const LINES = {
+  reload: ['Şarjör!', 'Dolduruyorum, ört beni!', 'Mermi bitti!', 'Bekle, değiştiriyorum!'],
+  mandown: ['Vurdular! Düştü!', 'Kardeşim gitti lan!', 'Geri çekilin, geri!', 'Adamımız düştü!'],
+  flank: ['Yandan dolanıyorum!', 'Sağdan sarıyorum!', 'Arkasına geçiyorum!'],
+  suppress: ['Bastırın! Kafasını kaldırmasın!', 'Ateş edin, çıkmasın!', 'Sıkın sıkın!'],
+  flee: ['Ben yokum bu işte!', 'Kaçın lan!', 'Tamam tamam, gidiyorum!'],
   angry: ['Ne yapıyorsun be!', 'Sen kime vuruyorsun?!', 'Gel bakalım, gel!', 'Doktor musun kasap mı?', 'Hadi bakalım!', 'Bunu yanına bırakmam!'],
   scared: ['İmdaaat!', 'Silah var, kaçın!', 'Allah\'ım!', 'Vurmayın!', 'Koşun koşun!', 'Deli bu adam!'],
   call: ['Alo, 112? Polis gönderin!', 'Alo polis! Pendik\'te biri saldırıyor!', 'Burada silahlı biri var, çabuk gelin!'],
@@ -58,6 +63,8 @@ export function createStreet(G) {
   const v3 = new THREE.Vector3();
   function say(p, kind, force = false, text = null) {
     if (!p || p.dead || !G.camera) return;
+    // ekip arkadaşı / hikâye karakteri sokak yayası gibi laf atmaz (ör. ölüm sahnesinde "Kör müsün?")
+    if (p.crew && !text) return;
     if (!force && p._sayT > G.t) return;
     if (p.pos.distanceTo(G.camera.position) > 34) return;
     p._sayT = G.t + 3.5 + R() * 2;
@@ -110,7 +117,9 @@ export function createStreet(G) {
     // NPC atışı: isabet mesafeye, oyuncunun hızına, nişan alıp almadığına, atıcının yarasına bağlı. Iska kurşun gerçekten bir yere çarpar.
     npcFire(p, tpos, skill = 1) {
       const pl = G.player;
+      if (p.armHurt && G.t < p.armHurt) skill *= 0.45;   // kolundan vurulan titrek nişan alır
       if (pl.dead || pl.downed) { p.burstN = 0; p.fireCd = Math.max(p.fireCd || 0, 1.5); return; }   // yerdeki/ölen oyuncuya ateş yok
+      if (p.gang) { if (p.mag == null) p.mag = 10 + Math.floor(R() * 6); if (p.reloadT > 0) return; if (--p.mag <= 0) { p.reloadT = 2.2 + R() * 0.8; p.burstN = 0; say(p, 'reload', true); } }   // şarjör biter: 2-3 sn doldurur (saldırı fırsatı)
       if (!(p.burstN > 0)) p.burstN = 2 + Math.floor(R() * 2);
       const first = p.burstShot !== true; p.burstN--; p.burstShot = p.burstN > 0;
       p.fireCd = p.burstN > 0 ? 0.15 + R() * 0.08 : 0.9 + R() * 1.1;
@@ -123,7 +132,7 @@ export function createStreet(G) {
       const nowT = performance.now() / 1000; pl._sh = pl._sh || new Map(); pl._sh.set(p, nowT);
       let nSh = 0; for (const [q, t] of pl._sh) { if (nowT - t > 3 || q.dead) pl._sh.delete(q); else nSh++; }
       let end, chc = ch / (1 + 0.45 * Math.max(0, nSh - 1));
-      if (!pl.vehicle && (pl.crK || 0) > 0.5) { const dd = aim.clone().sub(mz), L = dd.length(); dd.normalize(); const cov = G.world.raycast(mz, dd, L) < L - 0.6; chc *= cov ? (pl.blind ? 0.12 : 0.04) : 0.7; if (cov) aim.copy(mz).addScaledVector(dd, G.world.raycast(mz, dd, L)); }
+      if (!pl.vehicle && (pl.crK || 0) > 0.5) { const dd = aim.clone().sub(mz), L = dd.length(); dd.normalize(); const cov = G.world.raycast(mz, dd, L) < L - 0.6; chc *= cov ? (pl.blind ? 0.12 : 0.04) : 0.7; if (cov) { aim.copy(mz).addScaledVector(dd, G.world.raycast(mz, dd, L)); const cb = G.world.rayBox(); if (cb && cb.cover && G.cover) G.cover.hit(cb, aim.clone(), dd, 16); } }   // çömeldiğin siper kurşun yer
       if (R() < chc) {
         end = aim;
         if (pl.vehicle) { pl.vehicle.damage(2); if (R() < 0.35) pl.hurt(4); }
@@ -132,28 +141,56 @@ export function createStreet(G) {
         const off = new THREE.Vector3((R() - 0.5) * 2.6, (R() - 0.35) * 1.6, (R() - 0.5) * 2.6);
         const dir = aim.clone().add(off).sub(mz).normalize(), L = d + 14;
         const t = G.world.raycast(mz, dir, L); end = mz.clone().addScaledVector(dir, Math.min(t, L));
+        const rb0 = t < L ? G.world.rayBox() : null; if (rb0 && rb0.cover && G.cover) G.cover.hit(rb0, end, dir, 16);
         if (t < L) { G.fx.impact ? G.fx.impact(end, dir.clone().negate(), 0.8) : G.fx.spark(end); if (G.gore && G.gore.wallHit && end.distanceTo(aim) < 12) G.gore.wallHit(end, dir, G.world.rayBox()); }
         // kafanın yanından geçen kurşun: vızıltı
         const toP = aim.clone().sub(mz), along = toP.dot(dir);
-        if (along > 0 && along < Math.min(t, L) + 1 && mz.clone().addScaledVector(dir, along).distanceTo(aim) < 2.5) G.audio.whiz && G.audio.whiz();
+        const passP = mz.clone().addScaledVector(dir, along), miss = passP.distanceTo(aim);
+        if (along > 0 && along < Math.min(t, L) + 1 && miss < 2.5) { G.audio.whiz && G.audio.whiz(passP, miss); if (miss < 1.2) { pl._supT = G.t; G.shake && G.shake(0.04); } }
+        // yere düşen kurşun: ayak dibinde toz ve "pof"
+        if (dir.y < -0.02) { const tg = -mz.y / dir.y; if (tg > 0 && tg < Math.min(t, L)) { const gp = mz.clone().addScaledVector(dir, tg); if (gp.distanceTo(aim) < 6) { for (let i = 0; i < 7; i++) G.fx.emitN({ x: gp.x, y: 0.05, z: gp.z, vx: (R() - 0.5) * 1.5, vy: 1 + R() * 2.2, vz: (R() - 0.5) * 1.5, max: 0.9, size: 0.06 + R() * 0.06, r: 0.4, g: 0.38, b: 0.34, grav: 7 }); G.audio.groundHit && G.audio.groundHit(gp); } } }
       }
       G.fx.shot(mz, end); G.audio.shot(p.pos, 0.7); S.event(p.pos, 'gun', p);
+    },
+    // çete üyesi düştü: yakındakiler bağırır, bir kısmı geri çekilir; tek kalan kaçmaya çalışır
+    gangDown(dead) {
+      const near = G.peds.filter((o) => o.gang && !o.dead && o !== dead && o.pos.distanceTo(dead.pos) < 18);
+      if (near[0]) say(near[0], 'mandown', true);
+      for (const o of near) if (R() < 0.55) { o.retreatT = 1.6 + R() * 1.4; o.strafe = R() < 0.5 ? -1 : 1; }
+      const left = G.peds.filter((o) => o.gang && !o.dead && o !== dead && o.state === 'fight');
+      if (left.length === 1 && !left[0].boss && left[0].hp < 100 && left[0].pos.distanceTo(G.player.pos) < 60 && R() < 0.7) { const l = left[0]; l.fleeLast = true; l.retreatT = 0; l.reloadT = 0; say(l, 'flee', true); }
     },
     // siper bul: oyuncudan görünmeyen, 1.3 m yanında görünen nokta (kafa çıkarıp ateş için)
     findCover(p, threat) {
       // aynı siperi iki kişi kapmasın
-      G.gangCoverTaken = G.gangCoverTaken || ((c, me) => G.peds.some((o) => o !== me && o.cover && !o.dead && o.cover.hide.distanceTo(c) < 1.6));
+      G.gangCoverTaken = G.gangCoverTaken || ((c, me) => G.peds.some((o) => o !== me && !o.dead && ((o.cover && o.cover.hide.distanceTo(c) < 1.3) || (o.gang && o.pos.distanceTo(c) < 0.9))));
       let best = null, bs = 1e9; const tp = threat.clone();
       // 1) alçak siper: araçlar (park etmiş, duran, hurda) — tehdidin karşı tarafına çömel, doğrulup ateş et
       for (const v of G.vehicles) {
-        if (v === G.player.vehicle || v.speed > 1.5 || v.pos.distanceTo(p.pos) > 18) continue;
+        if (v === G.player.vehicle || v.speed > 1.5 || v.pos.distanceTo(p.pos) > 18 || (p.badCover && p.badCover.v === v && G.t < p.badCover.t)) continue;
         const ax = v.pos.x - tp.x, az = v.pos.z - tp.z, al = Math.hypot(ax, az) || 1; if (al < 5) continue;
-        const ux = ax / al, uz = az / al, off = v.spec.wid / 2 + 0.75;
-        const c = new THREE.Vector3(v.pos.x + ux * off, 0, v.pos.z + uz * off), c0 = c.clone();
-        G.world.collideCircle(c, 0.35, 0); if (c.distanceTo(c0) > 0.3) continue;
+        const ux = ax / al, uz = az / al, off = v.spec.wid / 2 + 0.7, vx = Math.sin(v.yaw), vz = Math.cos(v.yaw);
+        for (const sl of [0, 1, -1]) {   // arabanın arkasında 3 yer: orta, ön ve arka uç (iki kişi aynı yere koşmasın)
+          const c = new THREE.Vector3(v.pos.x + ux * off + vx * sl * v.spec.len * 0.33, 0, v.pos.z + uz * off + vz * sl * v.spec.len * 0.33), c0 = c.clone();
+          G.world.collideCircle(c, 0.6, 0); if (c.distanceTo(c0) > 0.15) continue;   // duvara sıkışık yer seçme
+          if (G.gangCoverTaken && G.gangCoverTaken(c, p)) continue;
+          const sc = c.distanceTo(p.pos) * 0.8 + Math.abs(al - 14) * 0.25 + Math.abs(sl) * 0.4;
+          // yol arabanın gövdesinden geçiyorsa önce en yakın köşeye koş, oradan dolan
+          let via = null; const L = v.toLocal(p.pos), Lc = v.toLocal(c), hw = v.spec.wid / 2 + 0.55, hl = v.spec.len / 2 + 0.55;
+          if (Math.sign(L.x) !== Math.sign(Lc.x) && Math.abs(L.z) < hl + 0.3) { const cz = Math.abs(L.z - hl) < Math.abs(L.z + hl) ? hl : -hl; via = v.toWorld(Math.sign(L.x || 1) * hw, cz); via.y = 0; const via2 = v.toWorld(Math.sign(Lc.x || 1) * hw, cz); via2.y = 0; via = [via, via2]; }
+          if (sc < bs) { bs = sc; best = { hide: c, peek: c.clone(), low: true, car: v, via }; }
+        }
+      }
+      // 1b) kasa / beton bariyer: arkasına çömel; kırılınca siper biter
+      if (G.cover) for (const o of G.cover.list) {
+        if (o.dead || o.pos.distanceTo(p.pos) > 18) continue;
+        const ax = o.pos.x - tp.x, az = o.pos.z - tp.z, al = Math.hypot(ax, az) || 1; if (al < 4) continue;
+        const ux = ax / al, uz = az / al, off = Math.max(o.w, o.d) * 0.5 * (Math.abs(ux) > Math.abs(uz) ? o.w / Math.max(o.w, o.d) : o.d / Math.max(o.w, o.d)) + 0.65;
+        const c = new THREE.Vector3(o.pos.x + ux * off, 0, o.pos.z + uz * off), c0 = c.clone();
+        G.world.collideCircle(c, 0.5, 0); if (c.distanceTo(c0) > 0.2) continue;
         if (G.gangCoverTaken && G.gangCoverTaken(c, p)) continue;
-        const sc = c.distanceTo(p.pos) * 0.8 + Math.abs(al - 14) * 0.25;
-        if (sc < bs) { bs = sc; best = { hide: c, peek: c.clone(), low: true, car: v }; }
+        const sc = c.distanceTo(p.pos) * 0.8 + Math.abs(al - 13) * 0.25 - 0.5;
+        if (sc < bs) { bs = sc; best = { hide: c, peek: c.clone(), low: o.h < 1.3, obj: o }; }
       }
       // 2) yüksek siper: duvar / bina köşesi (görünmeyen nokta + yanında görünen 'kafa çıkarma' noktası)
       for (let k = 0; k < 20; k++) {
@@ -175,7 +212,7 @@ export function createStreet(G) {
     surrender(p) { if (p.clerk) return; if (p.state !== 'surrender') say(p, 'surrender'); p.state = 'surrender'; p.surT = 3 + R() * 2; },
     // oyuncu yayayı itti/omuz attı
     bumped(p, speed) {
-      if (p.dead || p.cop || p.clerk || p.state === 'fight' || (p._bumpT || 0) > G.t) return;
+      if (p.dead || p.cop || p.clerk || p.crew || p.state === 'fight' || (p._bumpT || 0) > G.t) return;
       p._bumpT = G.t + 2.5;
       if (speed > 4) { p.stun = 0.5; say(p, 'bump', true); G.audio.punch && G.audio.punch(p.pos, 0.3); if (p.temper === 'brave' && R() < 0.45) { S.fight(p, G.player); say(p, 'fightP', true); } S.event(p.pos, 'bump', p); }
     },
@@ -251,14 +288,40 @@ export function createStreet(G) {
         }
         if (p.gang && t === pl && d < 40 && d > 2.2) {      // çete: siper al, siperden çıkıp seri ateş et, gerekirse yer değiştir
           if (p.fa) p.fa.g = 0;
+          // pusu: çömelik bekle; yakına gelirse, ateş edersen ya da biri açarsa hepsi birden
+          if (p.ambush) { if (d < 13 || p.shotAt || (G.ambushGo || 0) > G.t - 0.5) { if (!((G.ambushGo || 0) > G.t - 0.5)) { G.ambushGo = G.t; say(p, 'angry', true); } p.ambush = false; p.fireCd = 0.15 + R() * 0.4; } else { p.crouchWant = 1; p.yaw += angDiff(p.yaw, want) * Math.min(1, dt * 3); return { sp: 0, anim: 'Idle' }; } }
+          if (p.role == null) { const k = (p.uid || Math.floor(R() * 99)) % 3; p.role = k === 0 ? 'flank' : k === 1 ? 'suppress' : 'rifle'; }
+          // son kalan: kaçar (oyuncu kovalar). 70 m uzaklaşırsa kurtulur
+          if (p.fleeLast) { const ax = p.pos.x - tpos.x, az = p.pos.z - tpos.z; p.crouchWant = 0; p.cover = null; p.steerTo(Math.atan2(ax, az), dt, 6);
+            if (d > 70) { G.hud.toast && G.hud.toast('KAÇTI', 'Son adam karanlığa karıştı.', ''); p.hp = 0; G.removePed(p); return { sp: 0, anim: 'Idle' }; }
+            if (d < 9 && p.fireCd <= 0 && R() < 0.02) S.npcFire(p, tpos, 0.4);   // dönüp körlemesine sıkar
+            return { sp: 5.2, anim: 'Run' }; }
+          // şarjör değiştirme: siperdeyse çömelir, açıktaysa diz çöker; ateş yok
+          if (p.reloadT > 0) { p.reloadT -= dt; if (p.reloadT <= 0) p.mag = 10 + Math.floor(R() * 6); p.crouchWant = 1; p.yaw += angDiff(p.yaw, want) * Math.min(1, dt * 4); if (p.cover && p.cphase === 'peek') p.cphase = 'hide';
+            return { sp: 0, anim: 'Idle' }; }
+          // arkadaşı düşünce: kısa süre geri çekilme (oyuncudan uzağa koşu, sonra yeni siper)
+          if (p.retreatT > 0) { p.retreatT -= dt; p.cover = null; p.crouchWant = 0; const ax = p.pos.x - tpos.x, az = p.pos.z - tpos.z; p.steerTo(Math.atan2(ax, az) + (p.strafe || 1) * 0.5, dt, 8); if (p.retreatT <= 0) p.coverT = 0; return { sp: 4.6, anim: 'Run' }; }
+          // yandan dolanma: oyuncu siperde ve görünmüyorsa, görüş açısı olan yan noktaya koş
+          if (p.role === 'flank' && !(p.cover && p.cover.flank) && (pl.crK || 0) > 0.5 && (p.flankCd || 0) < G.t && !G.lineOfSight(p.pos, tpos)) {
+            p.flankCd = G.t + 9; const base = Math.atan2(p.pos.x - tpos.x, p.pos.z - tpos.z);
+            for (const off of [1.3, -1.3, 1.9, -1.9]) { const a = base + off, rr = Math.min(12, Math.max(7, d * 0.8)), q = new THREE.Vector3(tpos.x + Math.sin(a) * rr, 0, tpos.z + Math.cos(a) * rr), q0 = q.clone();
+              G.world.collideCircle(q, 0.4, 0); if (q.distanceTo(q0) > 0.1 || !G.lineOfSight(q, tpos)) continue;
+              p.cover = { hide: q, peek: q.clone(), low: false, flank: true }; p.cphase = 'go'; p.cphT = 0; say(p, 'flank', true); break; }
+          }
           const want2 = want; p.fireCd = (p.fireCd || 1) - dt; p.coverT = (p.coverT || 0) - dt;
           // siper ara (2.5–4 sn'de bir): oyuncudan görünmeyen, yanında görünen bir "kafa çıkarma" noktası olan yer
           if (!p.cover && p.coverT <= 0) { p.coverT = 2.5 + R() * 1.5; if (R() < 0.75) p.cover = S.findCover(p, tpos); if (p.cover) { p.cphase = 'go'; p.cphT = 0; } }
           if (p.cover) {
-            const c = p.cover, at = p.cphase === 'peek' ? c.peek : c.hide, cx = at.x - p.pos.x, cz = at.z - p.pos.z, cd = Math.hypot(cx, cz);
+            const c = p.cover; if (c.via && c.via.length && p.cphase === 'go' && p.pos.distanceTo(c.via[0]) < 0.7) c.via.shift();
+            const at = p.cphase === 'go' && c.via && c.via.length ? c.via[0] : p.cphase === 'peek' ? c.peek : c.hide, cx = at.x - p.pos.x, cz = at.z - p.pos.z, cd = Math.hypot(cx, cz);
             p.cphT += dt;
-            if (cd > 0.35 && p.cphT < 6) { p.steerTo(Math.atan2(cx, cz), dt, 9); return { sp: p.cphase === 'go' ? 4.6 : 2.2, anim: p.cphase === 'go' ? 'Run' : 'Walk' }; }
+            // yolda takılma: 0,7 sn'de 0,4 m ilerleyemezse siperi bırak, bir süre açıkta ateş et, siper aramayı ertele (yerinde koşma yok)
+            if (!p._cpLast || p.cphT < dt * 1.5) { p._cpLast = p.pos.clone(); p._cpLT = 0; }
+            p._cpLT += dt; if (p._cpLT > 0.7) { if (p.pos.distanceTo(p._cpLast) < 0.4 && cd > 0.6) { if (c.car) p.badCover = { v: c.car, t: G.t + 8 }; p.cover = null; p.coverT = 4 + R() * 2; p.crouchWant = 0; p.ophase = 'shoot'; p.openT = 3 + R() * 2; return { sp: 0, anim: 'Aim' }; } p._cpLast.copy(p.pos); p._cpLT = 0; }
+            if ((cd > 0.6 || (c.via && c.via.length)) && p.cphT < 4) {
+              if (p.cphT >= 3.9) { p.cover = null; p.coverT = 4 + R() * 2; p.ophase = 'shoot'; p.openT = 3; } p.steerTo(Math.atan2(cx, cz), dt, 9); return { sp: Math.min(p.cphase === 'go' ? 4.6 : 2.2, cd * 3 + 0.8), anim: p.cphase === 'go' && cd > 1.2 ? 'Run' : 'Walk' }; }
             p.yaw += angDiff(p.yaw, want2) * Math.min(1, dt * 8);
+            if (c.obj && (c.obj.dead || (c.obj.box.y1 < 0.7 && p.cphase !== 'go'))) { p.cover = null; p.coverT = 0.3; p.crouchWant = 0; say(p, 'angry'); return { sp: 0, anim: 'Aim' }; }   // siper parçalandı/alçaldı: yeni yer ara
             if (c.car && (c.car.speed > 2 || !G.vehicles.includes(c.car))) { p.cover = null; p.coverT = 0.2; p.crouchWant = 0; return { sp: 0, anim: 'Idle' }; }   // siper araba gitti
             if (p.cphase === 'go' || p.cphase === 'hide') {   // siperde: bekle (alçak siperde çömelik), şarjör değiştir
               if (p.cphase === 'go') { p.cphase = 'hide'; p.cphT = 0; p.hideFor = 1 + R() * 1.8; if (R() < 0.3) say(p, 'angry'); }
@@ -268,7 +331,8 @@ export function createStreet(G) {
             }
             p.crouchWant = 0;   // kafa çıkar: alçak siperde doğrul, duvar siperinde yana adım
             // kafa çıkar: bir-iki seri at, sonra geri çekil; oyuncu çok yaklaştıysa siperi bırak
-            if (p.fireCd <= 0 && G.lineOfSight(p.pos, tpos)) S.npcFire(p, tpos, 1);
+            const los = G.lineOfSight(p.pos, tpos);
+            if (p.fireCd <= 0 && (los || (p.role === 'suppress' && d < 32))) { if (!los && R() < 0.15) say(p, 'suppress'); S.npcFire(p, tpos, los ? 1 : 0.2); }   // baskı ateşi: görmese de siperine sıkar
             if (p.cphT > 2.2 + R() * 0.8) { p.cphase = 'hide'; p.cphT = 0; p.hideFor = 0.8 + R() * 1.6; if (R() < 0.25 || d < 6) { p.cover = null; p.coverT = 0.5; } }
             return { sp: 0, anim: 'Aim' };
           }
@@ -308,7 +372,8 @@ export function createStreet(G) {
       const pl = G.player, inCar = t === pl && pl.vehicle;
       const reach = inCar ? 2.4 : 1.15;
       const fa = p.fa || (p.fa = { q: [], cur: null, g: 0, stepT: 0.3, sx: 0, back: 0, gap: 0, low: 0 });
-      fa.g += ((d < 3.2 && !inCar ? 1 : 0.35) - fa.g) * Math.min(1, dt * 7);
+      // gard pozu yalnız yakında: koşarak yaklaşırken gövde düz kalsın (eskiden 0.35 kalıyordu → koşarken yamuk)
+      fa.g += ((d < 3.2 && !inCar ? 1 : d < 6 && !inCar ? 0.3 : 0) - fa.g) * Math.min(1, dt * 7);
       p.punchCd -= dt; fa.gap -= dt;
       if (d > reach + (fa.cur ? 0.7 : 0.3)) {
         fa.cur = null; fa.q.length = 0;
@@ -369,7 +434,11 @@ export function createStreet(G) {
     },
     // kavga pozu: gard, gövde/kalça dönüşü, yumruk kolu IK ile hedefe uzanır
     fightPose(p) {
-      const fa = p.fa, h = p.h; if (!fa || fa.g < 0.02) return;
+      const fa0 = p.fa, h0 = p.h;
+      // geçen karenin kavga dönüşü klip tarafından ezilmediyse geri al (gard kapandığında da)
+      if (p._fpMem) for (const [b, m] of p._fpMem) if (b.quaternion.equals(m.w)) b.quaternion.copy(m.o);
+      if (!fa0 || fa0.g < 0.02) { if (p._fpMem) p._fpMem.clear(); return; }
+      const fa = fa0, h = h0;
       const up = h.bone('upperarm.R'), head = h.bone('head'); if (!up || !head) return;
       const pl = G.player, t = p.target, inCar = t === pl && pl.vehicle;
       const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw), f = new THREE.Vector3(fx, 0, fz), r = new THREE.Vector3(-fz, 0, fx), side = new THREE.Vector3().crossVectors(UPV, f);
@@ -377,6 +446,10 @@ export function createStreet(G) {
       const c = fa.cur, S0 = c && STRIKES[c.k], ext = c ? strikeExt(c) : 0, g = fa.g;
       const stunK = p.stun > 0 ? Math.min(1, p.stun * 3) : 0;
       if (p.stun > 0 && c) fa.cur = null;
+      // birikme koruması: klip bu kemikleri bu kare yazmadıysa (geçen kare bizim yazdığımız değer duruyorsa) önce geri al
+      const mem = p._fpMem || (p._fpMem = new Map()), FB = ['spine', 'chest', 'neck', 'head'].map((n) => h.bone(n)).filter(Boolean);
+      for (const b of FB) { const m = mem.get(b) || { o: new THREE.Quaternion(), w: new THREE.Quaternion() }; m.o.copy(b.quaternion); mem.set(b, m); }
+      p._fpSave = () => { for (const b of FB) mem.get(b).w.copy(b.quaternion); };
       const base = -0.22, sway = Math.sin(G.t * 3.1 + p.pos.x) * 0.05;
       const tw = (base + (S0 ? (S0.tw - base) * Math.max(0, ext) : 0) + sway + Math.sin(G.t * 21) * 0.12 * stunK) * g;
       const lean = (0.1 + (S0 ? S0.lean * Math.max(0, ext) : 0) - 0.12 * stunK) * g;
@@ -414,6 +487,7 @@ export function createStreet(G) {
         const cur = hand.getWorldPosition(new THREE.Vector3());
         solveArm(h.bone('upperarm.' + sd), h.bone('forearm.' + sd), hand, cur.lerp(tgt, g), pole, hd);
       }
+      p._fpSave && p._fpSave();
     },
     // el kaldırma / telefon pozu (karışımdan sonra)
     pose(p) {

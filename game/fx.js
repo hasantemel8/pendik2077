@@ -93,6 +93,8 @@ export function createFX(scene) {
       flash(b, 0x60e0ff, 40, 0.15);
     },
     spark(p) { for (let i = 0; i < 10; i++) add.emit({ x: p.x, y: p.y, z: p.z, vx: (R() - 0.5) * 8, vy: R() * 5, vz: (R() - 0.5) * 8, max: 0.35, size: 0.08, r: 3, g: 2, b: 0.8, grav: 14 }); },
+    // yerde yatana: fışkırma yok, yere yakın sızıp göllenir
+    ooze(p, k = 1) { for (let i = 0; i < 10 * k; i++) norm.emit({ x: p.x + (R() - 0.5) * 0.6, y: 0.18, z: p.z + (R() - 0.5) * 0.6, vx: (R() - 0.5) * 0.5, vy: R() * 0.4, vz: (R() - 0.5) * 0.5, max: 0.5, size: 0.08, r: 0.45, g: 0.01, b: 0.03, grav: 10 }); },
     blood(p, k = 1) { for (let i = 0; i < 16 * k; i++) norm.emit({ x: p.x, y: (p.y || 0) + 1.1, z: p.z, vx: (R() - 0.5) * 3, vy: R() * 3, vz: (R() - 0.5) * 3, max: 0.6, size: 0.12, r: 0.5, g: 0.02, b: 0.04, grav: 10 }); },
     smoke(p, y = 1, light = false) {
       norm.emit({ x: p.x + (R() - 0.5), y: p.y + y, z: p.z + (R() - 0.5), vx: (R() - 0.5), vy: 1.5 + R(), vz: (R() - 0.5), max: 2.2, size: 1.2, grow: 1.6, r: light ? 0.4 : 0.06, g: light ? 0.4 : 0.06, b: light ? 0.42 : 0.07, a: 0.55, drag: 0.5 });

@@ -29,6 +29,7 @@ export function makeMarker(G, pos, color = '#ffd84a', r = 2.2, label = '') {
 /* ---------------- defibrilatör mini oyunu ---------------- */
 export function createDefib(G) {
   const box = document.getElementById('defib'), cv = document.getElementById('ecg'), cx = cv.getContext('2d'), info = document.getElementById('dshocks');
+  (G.modalWho || (G.modalWho = [])).push(() => on || !box.classList.contains('hidden'));
   let armT = 0, on = false, need = 3, hits = 0, miss = 0, pos = 0, dir = 1, speed = 1, zone = [0.4, 0.55], cb = null, t = 0, done = 0, hist = [];
   const newZone = () => { const w = 0.16 - hits * 0.03; const s = 0.1 + Math.random() * (0.8 - w); zone = [s, s + w]; speed = 0.9 + hits * 0.35 + Math.random() * 0.3; };
   const D = {

@@ -79,7 +79,12 @@ export function createAcilFlow(G) {
       bring(p, c, null);
       return;
     }
-    if (freeWait.length) {
+    // hafif vaka: Poliklinik 3'ün sırasına (muayene odada, bilgisayar başında yapılır)
+    if (G.poli && G.poli.addPatient) {
+      const q = G.poli.addPatient();
+      if (q) { briefQ.push({ c: q.c, where: 'Poliklinik 3\'ün sırasına (ayaktan)', at: () => (G.poli.queue.includes(q) ? G.poli.door : null) }); return; }
+    }
+    if (freeWait.length && !G.poli) {
       const p = freeWait[(Math.random() * freeWait.length) | 0];
       p.c = C.nextCase('ayaktan'); p.away = 0; p.obj.visible = true;   // triyaj yeşil alana yalnız hafif vakaları gönderir
       briefQ.push({ c: p.c, where: 'bekleme salonuna (yeşil alan, ayaktan)', at: () => (p.away <= 0 ? p.at : null) });

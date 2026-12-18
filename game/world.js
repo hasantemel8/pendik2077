@@ -7,7 +7,8 @@ import { rng, canvasTex, place, Kit, noiseTex, radialTex, signAtlas, wideSign } 
 export const XS = [-360, -240, -120, 0, 120, 240, 360];
 export const ZS = [-360, -240, -120, 0, 120, 240, 360];
 export const E5 = 120, COAST = 360, SEA = 384;
-export const HILLS_X = 900, HILLS_Z = -1180;   // kuzeydeki tepe bölgesi (hills.js) sınırları
+export const HILLS_X = 900, HILLS_Z = -1180;
+export const OUT_X = 1160;   // doğu/batı mahallelerinin (suburbs.js) dış sınırı   // kuzeydeki tepe bölgesi (hills.js) sınırları
 const alongXGaps = [-240, 240];
 // satır başına dikey sokak kayması (m) — j: z=-360..360, i: x=-360..360
 const JOG = [
@@ -451,6 +452,8 @@ export function buildWorld(scene) {
       while (t < a1 - 8) {
         let w = Math.min(a1 - t, 22 + r() * 22); const h = 30 + r() * 70;
         if (alongX) { const g = GAPS.find((g) => t < g + 13 && t + w > g - 13); if (g != null) { if (t < g - 21) w = g - 13 - t; else { t = g + 13; continue; } } }
+        else { const j = ZS.findIndex((z) => z < COAST && t < z + hW(ZS.indexOf(z)) / 2 + SW + 1 && t + w > z - hW(ZS.indexOf(z)) / 2 - SW - 1);   // doğu/batı mahallelerine çıkan caddeler
+          if (j >= 0) { const g0 = ZS[j] - hW(j) / 2 - SW - 1, g1 = ZS[j] + hW(j) / 2 + SW + 1; if (t < g0 - 8) w = g0 - t; else { t = g1; continue; } } }
         if (alongX) building(t, t + w, fixed0, fixed1, h); else building(fixed0, fixed1, t, t + w, h);
         t += w + 4 + r() * 3;             // ara sokak
       }
@@ -460,11 +463,12 @@ export function buildWorld(scene) {
     row(Wd - DEP, E + DEP, N - DEP, N, true);                 // kuzey
     // görünmez sınır (yürüyerek/araçla haritadan çıkılmasın) — kuzey artık tepelere (hills.js) açık; sınır tepe bölgesinin kenarında
     const L = 6;
-    addBox(E + DEP, E + DEP + L, N - DEP - L, SEA + 200, 40, 0, 'bound');
-    addBox(Wd - DEP - L, Wd - DEP, N - DEP - L, SEA + 200, 40, 0, 'bound');
+    // doğu/batı artık açık: sınır OUT_X'te (suburbs.js mahalleleri); tepe bölgesinin dışında kalan kuzey köşeler kapalı
     const HX = HILLS_X, HZ = HILLS_Z;
-    addBox(E + DEP, HX + L, N - DEP - L, N - DEP, 40, 0, 'bound');            // şehir dışı güney kenarı (doğu)
-    addBox(-HX - L, Wd - DEP, N - DEP - L, N - DEP, 40, 0, 'bound');          // (batı)
+    addBox(OUT_X, OUT_X + L, N - DEP - L, SEA + 200, 40, 0, 'bound');
+    addBox(-OUT_X - L, -OUT_X, N - DEP - L, SEA + 200, 40, 0, 'bound');
+    addBox(HX, OUT_X + L, N - DEP - L, N - DEP, 40, 0, 'bound').inZ = 1;
+    addBox(-OUT_X - L, -HX, N - DEP - L, N - DEP, 40, 0, 'bound').inZ = 1;
     addBox(HX, HX + L, HZ - L, N - DEP, 400, 0, 'bound');                      // doğu
     addBox(-HX - L, -HX, HZ - L, N - DEP, 400, 0, 'bound');                    // batı
     addBox(-HX - L, HX + L, HZ - L, HZ, 400, 0, 'bound');                      // kuzey
@@ -477,6 +481,7 @@ export function buildWorld(scene) {
     const tower = r() < 0.16, s = tower ? 22 + r() * 18 : 26 + r() * 40, h = tower ? 80 + r() * 90 : 16 + r() * 34;
     if (Math.abs(x) - s / 2 < 440 && z + s / 2 > -440) continue;
     if (z - s / 2 < -400) continue;   // kuzey artık tepe bölgesi (hills.js): silüet yok
+    if (Math.abs(x) - s / 2 < OUT_X + 10) continue;   // doğu/batı artık oynanan mahalleler (suburbs.js)
     pushBox(bGeos, x - s / 2, x + s / 2, z - s / 2, z + s / 2, 0, h, tower ? 0x8a9198 : plaster[Math.floor(r() * plaster.length)], Math.floor(r() * 997));
     addBox(x - s / 2, x + s / 2, z - s / 2, z + s / 2, h, 0, 'bld');
   }
@@ -945,7 +950,7 @@ export function buildWorld(scene) {
     const x = n.x - ux * back + rx * (w / 2 + 1.0), z = n.z - uz * back + rz * (w / 2 + 1.0);
     if (z > SEA - 4) continue;
     heads.push({ n: n.id, from: id, x, z, ry: Math.atan2(-ux, -uz), st: '' });
-    addBox(x - 0.15, x + 0.15, z - 0.15, z + 0.15, 4, 'pole');
+    addBox(x - 0.15, x + 0.15, z - 0.15, z + 0.15, 4, 0, 'pole');
   }
   const sigPoleM = new THREE.MeshStandardMaterial({ color: 0x2a2d30, roughness: 0.6, metalness: 0.4 });
   const sigPole = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.11, 4.2, 8).translate(0, 2.1, 0), sigPoleM, Math.max(1, heads.length));
@@ -956,6 +961,7 @@ export function buildWorld(scene) {
     heads.forEach((h, k) => { q.setFromAxisAngle(up, h.ry); m.compose(new THREE.Vector3(h.x, 0, h.z), q, one); sigPole.setMatrixAt(k, m); sigBox.setMatrixAt(k, m);
       for (let s = 0; s < 3; s++) { const fx = Math.sin(h.ry) * 0.17, fz = Math.cos(h.ry) * 0.17; m.compose(new THREE.Vector3(h.x + fx, 3.92 - s * 0.32, h.z + fz), q, one); sigLens.setMatrixAt(k * 3 + s, m); sigLens.setColorAt(k * 3 + s, new THREE.Color(0x111111)); } });
     sigPole.count = sigBox.count = heads.length; sigLens.count = heads.length * 3;
+    sigPole.name = 'sigPole'; sigBox.name = 'sigBox'; sigLens.name = 'sigLens';
     for (const o of [sigPole, sigBox, sigLens]) { o.frustumCulled = false; group.add(o); }
     sigPole.castShadow = true;
   }
@@ -1039,7 +1045,7 @@ function makeRain() {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('aTail', new THREE.BufferAttribute(seed, 1));
   const m = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: { uTime: U.uTime, uClip: { value: new THREE.Vector4(-56, 92, -68, -32) }, uDens: U.uRain },
+    transparent: true, depthWrite: false, uniforms: { uTime: U.uTime, uClip: { value: new THREE.Vector4(-56, 92, -68, -32) }, uDens: { get value() { return U.uRain.value * 0.5; } } },   // yağmur çizgileri yarı yoğunlukta
     vertexShader: `attribute float aTail; uniform float uTime; uniform vec4 uClip; uniform float uDens; varying float vA;
       void main(){ vec3 p = position; float sp = 26.0 + fract(p.x*13.1)*8.0;
         p.y = mod(p.y - uTime*sp, 40.0) + aTail*0.9; p.x += aTail*0.12; vA = 1.0 - aTail*0.8;

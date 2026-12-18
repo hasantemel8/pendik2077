@@ -144,8 +144,10 @@ export class Ped {
   }
   kill(blast = false, byPlayer = false, dir = null) {
     if (this.dead) return;
+    if (this.minHp != null) { this.hp = Math.max(this.hp, this.minHp); return; }   // senaryo karakteri: patlama/araç/ateş de öldürmez
     this.dead = true; this.hp = 0; this.ragT = 0; this.reviveable = !this.cop && !byPlayer && !this.gang && !(this.gore && Object.keys(this.gore.cut).length);   // senin öldürdüklerine müdahale yok this.blast = blast;
     this.state = 'dead'; this.target = null;
+    if (this.gang && this.G.street && this.G.street.gangDown) this.G.street.gangDown(this);
     if (this.G.twoLives) this.G.twoLives.casualty(this, byPlayer);
     if (byPlayer && this.G.repAdd) this.G.repAdd('street', this.gang ? 2 : this.cop ? 1 : -2);
     if (this.G.onKill) try { this.G.onKill(this, blast, byPlayer); } catch (e) { console.warn(e); }
@@ -174,8 +176,19 @@ export class Ped {
     if (this.dead) return;
     if (this.crew && byPlayer) return;   // ekip arkadaşına dost ateşi işlemez
     this.hp -= dmg;
+    if (this.minHp != null && this.hp < this.minHp) this.hp = this.minHp;   // senaryo: sahnesi bitmeden ölmez
     if (from) { const dx = this.pos.x - from.x, dz = this.pos.z - from.z, d = Math.hypot(dx, dz) || 1; if (!dir) dir = new THREE.Vector3(dx / d, 0, dz / d); }
-    if (dir) { this.knock.set(dir.x, 0, dir.z).normalize().multiplyScalar(weaponId === 'fist' ? 1.6 : 2.2); this.flinch = { t: 0, dir: new THREE.Vector3(dir.x, 0, dir.z).normalize(), k: weaponId === 'fist' ? 0.35 : 0.55 }; this.startFlinch(); }
+    if (dir) {
+      // bölgeye göre tepki: baş geri savrulur, kol vurulunca o kol geri fırlar ve nişan bozulur, bacakta diz bükülür
+      const part = this._hitPart || 'torso', heavy = (this._hitW === 'shotgun' || this._hitW === 'rifle') ? 1 + (this._hitClose || 0) * 0.8 : 1;
+      this._hitPart = null; this._hitW = null;
+      const K = { head: 0.95, torso: 0.6, armL: 0.35, armR: 0.35, legL: 0.3, legR: 0.3 };
+      this.knock.set(dir.x, 0, dir.z).normalize().multiplyScalar((weaponId === 'fist' ? 1.6 : 2.2) * (part.startsWith('leg') ? 0.6 : 1) * heavy);
+      this.flinch = { t: 0, dir: new THREE.Vector3(dir.x, 0, dir.z).normalize(), k: (weaponId === 'fist' ? 0.35 : K[part] || 0.55) * Math.min(1.6, heavy), part };
+      if (part.startsWith('arm')) this.armHurt = this.G.t + 3.5;
+      if (part.startsWith('leg') || heavy > 1.5) this.buckleT = part.startsWith('leg') ? 0.75 + Math.random() * 0.5 : 0.45;
+      this.startFlinch();
+    }
     if (this.hp <= 0) this.kill(false, byPlayer, dir);
     else {
       this.G.audio.hurt(this.pos, 0.5); this.stun = Math.max(this.stun, weaponId === 'fist' ? 0.25 : 0.4);
@@ -198,6 +211,9 @@ export class Ped {
         b.quaternion.multiply(q.setFromAxisAngle(al, a * m));
         if (n === 'chest') { al.set(0, 1, 0).applyQuaternion(wq); b.quaternion.multiply(q.setFromAxisAngle(al, a * side)); }
       }
+      // vurulan kol mermi yönünde savrulur
+      if (fl.part === 'armL' || fl.part === 'armR') { const sd = fl.part === 'armL' ? 'L' : 'R';
+        for (const [n, m] of [['upperarm.' + sd, 1.6], ['forearm.' + sd, 0.8]]) { const b = h.bone(n); if (!b) continue; b.getWorldQuaternion(wq); al.copy(ax).applyQuaternion(wq.invert()); b.quaternion.multiply(q.setFromAxisAngle(al, a * m)); } }
     };
   }
   revive() { this.deadClip = false; this.deadT = 0; this.dead = false; this.hp = 30; this.state = 'walk'; this.knock.set(0, 0, 0); if (this.gore) { this.gore.bleed = 0; this.gore.limp = 0.5; } this.root.rotation.set(0, this.yaw, 0); this.root.position.y = 0; this.h.play('Idle', 0); }
@@ -356,10 +372,12 @@ export class Ped {
     // karışımdan sonra: el kaldırma/telefon pozu, polisin silahı
     const aiming = aimAnim;
     // çömelme (siper/diz çökme): street AI crouchWant verir; oyuncunun bacak IK'sı yeniden kullanılır
-    this.crK = this.crK || 0; this.crK += ((this.dead ? 0 : this.crouchWant || 0) - this.crK) * Math.min(1, dt * 7);
+    this.crK = this.crK || 0; if (this.buckleT > 0) this.buckleT -= dt;
+    this.crK += ((this.dead ? 0 : Math.max(this.crouchWant || 0, this.buckleT > 0 ? 0.85 : 0)) - this.crK) * Math.min(1, dt * (this.buckleT > 0 ? 16 : 7));   // bacaktan vurulunca diz çöker, sonra doğrulur
     if (this.state !== 'fight') this.crouchWant = 0;
     this.postExtra = () => {
       if (this.crK > 0.01) this.crouchPose();
+      if (this.fa && !this._brawl && this.state !== 'fight') this.fa.g = 0;   // kavga bitti: gard pozu kalmasın
       if (G.street) { if (this.cop && this._brawl) G.street.fightPose(this); else G.street.pose(this); }
       if (this.rig && this.pos.distanceToSquared(G.camera.position) < 2500) {
         const tp = aiming ? (this.aimAt || pp) : null;
@@ -387,7 +405,59 @@ export const WEAPONS = [
 
 // kullanıcının kahraman modeli (models/gta/hero.glb) varsa oyuncu o olur; ?hero=0 ile eski doktor
 const A_HERO = () => (ASSETS.hero && !/[?&]hero=0/.test(location.search) ? 'hero' : 'doctor');
+// telefon görüşmesi: sol el telefonu kulağa götürür, görüşme bitince indirir
+const PALM_SIGN = 1;
+const _phA = new THREE.Vector3(), _phB = new THREE.Vector3(), _phF = new THREE.Vector3(), _phR = new THREE.Vector3(), _phY = new THREE.Vector3(0, 1, 0);
 export class Player {
+  phoneStep(dt) {
+    const G = this.G, want = !this.vehicle && !this.craft && !this.dead && G.onPhone && G.onPhone() ? 1 : 0;
+    this.phK = damp(this.phK || 0, want, want ? 3.2 : 4.5, dt);   // ~0.6 sn kaldır, ~0.5 sn indir
+    if (this.phK < 0.01 && !want) { this.phK = 0; this.h.gripL = 0; if (this.phoneObj) this.phoneObj.visible = false; return; }
+    const bp = this.h.post; this.h.post = (t) => { bp && bp(t); this.phonePose(); };
+  }
+  // pencere açıkken (konuşma kutusu) oyun duraklar: yalnız telefon pozu ve mixer ilerler
+  phoneTick(dt) { if (this.vehicle || this.craft || this.seq) return; this.h.post = null; this.phoneStep(dt); this.h.update(dt); }
+  phonePose() {
+    const k = this.phK, b = (n) => this.h.bone && this.h.bone(n);
+    const up = b('upperarm.L'), fo = b('forearm.L'), ha = b('hand.L'), head = b('head'); if (!up || !fo || !ha || !head) return;
+    this.root.updateMatrixWorld(true);
+    _phF.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); _phR.crossVectors(_phF, _phY);   // _phR: sağ; sol = -_phR
+    // gerçek tutuş: dirsek aşağıda ve göğsün önünde, önkol dik, el kulağın hemen dışında telefonu kavrar
+    const hd = head.getWorldPosition(_phA);
+    const ear = hd.clone().addScaledVector(_phR, -0.085).addScaledVector(_phF, 0.045); ear.y += 0.05;            // kulak
+    const grip = ear.clone().addScaledVector(_phR, -0.045).addScaledVector(_phF, 0.035); grip.y -= 0.07;        // el bileği: kulağın dışı, biraz aşağı-önü
+    const rest = ha.getWorldPosition(_phB);
+    const e = k * k * (3 - 2 * k), tgt = rest.lerp(grip, e);
+    const pole = new THREE.Vector3(0, -1, 0).addScaledVector(_phF, 0.95).addScaledVector(_phR, -0.2);           // dirsek: aşağı-öne
+    const fingers = _phY.clone().addScaledVector(_phF, -0.3).addScaledVector(_phR, 0.15);                        // parmaklar yukarı, hafif geriye ve başa doğru
+    solveArm(up, fo, ha, tgt, pole, e > 0.5 ? fingers : null);
+    // avucu yanağa çevir: parmak ekseni etrafında, avuç normali başa bakana dek döndür
+    const mid = b('f_middle.01.L'), ix = b('f_index.01.L'), pk = b('f_pinky.01.L');
+    if (mid && ix && pk && e > 0.05) {
+      const hw = ha.getWorldPosition(new THREE.Vector3()), ax = mid.getWorldPosition(new THREE.Vector3()).sub(hw).normalize();
+      const across = pk.getWorldPosition(new THREE.Vector3()).sub(ix.getWorldPosition(new THREE.Vector3()));
+      const palm = new THREE.Vector3().crossVectors(ax, across).normalize().multiplyScalar(PALM_SIGN);
+      const toHead = hd.clone().sub(hw); toHead.addScaledVector(ax, -toHead.dot(ax)).normalize();
+      palm.addScaledVector(ax, -palm.dot(ax)).normalize();
+      let ang = Math.acos(Math.max(-1, Math.min(1, palm.dot(toHead)))); if (new THREE.Vector3().crossVectors(palm, toHead).dot(ax) < 0) ang = -ang;
+      const q = new THREE.Quaternion().setFromAxisAngle(ax, ang * e), wq = ha.getWorldQuaternion(new THREE.Quaternion()), pq = ha.parent.getWorldQuaternion(new THREE.Quaternion());
+      ha.quaternion.copy(pq.invert().multiply(q.multiply(wq))); ha.updateMatrixWorld(true);
+    }
+    this.h.gripL = e * 0.8;   // parmaklar telefonu kavrar
+    if (!this.phoneObj) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.158, 0.012), new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.35, metalness: 0.5 }));
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.064, 0.138), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 0.75, 1.0), side: THREE.DoubleSide })); scr.position.z = 0.0065;
+      g.add(body, scr); g.traverse((o) => { o.frustumCulled = false; }); this.G.scene.add(g); this.phoneObj = g;
+    }
+    // telefon avuçta, ekranı yüze dönük, dik
+    // telefon: kulakta ekran yanağa dönük; elde gelirken elden kulağa kayar; alt ucu ağza doğru eğik
+    const hp = ha.getWorldPosition(_phB), ph = this.phoneObj;
+    ph.visible = e > 0.08;
+    const atEar = ear.clone().addScaledVector(_phR, -0.012).addScaledVector(_phF, 0.02);
+    ph.position.copy(hp).lerp(atEar, 0.45 + 0.4 * e);   // avuç ile kulak arası
+    ph.rotation.set(0, this.yaw - Math.PI / 2, 0); ph.rotateZ(0.5 * e);
+  }
   constructor(G, x, z) {
     this.G = G;
     // ortak zemin kancası: arazi (G.terrain.h) + takılabilir platformlar (G.floorFns: feribot güvertesi vb.)
@@ -505,6 +575,7 @@ export class Player {
     if (this.dead || this.G.god) return;
     if (this.armor > 0) { const a = Math.min(this.armor, d * 0.7); this.armor -= a; d -= a; }
     this.hp -= d; this.G.hud.flash();
+    if (this.G.noDie && this.hp < 8) this.hp = 8;   // final sahnesi: son konuşma oynanmadan ölünmez
     if (this.hp <= 0) { this.hp = 0; this.G.die(); }
   }
   carCtrl(v) {
@@ -529,6 +600,28 @@ export class Player {
     if (!free(side > 0 ? dl : dr)) side = -side;
     // yol noktaları aracın YEREL ekseninde saklanır: araç fren yaparken kayarsa hedef de onunla gider
     this.seq = { mode: 'toDoor', v, t: 0, prevMode, side, path: v.pathToDoor(this.pos, side).map((q) => v.toLocal(q)) };
+  }
+  // alçak tavanlı (spor / yarış) arabada kafa tavandan çıkmasın: oturunca başın üstünü tavanın altına indir (gerekirse koltuğu yatır)
+  fitHead(v) {
+    const head = this.h.bone && this.h.bone('head'); if (!head) return;
+    if (v._roofY == null) {   // tavan: koltuk hizasındaki gövde parçalarının en üstü (bir kez ölç)
+      const body = v.root; body.updateMatrixWorld(true);
+      const sw = (v.bodyNode || v.root).localToWorld(v.seatLocal().clone()); let top = -1e9;
+      body.traverse((o) => { if (!o.isMesh || o === this.root || this.root.getObjectById(o.id)) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        const bb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); if (sw.x > bb.min.x - 0.2 && sw.x < bb.max.x + 0.2 && sw.z > bb.min.z - 0.2 && sw.z < bb.max.z + 0.2 && bb.max.y - bb.min.y < 3) top = Math.max(top, bb.max.y); });
+      v._roofY = top > -1e8 ? top - (v.root.getWorldPosition(new THREE.Vector3()).y) : 9; v._seatDrop = 0; v._recline = 0;
+    }
+    // ölçüm makul değilse (tavan koltuğun 0.7–1.5 m üstünde değil) hiç dokunma: normal arabalarda oturuş zaten doğru
+    const seatW = (v.bodyNode || v.root).localToWorld(v.seatLocal().clone()).y, roofW = v.root.getWorldPosition(new THREE.Vector3()).y + v._roofY;
+    if (!(roofW - seatW > 0.7 && roofW - seatW < 1.5)) { v._fitDone = true; v._seatDrop = 0; v._recline = 0; }
+    if (v._fitDone) { this.root.position.y = v.seatLocal().y - v._seatDrop; this.root.rotation.x = 0; return; }
+    const roof = roofW;
+    const top = head.getWorldPosition(new THREE.Vector3()).y + 0.13;   // başın tepesi
+    const over = top - (roof - 0.05);
+    if (over > 0.005) {
+      v._seatDrop = Math.min(0.12, v._seatDrop + over);                                    // yalnız koltuğu alçalt (yatırma kafayı arka direkten çıkarıyordu)
+    } else if ((v._fitT = (v._fitT || 0) + 1) > 40) v._fitDone = true;                    // ~40 kare sığdıysa sabitle
+    this.root.position.y = v.seatLocal().y - v._seatDrop; this.root.rotation.x = 0;
   }
   attachToSeat(v) {
     const parent = v.bodyNode || v.root;
@@ -607,6 +700,7 @@ export class Player {
       if ((dist < 0.22 && !(rolling && s.path.length <= 1 && s.t < 4)) || (s.t > 6)) {
         if (s.path.length > 1 && s.t <= 5) { s.path.shift(); return; }
         const p0 = v.toWorld(v.doorLocal(s.side).x - Math.sign(v.doorLocal(s.side).x) * 0.05, v.doorLocal(s.side).z - 0.8); this.pos.set(p0.x, 0, p0.z); this.yaw = v.yaw;
+        if (v.driver === 'npc' && v.driverDead && v.dropBody) { v.dropBody(); }   // ölü sürücü: ceset önce kapıdan düşer, sen normal binersin
         if (v.driver === 'npc') { s.mode = 'jack'; s.t = 0; v.doorT[door] = 1; v.doorSlow = 1.7; G.audio.doorOpen(); this.h.play('Idle', 0.2); return; }   // kapıyı yavaşça aç
         s.mode = 'reach'; s.t = 0; v.doorT[door] = 1; v.doorSlow = 3.2; G.audio.doorOpen(); this.h.play('Idle', 0.15); return;   // kolu tut, kapıyı çek
       }
@@ -923,14 +1017,16 @@ export class Player {
         if (w.id === 'taser') {
           if (!tazed) { tazed = true; G.taserFX.shoot(muzzle, p); p.stun = 5; p.h.play('Idle'); G.audio.hurt(p.pos, 0.4); if (p.cop) G.crime(1, 'polise şok'); else if (G.street && Math.random() < 0.5) G.street.say(p, 'hurt', true); }
         } else { G.gore.hitPed(p, hit.r, d, w, ht, true); G.audio.flesh && G.audio.flesh(end); }
-        G.hud.hitMark && G.hud.hitMark(p.dead); G.audio.beep(p.dead ? 1600 : 2400, 0.03, 0.05);
+        G.hud.hitMark && G.hud.hitMark(p.dead); G.audio.hitConfirm ? G.audio.hitConfirm(p.dead, hit.r && hit.r.part === 'head') : G.audio.beep(p.dead ? 1600 : 2400, 0.03, 0.05);
       } else if (vh) { G.hud.hitMark && G.hud.hitMark(false); if (vh.c.driver === 'npc' && vh.c.mode === 'traffic') { vh.c.mode = 'flee'; vh.c.fleeTarget = vh.c.pos.clone().add(new THREE.Vector3(vh.c.pos.x - this.pos.x, 0, vh.c.pos.z - this.pos.z).normalize().multiplyScalar(200)); } G.street && G.street.event(end, 'shootCar'); }
       else if (w.id === 'taser') { if (k === 0) G.taserFX.shoot(muzzle, end); }
+      else if (wallT < maxD && wallBox && wallBox.cover && G.cover) G.cover.hit(wallBox, end, d, w.dmg * (w.id === 'shotgun' ? 0.7 : 1));   // kasa/bariyer: parçalanır
       else if (wallT < maxD) { if (k < 2) G.gore.wallHit(end, d, wallBox); else if (G.fx.impact) G.fx.impact(end, d.clone().negate(), 0.5); for (let i = 0; i < 5; i++) G.fx.emitN({ x: end.x, y: end.y, z: end.z, vx: -d.x * 2 + (Math.random() - 0.5) * 2, vy: Math.random() * 2, vz: -d.z * 2 + (Math.random() - 0.5) * 2, max: 0.7, size: 0.06, r: 0.45, g: 0.42, b: 0.38, grav: 9 }); if (k === 0) G.audio.ping(end); }
     }
   }
   update(dt) {
     const G = this.G, I = G.input;
+    if (G.cine) { this.vel && this.vel.set(0, 0, 0); this.h.update(dt); return; }   // sinematik: oyuncu kontrolü yok, poz animasyonu sürer
     this.cd -= dt; this.aimT -= dt;
     // namlu dumanı: ısınmış namludan birkaç saniye ince duman tüter
     if (this.heat > 0) { this.heat = Math.max(0, this.heat - dt * 0.9); if (this.heat > 1.2 && this.cd < -0.15 && G.fx.barrelSmoke && Math.random() < dt * 14 && this.rig && this.rig.gun && this.rig.gun.visible !== false) G.fx.barrelSmoke(this.rig.muzzle(new THREE.Vector3()), Math.min(1, this.heat / 4)); }
@@ -972,7 +1068,7 @@ export class Player {
         const wpt = v.toWorld(side * (v.spec.wid / 2 + 0.12), s.z + 0.2).setY(hy + v.pos.y);
         this.h.post = () => this.rig.update(dt, aim, this.aimT > 0 || I.aim, this.root, this.yaw, wpt);
       } else this.h.post = null;
-      if (this.root.parent !== this.G.scene) { this.h.play('Sit', 0.2); this.h.update(dt); }
+      if (this.root.parent !== this.G.scene) { this.h.play('Sit', 0.2); this.h.update(dt); this.fitHead(v); }
       else if (gun) this.rig.update(dt, G.camera.getWorldDirection(new THREE.Vector3()), true, this.root, this.yaw, v.toWorld((v.toLocal(v.pos.clone().add(G.camera.getWorldDirection(new THREE.Vector3()))).x >= 0 ? 1 : -1) * (v.spec.wid / 2 + 0.12), v.seatLocal().z + 0.2).setY(1.22 + v.pos.y));
       this.pos.copy(v.pos); return;
     }
@@ -1096,6 +1192,7 @@ export class Player {
     else this.h.post = this.crK > 0.01 ? () => this.crouchPose() : null;
     if (this.crK > 0.01 && (this.surrender || (!w.gun && this.punch))) { const bp = this.h.post; this.h.post = () => { this.crouchPose(); bp && bp(); }; }
     if (this.crK > 0.01) { if (anim === 'Run') this.h.play('Walk', 0.2, 0.7); }
+    this.phoneStep(dt);
     this.h.update(dt);
     // taser lazeri
     if (w.id === 'taser' && this.aimT > 0) { const o = G.camera.position, d = G.camera.getWorldDirection(new THREE.Vector3()); const t = G.world.raycast(o, d, 30); const m = this.rig.models.taser.userData.laser.getWorldPosition(new THREE.Vector3()); G.taserFX.laser(true, m, o.clone().addScaledVector(d, Math.min(t, 30))); }

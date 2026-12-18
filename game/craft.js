@@ -173,7 +173,7 @@ function ferryModel() {
   add(r, new THREE.PlaneGeometry(2.4, 1.6), new THREE.MeshStandardMaterial({ map: flagTex(), side: THREE.DoubleSide }), -1.2, 5.1, -22.5, 0, Math.PI / 2);
   return { root: r, gang };
 }
-function heliModel(kind) {
+export function heliModel(kind) {
   const r = new THREE.Group(), police = kind === 'polis';
   const c1 = police ? 0x16244a : 0xf3f3f1, c2 = police ? 0xf2f2f2 : 0xd3121b;
   const skin = M(c1, { metalness: 0.4, roughness: 0.35 }), band = M(c2, { metalness: 0.3, roughness: 0.4 }), dark = M(0x1d1f24, { roughness: 0.6 });
@@ -650,10 +650,11 @@ export function createCrafts(G) {
     // sürücüyü motordan ayır: dünya koordinatına al
     scene.attach(pl.root); pl.h.post = c.prevPost || null; if (api.headHidden) { api.headHidden.scale.setScalar(1); api.headHidden = null; }
     const f = vel.clone().setY(0).normalize(), Rv = new THREE.Vector3();
-    if (kind === 'over') Rv.copy(vel).multiplyScalar(0.72).setY(3.2 + sp * 0.12);            // gidonun üstünden uçar
-    else if (kind === 'wall') Rv.copy(f).multiplyScalar(-1.5 - sp * 0.05).setY(1.8 + sp * 0.06); // duvara çarpıp geri seker
-    else Rv.copy(vel).multiplyScalar(0.9).setY(0.8);                                             // low-side: yere kayar
-    c.thrown = { pos: pl.root.position.clone().setY(0.9), vel: Rv, spin: new THREE.Vector3(kind === 'low' ? 0 : -(4 + sp * 0.25), (Math.random() - 0.5) * 3, kind === 'low' ? c.fallSide * 6 : (Math.random() - 0.5) * 4), rot: new THREE.Euler(0, c.yaw, 0, 'YXZ'), t: 0, ground: false, rest: 0, dmg: Math.round(Math.min(75, 6 + sp * (kind === 'low' ? 1.0 : 1.7))) };
+    // gerçekçi fırlama: sürücü motorun hızının bir kısmıyla öne savrulur, en fazla 1–1.5 m yükselir (gidon üstü); asfaltta kayarak durur
+    if (kind === 'over') Rv.copy(f).multiplyScalar(Math.min(sp * 0.55, 20)).setY(Math.min(2.2 + sp * 0.04, 4.2));   // gidonun üstünden
+    else if (kind === 'wall') Rv.copy(f).multiplyScalar(-Math.min(1 + sp * 0.03, 2.5)).setY(Math.min(1 + sp * 0.03, 2.4)); // duvara çarpıp geri seker
+    else Rv.copy(f).multiplyScalar(Math.min(sp * 0.85, 24)).setY(0.4);                          // low-side: yere yatıp kayar
+    c.thrown = { pos: pl.root.position.clone().setY(0.9), vel: Rv, spin: new THREE.Vector3(kind === 'low' ? 0 : -Math.min(3 + sp * 0.12, 8), (Math.random() - 0.5) * 3, kind === 'low' ? c.fallSide * 6 : (Math.random() - 0.5) * 4), rot: new THREE.Euler(0, c.yaw, 0, 'YXZ'), t: 0, ground: false, rest: 0, dmg: Math.round(Math.min(75, 6 + sp * (kind === 'low' ? 1.0 : 1.7))) };
     pl.h.play('Idle', 0.1);
     G.hud.toast('KAZA', kind === 'low' ? 'Lastik tutunmayı kaybetti, yere yattın!' : kind === 'over' ? 'Gidonun üstünden uçtun!' : 'Duvara çarptın!', 'bad');
   }
@@ -676,7 +677,7 @@ export function createCrafts(G) {
     if (T && pl.craft === c) {
       T.t += dt;
       if (!T.ground) {
-        T.vel.y -= g * dt; T.vel.multiplyScalar(Math.exp(-0.05 * dt));
+        T.vel.y -= g * dt; T.vel.multiplyScalar(Math.exp(-0.25 * dt));   // hava direnci (insan vücudu)
         const nSub = Math.max(1, Math.ceil(T.vel.length() * dt / 0.2));
         for (let k = 0; k < nSub; k++) {
           T.pos.addScaledVector(T.vel, dt / nSub);
@@ -684,7 +685,7 @@ export function createCrafts(G) {
         }
         T.rot.x += T.spin.x * dt; T.rot.y += T.spin.y * dt; T.rot.z += T.spin.z * dt;
         if (T.pos.y <= TH(T.pos.x, T.pos.z) + 0.15 && T.vel.y < 0) {
-          if (Math.abs(T.vel.y) > 3) { T.vel.y = -T.vel.y * 0.25; T.spin.multiplyScalar(0.5); G.audio.crash && G.audio.crash(0.25, T.pos); G.shake && G.shake(0.2); G.fx.blood && T.dmg > 30 && G.fx.blood(T.pos.clone().setY(0), 0.4); }
+          if (Math.abs(T.vel.y) > 3) { T.vel.y = -T.vel.y * 0.15; T.vel.x *= 0.7; T.vel.z *= 0.7; T.spin.multiplyScalar(0.5); G.audio.crash && G.audio.crash(0.25, T.pos); G.shake && G.shake(0.2); G.fx.blood && T.dmg > 30 && G.fx.blood(T.pos.clone().setY(0), 0.4); }
           else { T.ground = true; T.pos.y = TH(T.pos.x, T.pos.z) + 0.15; T.vel.y = 0; T.rot.set(0, T.rot.y, 0, 'YXZ'); pl.h.force ? pl.h.force('Dead', 0.25) : pl.h.play('Dead', 0.25); pl.hurt(T.dmg); }
         }
       } else {

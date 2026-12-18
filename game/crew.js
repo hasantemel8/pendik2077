@@ -18,6 +18,8 @@ const SLOTS = [[-1.6, -1.8], [1.6, -1.8], [-2.8, -3.6], [2.8, -3.6], [0, -4.6]];
 const R = Math.random;
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 const BARK = {
+  down: ['Doktor! Vuruldum… kan duruyor mu?!', 'Abi… bacağım… gelemiyorum!', 'Doktor, buraya! Çok kanıyor!'],
+  saved: ['Ellerin dert görmesin doktor…', 'Sağ ol abi. Hâlâ sende borcum var.', 'Tamam… tamam, kalkıyorum. Devam!'],
   hurt: ['Ahh! Vuruldum, bir şey yok, devam!', 'Sıyırdı geçti!', 'Kolum! İyiyim, iyiyim!', 'Doktor, sonra dikersin!'],
   fight: ['Sola kaydılar!', 'Kafanı kaldırma!', 'Ateş, ateş!', 'Arabanın arkasında biri var!', 'Şarjör! Kollayın beni!', 'Bitmedi daha, dikkat!'],
   win: ['Temiz. Herkes iyi mi?', 'Bitti galiba…', 'Bir daha bizim mahalleye gelmezler.'],
@@ -29,6 +31,7 @@ export function createCrew(G) {
   const P = () => G.player;
   const ppos = () => (P().vehicle ? P().vehicle.pos : P().pos);
   const enemyOk = (e) => e && !e.dead && !e.crew && e.gang && e.mission && G.peds.includes(e);
+  const enemyNear = (pos) => G.peds.some((e) => enemyOk(e) && e.pos.distanceTo(pos) < 45);
   const bark = (m, text) => { if (m && m.ped && !m.ped.dead && G.street) G.street.bark(m.ped, text); };
   const pick = (a) => a[(R() * a.length) | 0];
 
@@ -50,9 +53,23 @@ export function createCrew(G) {
     m.fireCd = kind === 'shotgun' ? 1.0 + R() * 0.5 : kind === 'rifle' ? (m.burst-- > 0 ? 0.12 : (m.burst = 2 + (R() * 3 | 0), 0.7 + R() * 0.8)) : 0.45 + R() * 0.7;
   }
 
+  // kapının dışındaki duruş noktası: menteşe pivotundan kapı ortası kadar geride, gövdeden 0.6 m dışarıda
+  function doorPt(v, k) {
+    const sd = k === 'FL' || k === 'RL' ? 1 : -1, d = v.doors && v.doors[k];
+    let lz = v.doorLocal(1).z - (k[0] === 'R' ? 0.95 : 0);
+    if (d) { const pw = d.getWorldPosition(new THREE.Vector3()); lz = (pw.x - v.pos.x) * Math.sin(v.yaw) + (pw.z - v.pos.z) * Math.cos(v.yaw) - 0.45; }
+    return v.toWorld(sd * (v.spec.wid / 2 + 0.6), lz);
+  }
   function ctrl(m, dt) {
     const p = m.ped, pl = P();
+    if (m.board && (m.board.st === 'go' || m.board.st === 'open')) {   // kapıya yürü, sonra arabaya dön
+      const v = m.board.v, t = doorPt(v, m.board.k), dx = t.x - p.pos.x, dz = t.z - p.pos.z, d = Math.hypot(dx, dz);
+      p.aimAt = null;
+      if (m.board.st === 'open' || d < 0.6) { const w = Math.atan2(v.pos.x - p.pos.x, v.pos.z - p.pos.z); p.yaw += Math.atan2(Math.sin(w - p.yaw), Math.cos(w - p.yaw)) * Math.min(1, dt * 6); return { sp: 0, anim: 'Idle' }; }
+      p.steerTo(Math.atan2(dx, dz), dt, 8); return { sp: d > 5 ? 4.2 : Math.max(0.8, Math.min(1.6, d)), anim: d > 5 ? 'Run' : 'Walk' };
+    }
     // senaryo: yerinde durma / bir noktaya yürüme / yas tutma
+    if (m.wound || m.dying) { p.aimAt = null; return { sp: 0, anim: 'Dead' }; }   // yaralı / ölmek üzere: yerde yatar   // yaralı: yerde yatar, sen gelene kadar
     if (m.down > 0) { m.down -= dt; p.aimAt = null; return { sp: 0, anim: 'Idle' }; }
     if (m.mourn) { const t = m.mourn; const dx = t.x - p.pos.x, dz = t.z - p.pos.z, d = Math.hypot(dx, dz);
       if (d > 1.6) { p.steerTo(Math.atan2(dx, dz), dt, 6); return { sp: d > 6 ? 4.2 : 1.4, anim: d > 6 ? 'Run' : 'Walk' }; }
@@ -115,21 +132,24 @@ export function createCrew(G) {
     '@keyframes ciIn{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}';
   document.head.appendChild(cs);
   const ci = document.createElement('div'); ci.id = 'crewIntro'; document.body.appendChild(ci);
-  function shotOf(root) {
+  function shotOf(root, hide = []) {
     const R = G.renderer, cam = G.camera.clone(), W0 = R.domElement.width, H0 = R.domElement.height, dpr = R.getPixelRatio();
+    // portre: önüne giren oyuncuyu ve diğer adamları o kare için gizle (yüz görünsün)
+    const pl = G.player && G.player.root, hid = [pl, ...hide].filter((o) => o && o !== root && o.visible); hid.forEach((o) => (o.visible = false));
     root.updateMatrixWorld(true);
     const head = new THREE.Vector3(); const hb = root.getObjectByName && (root.getObjectByName('mixamorigHead') || root.getObjectByName('Head') || root.getObjectByName('head'));
     if (hb) hb.getWorldPosition(head); else head.copy(root.position).setY(1.62);
     const yaw = root.rotation.y, fx = Math.sin(yaw), fz = Math.cos(yaw);
     R.setPixelRatio(1); R.setSize(1280, 720, false); cam.aspect = 16 / 9; cam.fov = 30; cam.near = 0.05; cam.updateProjectionMatrix();
-    cam.position.set(head.x + fx * 1.9 + fz * 0.5, head.y + 0.05, head.z + fz * 1.9 - fx * 0.5); cam.lookAt(head.x - fz * 0.35, head.y - 0.12, head.z + fx * 0.35); cam.updateMatrixWorld();
+    cam.position.set(head.x + fx * 1.5 + fz * 0.4, head.y + 0.05, head.z + fz * 1.5 - fx * 0.4); cam.lookAt(head.x - fz * 0.35, head.y - 0.12, head.z + fx * 0.35); cam.updateMatrixWorld();
     R.render(G.scene, cam); const url = R.domElement.toDataURL('image/jpeg', 0.85);
+    hid.forEach((o) => (o.visible = true));
     R.setPixelRatio(dpr); R.setSize(W0 / dpr, H0 / dpr, false); return url;
   }
   // root: model kökü; key: CREW anahtarı; quote: karakterin tek cümlesi. dönen nesnenin .done'ı bitince true olur
-  function intro(root, key, quote, dur = 3.4) {
+  function intro(root, key, quote, dur = 3.4, hide = []) {
     const D = CREW[key] || { name: key, role: '' }, st = { done: false };
-    ci.innerHTML = `<img src="${shotOf(root)}"><div class="bar t"></div><div class="bar b"></div><div class="nm" style="color:${D.c || '#fff'}">${D.name}</div><div class="rl">${D.role.toLocaleUpperCase('tr-TR')}</div>${quote ? `<div class="q">“${quote}”</div>` : ''}`;
+    ci.innerHTML = `<img src="${shotOf(root, hide)}"><div class="bar t"></div><div class="bar b"></div><div class="nm" style="color:${D.c || '#fff'}">${D.name}</div><div class="rl">${D.role.toLocaleUpperCase('tr-TR')}</div>${quote ? `<div class="q">“${quote}”</div>` : ''}`;
     ci.classList.add('on'); G.audio.beep && G.audio.beep(140, 0.35, 0.05);
     const end = () => { if (st.done) return; st.done = true; ci.classList.remove('on'); removeEventListener('keydown', sk, true); };
     const sk = (e) => { if (e.code === 'Enter' || e.code === 'Space') { e.stopImmediatePropagation(); e.preventDefault(); end(); } };
@@ -145,6 +165,25 @@ export function createCrew(G) {
     // ekipten ayrıl (ölmeden): yaya havuzundan sil
     leave(key) { const m = members[key]; if (!m) return; if (m.ped && G.peds.includes(m.ped)) G.removePed(m.ped); m.ped = null; delete members[key]; },
     dismiss() { for (const k of Object.keys(members)) api.leave(k); },
+    // ekibin hepsi araca bindi mi (kapıdan girip kapattı)
+    boarded(v) { return Object.values(members).every((m) => !m.ped || m.ped.dead || m.hold || m.mourn || (m.board && m.board.v === v && m.board.st === 'in')); },
+    // sahada tedavi: yaralının yanında E basılı → 3 sn baskı; istem döner
+    interact(pos, held) {
+      const m = Object.values(members).find((q) => q.wound && q.ped && !q.ped.dead && q.ped.pos.distanceTo(pos) < 1.8);
+      if (!m) return null;
+      const w = m.wound, nm = CREW[m.key].name;
+      if (held) { w.prog += G.dt / 3; P().crouch = true; P().yaw = Math.atan2(m.ped.pos.x - P().pos.x, m.ped.pos.z - P().pos.z); }
+      else w.prog = Math.max(0, w.prog - G.dt * 0.5);
+      if (w.prog >= 1) {
+        m.wound = null; m.ped.hp = 400; m.down = 1.2; P().crouch = false;
+        bark(m, pick(BARK.saved)); G.audio.pickup && G.audio.pickup();
+        G.hud.toast('KANAMA DURDU', `${nm}'in yarasına bastırıp turnikeyi sıktın. Ayağa kalkıyor.`, 'good');
+        if (G.repAdd) G.repAdd('hosp', 1);
+        return null;
+      }
+      const bar = '█'.repeat(Math.round(w.prog * 12)) + '░'.repeat(12 - Math.round(w.prog * 12));
+      return held ? `<b>YARAYA BASTIRIYORSUN</b> ${bar}` : `<b>E basılı tut</b> · ${nm}'in yarasına bastır ${bar}`;
+    },
     hold(key, pos, face) { const m = members[key]; if (m) { m.hold = pos ? pos.clone() : null; m.face = face ? face.clone() : null; } },
     release() { for (const m of Object.values(members)) { m.hold = null; m.face = null; m.mourn = null; } },
     // senaryolu ölüm: diğerleri başına toplanıp yas tutar
@@ -152,6 +191,8 @@ export function createCrew(G) {
       const m = members[key]; if (!m || !m.ped || m.ped.dead) return;
       m.alive = false; m.ped.ctrl = null; m.ped.hp = 0; m.ped.kill(false, false, null);
       if (mourn) api.mournAt(m.ped.pos, key);
+      G.quietUntil = G.t + 300;   // ölümden sonra 5 dk: düğün konvoyu vb. rastgele sokak olayı çıkmaz
+      if (G.surprises && G.surprises.ev && G.surprises.endEvent) G.surprises.endEvent();   // o an süren olay da biter
     },
     mournAt(pos, deadKey) {
       const others = Object.values(members).filter((o) => o.alive && o.ped && !o.ped.dead);
@@ -167,14 +208,50 @@ export function createCrew(G) {
         const p = m.ped; if (!p || p.dead) continue; any = true;
         if (!G.peds.includes(p)) { m.ped = null; continue; }
         // oyuncu araçtayken: ekip de araçta sayılır (görünmez, peşinden gelir)
-        const inCar = !!pl.vehicle && !m.hold && !m.mourn;
-        p.root.visible = !inCar;
-        if (inCar) { const tp = ppos(); p.pos.set(tp.x, 0, tp.z); m.wasCar = true; continue; }
+        // oyuncu araca bindi: ekip boş kapılara yürür, kapıyı açar, biner, kapıyı kapatır
+        const v = pl.vehicle;
+        if (v && !m.hold && !m.mourn) {
+          if (!m.board || m.board.v !== v) {
+            const used = Object.values(members).filter((q) => q !== m && q.board && q.board.v === v).map((q) => q.board.k);
+            const k = ['FR', 'RL', 'RR'].find((x) => !used.includes(x) && v.doors && v.doors[x]);
+            m.board = { v, k, st: !k || p.pos.distanceTo(v.pos) > 25 || p.dead ? 'in' : 'go', t: 0 };
+          }
+          const b = m.board;
+          if (b.st === 'go' && (v.speed > 3 || b.t > 12)) b.st = 'in';   // beklemeden gazladıysan: koşup atladı say
+          if (b.st === 'go') { b.t += dt; if (p.pos.distanceTo(doorPt(v, b.k)) < 0.6) { b.st = 'open'; b.t = 0; v.doorT[b.k] = 1; G.audio.doorOpen && G.audio.doorOpen(); } }
+          else if (b.st === 'open') { b.t += dt; if (b.t > 0.6) { b.st = 'in'; b.t = 0; } }
+          if (b.st === 'in') {
+            b.t += dt; if (b.k && v.doorT[b.k] && b.t > 0.3) { v.doorT[b.k] = 0; G.audio.door && G.audio.door(v.pos); }
+            p.root.visible = false; p.pos.set(v.pos.x, 0, v.pos.z); m.wasCar = true; continue;
+          }
+          p.root.visible = true; continue;
+        }
+        p.root.visible = true;
+        // oyuncu indi: bindiği kapıdan iner, kapıyı kapatır
+        if (m.board) {
+          const b = m.board; m.board = null;
+          if (b.st === 'in' && b.k && G.vehicles.includes(b.v)) {
+            const q = doorPt(b.v, b.k); p.pos.set(q.x, 0, q.z); p.yaw = b.v.yaw + (b.k === 'FR' || b.k === 'RR' ? -Math.PI / 2 : Math.PI / 2);
+            G.world.collideCircle(p.pos, 0.4, 0); m.wasCar = false;
+            b.v.doorT[b.k] = 1; G.audio.doorOpen && G.audio.doorOpen();
+            const vv = b.v, kk = b.k; G.later && G.later(0.9, () => { vv.doorT[kk] = 0; G.audio.door && G.audio.door(vv.pos); });
+          }
+        }
         if (m.wasCar) { m.wasCar = false; const tp = pl.pos, a = m.slot * 1.25 + 2; p.pos.set(tp.x + Math.sin(a) * 2.2, 0, tp.z + Math.cos(a) * 2.2); G.world.collideCircle(p.pos, 0.4, 0); }
         // çok geride kaldıysa (koşuyla yetişemez) yanına ışınla
         if (!m.hold && !m.mourn && p.pos.distanceTo(pl.pos) > 70) { const a = R() * 6.28; p.pos.set(pl.pos.x + Math.sin(a) * 6, 0, pl.pos.z + Math.cos(a) * 6); G.world.collideCircle(p.pos, 0.4, 0); }
         // ölümsüz: canı düşünce yere çöker, sonra toparlanır (hikâye öldürmedikçe)
-        if (!m.mortal && p.hp < 120) { p.hp = 400; m.down = 2.5; bark(m, pick(BARK.hurt)); }
+        if (!m.mortal && p.hp < 120 && !m.wound) {
+          p.hp = 400;
+          // ağır yara: yere yığılır, kanaması sayar; doktor (sen) yarasına bastırmazsa çatışma bitene kadar kalkamaz
+          if (!m.woundCd || G.t > m.woundCd) { m.wound = { t: 0, prog: 0, bleedT: 0 }; m.woundCd = G.t + 40; bark(m, pick(BARK.down));
+            G.hud.toast(CREW[m.key].name.toUpperCase() + ' VURULDU', 'Yere yığıldı, kanıyor. Yanına koş, <b>E basılı tut</b>: yarasına bastır.', 'bad'); G.audio.hurt && G.audio.hurt(p.pos, 1); }
+          else { m.down = 2.5; bark(m, pick(BARK.hurt)); }
+        }
+        if (m.wound) { const w = m.wound; w.t += dt; w.bleedT -= dt;
+          if (w.bleedT <= 0) { w.bleedT = 1.6; G.fx.ooze && G.fx.ooze(p.pos, 0.3); }
+          // tedavi edilmeden çatışma biterse 12 sn sonra kendi toparlanır (zayıf)
+          if (w.t > 12 && !enemyNear(p.pos)) { m.wound = null; p.hp = 220; bark(m, 'Kendimi sardım… ama sen bir bakarsın sonra.'); } }
         if (enemyOk(m.target)) fighting = true;
       }
       // karşı çete ekibe de ateş eder (yalnız görsel + düşük hasar, ekip ölümsüz)

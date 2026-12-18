@@ -263,6 +263,9 @@ export function createPolyclinic(G) {
 
   return {
     group: g, queue,
+    // acil akışı: ayaktan hasta bekleme salonuna değil Pol 3'ün kapı önü sırasına gelir
+    addPatient() { const n = queue.length; spawn(); return queue.length > n ? queue[queue.length - 1] : null; },
+    door: new THREE.Vector3((DOOR[0] + DOOR[1]) / 2, 0, R.z1 + 1.2),
     get seated() { return seated; },
     interact(pos, pressed) {
       if (seated) {

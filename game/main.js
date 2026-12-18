@@ -34,6 +34,10 @@ import { createCrew } from './crew.js';
 import { createProcedures } from './procedures.js';
 import { clamp, damp, angDiff, lerp } from './util.js';
 import { createGore } from './gore.js';
+import { createCover } from './cover.js';
+import { createPursuit } from './pursuit.js';
+import { createAftermath } from './aftermath.js';
+import { createKnock } from './knock.js';
 import { createStreet } from './street.js';
 import { createArms } from './arms.js';
 import { buildHills } from './hills.js';
@@ -163,6 +167,7 @@ let _npcShotT = 0;
 G.npcShot = (pos) => { if (G.player && G.player.pos.distanceTo(pos) < 70) G.gunfireT = G.t; if (G.t - _npcShotT < 1.5) return; _npcShotT = G.t; G.street ? G.street.event(pos, 'gun') : G.scare(pos, 40); if (G.hospPanic && G.interior.contains(pos)) G.hospPanic(pos); };
 let crimeCd = {};
 G.crime = (n, why, minOnly = false) => {
+  if (G.policeCalm) return;   // duygusal hikâye sahnesi: polis karışmaz
   if (n <= 0) return;
   if ((crimeCd[why] || 0) > G.t) return;
   crimeCd[why] = G.t + 3;
@@ -192,7 +197,7 @@ G.GunRig = GunRig;
 // oyun saatiyle gecikme (duraklatmada/arka sekmede kaymaz)
 const _later = []; G.later = (sec, fn) => _later.push({ t: G.t + sec, fn });
 G.runLater = () => { for (let i = _later.length - 1; i >= 0; i--) if (G.t >= _later[i].t) { const f = _later[i].fn; _later.splice(i, 1); try { f(); } catch (e) { console.error(e); } } };
-G.gore = createGore(G); G.street = createStreet(G); G.arms = createArms(G); G.shells = createShells(G); G.taserFX = createTaserFX(G);
+G.gore = createGore(G); G.cover = createCover(G); G.pursuit = createPursuit(G); G.after = createAftermath(G); G.knock = createKnock(G); G.street = createStreet(G); G.arms = createArms(G); G.shells = createShells(G); G.taserFX = createTaserFX(G);
 G.fx.zapSpark = (p) => { for (let i = 0; i < 6; i++) G.fx.emitA({ x: p.x, y: p.y, z: p.z, vx: (Math.random() - 0.5) * 4, vy: Math.random() * 3, vz: (Math.random() - 0.5) * 4, max: 0.2, size: 0.08, r: 0.6, g: 2, b: 3.2, grav: 6 }); };
 G.crafts = createCrafts(G);
 G.tr = createTurkiye(G);
@@ -201,6 +206,7 @@ G.estate = createRealEstate(G);
 import('./homes.js').then((m) => { G.homes = m.createHomes(G); }).catch((e) => console.warn('ev içi', e));
 G.escMenu = createEscMenu(G);
 try { G.hills = buildHills(G, scene); } catch (e) { console.error("hills", e); }
+try { G.suburbs = (await import('./suburbs.js')).buildSuburbs(G, scene); } catch (e) { console.error('suburbs', e); }   // doğu/batı mahalleleri, dereler, Marmaray
 import('./rooflift.js').then((m) => { G.roofLift = m.createRoofLift(G, scene); }).catch((e) => console.warn('rooflift', e));   // lobi asansörü ⇄ çatı helikopter pisti
 import('./edges.js').then((m) => { G.edges = m.buildEdges(G, scene); }).catch((e) => console.warn('edges', e));   // harita kenarı: sınır duvarlarının önünde görünür bina sırası   // kuzey tepeleri, Tepe Havaalanı, tepe dükkânları (G.terrain)
 try { G.surprises = initSurprises(G, scene); } catch (e) { console.error('surprises', e); }
@@ -208,6 +214,7 @@ import('./combat.js').then((m) => { G.combat = m.createCombat(G); }).catch((e) =
 G.hud.weapon();
 
 G.die = () => {
+  if (G.noDie) { G.player.hp = Math.max(G.player.hp, 8); return; }
   if (G.player.dead) return;
   const P = G.player;
   if (P.vehicle) P.exitVehicle(true);
@@ -264,6 +271,7 @@ function respawn(msg) {
   for (const p of [...G.peds]) if (p.cop) G.removePed(p);
   G.hud.toast('HİPOKRAT-9', msg, 'good');
 }
+G.respawnHospital = (msg) => { respawn(msg); nextDay(); };   // hikâye sonu: hastanede uyanış
 let bustT = 0;
 
 /* ---------- oyuncu aracının gerçek farları (tek spot, hep sahnede; yayadayken şiddet 0) ---------- */
@@ -296,7 +304,7 @@ function updateIndoor(dt) {
   bloom.threshold = lerp(WO.bth, 2.0, indoorK); bloom.strength = lerp(WO.bs, 0.3, indoorK); renderer.toneMappingExposure = lerp(WO.exp, 0.85, indoorK) * (G.settings ? G.settings.bright : 1);
   if (G.inside && !was && G.started) {
     if (G.inHospital) G.hud.toast(G.inAcil ? 'ACİL SERVİS' : 'HASTANE LOBİSİ', 'Klima, floresan ve kahve kokusu. Polis buraya giremez — aranma seviyen hızla düşer.');
-    else if (G.shop) G.hud.toast(G.shop.T.name, `${G.shop.T.item} · ₺${G.shop.T.price} — tezgâha yaklaş, E ile al.`);
+    else if (G.shop && !G.after.mood(G.shop)) G.hud.toast(G.shop.T.name, `${G.shop.T.item} · ₺${G.shop.T.price} — tezgâha yaklaş, E ile al.`);
   }
 }
 /* ---------- kamera ---------- */
@@ -498,7 +506,7 @@ function wantedLogic(dt) {
   const copPrompt = () => G.hud._prompt && /POLİS:|ELLER HAVADA|KELEPÇE/.test(G.hud._prompt);
   if (G.wanted <= 0) { G.killedThisWanted = false; G.wantedHeat = 0; G.starPend = 0; G.resistT = 0; { const st = document.getElementById('stars'); if (st && st.classList.contains('seen')) st.classList.remove('seen'); } if (copPrompt()) G.hud.prompt(null); return; }
   // görüş dışında kalma süresi: hiçbir polis (araç ya da yaya) seni görmüyorsa sayaç işler; 1-2 yıldızda ~20 sn, 3+ yıldızda ~35 sn sonra bir yıldız düşer
-  const seen = !G.inside && (G.vehicles.some((v) => v.mode === 'police' && v.hp > 0 && v.ai.sees) || G.peds.some((p) => p.cop && !p.dead && p._seen));
+  const seen = !G.inside && (!!G.heliSees || G.vehicles.some((v) => v.mode === 'police' && v.hp > 0 && v.ai.sees) || G.peds.some((p) => p.cop && !p.dead && p._seen));
   G.copsSee = seen;
   // bekleyen suçlar ve direniş: polis görürken zamanla bir yıldız daha (1→2 ~45 sn, 2→3 ~60 sn direnişte)
   G.resistT = seen && !P.surrender ? (G.resistT || 0) + dt : Math.max(0, (G.resistT || 0) - dt * 0.5);
@@ -577,15 +585,17 @@ function interactions() {
     else if (P.vehicle) P.exitVehicle();
     else { const v = !G.inside && nearestVehicle(G, P.pos, 3); if (v && v.hp > 0) P.enterVehicle(v); else if (!P.seq && !P.dead) G.crafts.tryEnter(P.pos); }
   }
-  let prompt = P.craft ? null : G.arms.interact(P, I);
+  let prompt = P.craft || P.vehicle ? null : G.crew && G.crew.interact ? G.crew.interact(P.pos, I.k('KeyE') && !G.modal) : null;   // sahada yaralı ekip arkadaşı
+  if (!prompt) prompt = P.craft ? null : G.arms.interact(P, I);
   if (!prompt && G.shop && !(P.vehicle || P.craft) && !G.shop.T.gun) {
     const S = G.shop, T = S.T;
     if (P.pos.distanceTo(S.counter) < 2.6) {
-      prompt = `<b>E</b> ${T.item} al · ₺${T.price} <span style="opacity:.7">(${T.desc})</span>`;
-      if (I.pressed('KeyE') || I.tbPressed('act')) {
-        if (G.money < T.price) { G.audio.fail(); G.hud.toast(T.name, 'Paran yetmiyor doktor. Görev yap, hasta kurtar.', 'bad'); }
+      const price = G.after.price(S), no = G.after.refuses(S);
+      prompt = no ? `<b>${T.name}</b> sana satmıyor · polis peşindeyken` : `<b>E</b> ${T.item} al · ₺${price}${price !== T.price ? ' <span style="color:#ff9a1a">(zamlı)</span>' : ''} <span style="opacity:.7">(${T.desc})</span>`;
+      if (!no && (I.pressed('KeyE') || I.tbPressed('act'))) {
+        if (G.money < price) { G.audio.fail(); G.hud.toast(T.name, 'Paran yetmiyor doktor. Görev yap, hasta kurtar.', 'bad'); }
         else {
-          G.money -= T.price; G.audio.money();
+          G.money -= price; G.audio.money();
           if (S.kind === 'eczane') P.hp = 100; else if (S.kind === 'doner') P.hp = Math.min(100, P.hp + 40); else if (S.kind === 'kahve') P.hp = Math.min(100, P.hp + 20);
           else if (S.kind === 'zirh') P.armor = 100; else if (S.kind === 'nalbur') { P.ammo = (P.ammo || 0) + 24; G.hud.weapon(); }
           G.hud.toast(T.name, `${T.item} alındı. ${T.desc}`, 'good');
@@ -635,9 +645,19 @@ function frame() {
 }
 // test: oyunu sabit adımlarla ilerlet (arka plandaki sekmede rAF yavaşlar)
 window.__dbg.run = (sec, h = 1 / 30) => { for (let t = 0; t < sec; t += h) tick(h, true); };
+// sahipsiz pencere bayrağı: G.modal açık ama hiçbir pencere açık değilse oyun donup kalmasın
+G.modalWho = G.modalWho || [];
+let orphanT = 0;
+function modalWatch(dt) {
+  if (!G.modal) { orphanT = 0; return; }
+  const any = G.modalWho.some((f) => { try { return !!f(); } catch (e) { return true; } });
+  if (any) { orphanT = 0; return; }
+  if ((orphanT += Math.max(dt, 1 / 60)) > 1) { G.modal = false; orphanT = 0; console.warn('sahipsiz G.modal kapatıldı'); }
+}
 function tick(dt, quiet = false) {
+  modalWatch(dt);
   // ağır çekim (kafadan vuruş): kısa süre zaman yavaşlar
-  if (G.slowmo > 0) { G.slowmo -= dt; dt *= 0.3; }
+  if (G.slowmo > 0) { G.slowmo -= dt; dt *= G.slowK || 0.3; }
   G.dt = dt; G.t += dt;
   const P = G.player;
   if (started && !G.modal && !document.hidden) {
@@ -653,7 +673,7 @@ function tick(dt, quiet = false) {
     wantedLogic(dt);
     G.missions.update(dt);
     G.pickups.update(dt);
-    G.gore.update(dt); G.street.update(dt); G.arms.update(dt); G.shells.update(dt);
+    G.gore.update(dt); G.cover.update(dt); G.pursuit.update(dt); G.after.update(dt); G.knock.update(dt); if (G.suburbs) G.suburbs.update(dt); G.street.update(dt); G.arms.update(dt); G.shells.update(dt);
     G.taserFX.update(dt, G.player.rig && G.player.rig.kind === 'taser' ? G.player.rig.muzzle(new THREE.Vector3()) : null);
     G.clinic.update(dt); G.poli.update(dt); G.stretch.update(dt); G.muzzleUpdate(dt); if (G.streetProps) G.streetProps.update(dt); G.twoLives.update(dt); G.acilFlow.update(dt); G.runLater(); G.repSys.update(dt); G.turf.update(dt); if (G.idleNPCs) for (const v of G.idleNPCs) v.update(dt);
     G.story.update(dt);
@@ -668,11 +688,12 @@ function tick(dt, quiet = false) {
     camYaw += dt * 0.05;
   }
   if (G.modal) G.defib.update(dt);
+  if (G.modal && started && (G.player.phK > 0.01 || (G.onPhone && G.onPhone()))) G.player.phoneTick(dt);   // konuşma kutusu açıkken de el telefona gider
   updateIndoor(dt);
   updateHeadlights();
   G.interior.update(dt, G.t, camera.position);
   G.shops.update(dt, camera.position);
-  if (started) updateCamera(dt);
+  if (started) { if (G.cineCam) G.cineCam(camera, dt); else updateCamera(dt); }   // sinematik: hikâye kamerayı devralır
   else { const a = G.t * 0.05; camera.position.set(Math.sin(a) * 170 + 30, 70, Math.cos(a) * 170 - 20); camera.lookAt(30, 10, -40); }
   const pp = P.vehicle ? P.vehicle.pos : P.pos;
   // gölge kamerası oyuncuyu takip eder (texel'e oturtulur)

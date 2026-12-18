@@ -13,9 +13,9 @@ export const CAR_SPECS = {
             paint: 0x6a1820, trim: 'chrome', grille: 'bars' },
   hatch:  { L: 4.0, W: 1.74, H: 1.46, f: 1.002, r: -1.302, rad: 0.31, clr: 0.16, belt: 0.92, hood: 0.84, ws: 0.72, rf: 0.0, rr: -1.62, rw: -1.9, deck: 0.92, type: 'hatch',
             paint: 0xf2c218, roof: 0x141518, trim: 'black', grille: 'mesh' },
-  turbo:  { L: 4.55, W: 1.96, H: 1.16, f: 1.196, r: -1.567, rad: 0.33, clr: 0.12, belt: 0.74, hood: 0.62, ws: 0.6, rf: -0.25, rr: -0.95, rw: -1.95, deck: 0.82, type: 'sport',
+  turbo:  { L: 4.55, W: 1.96, H: 1.26, f: 1.196, r: -1.567, rad: 0.33, clr: 0.12, belt: 0.74, hood: 0.62, ws: 0.6, rf: -0.25, rr: -0.95, rw: -1.95, deck: 0.82, type: 'sport',
             paint: 0xf0640e, trim: 'black', grille: 'mesh', wing: true },
-  gt:     { L: 4.5, W: 1.9, H: 1.24, f: 1.1, r: -1.661, rad: 0.33, clr: 0.13, belt: 0.78, hood: 0.66, ws: 0.55, rf: -0.25, rr: -0.95, rw: -1.95, deck: 0.84, type: 'sport',
+  gt:     { L: 4.5, W: 1.9, H: 1.3, f: 1.1, r: -1.661, rad: 0.33, clr: 0.13, belt: 0.78, hood: 0.66, ws: 0.55, rf: -0.25, rr: -0.95, rw: -1.95, deck: 0.84, type: 'sport',
             paint: 0x1b3592, trim: 'black', grille: 'mesh', wing: true, stripes: 0xf4f4f4 },
   pikap:  { L: 5.2, W: 1.84, H: 1.8, f: 1.431, r: -1.466, rad: 0.35, clr: 0.3, belt: 1.12, hood: 1.04, ws: 0.95, rf: 0.38, rr: -0.62, rw: -0.72, deck: 1.12, type: 'pikap',
             paint: 0xeceeee, trim: 'black', grille: 'bars' },
@@ -29,7 +29,7 @@ const M = {};
 function mats(s) {
   const k = s.paint + ':' + (s.roof || 0);
   if (M[k]) return M[k];
-  return (M[k] = {
+  const o = (M[k] = {
     paint: new THREE.MeshPhysicalMaterial({ color: s.paint, roughness: 0.32, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.06 }),
     roof: new THREE.MeshPhysicalMaterial({ color: s.roof ?? s.paint, roughness: 0.32, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.06 }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0x0b1014, roughness: 0.04, metalness: 0.6, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.4, side: THREE.DoubleSide }),
@@ -41,6 +41,8 @@ function mats(s) {
     plate: new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.5 }),
     seam: new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.8 }),
   });
+  for (const [n, mt] of Object.entries(o)) if (mt && mt.isMaterial && !mt.name) mt.name = n;   // isabet bölgesi tanınsın (cam = 'glass')
+  return o;
 }
 
 // (z,y) profilini x boyunca w genişliğinde, pahlı ekstrüde et; x merkezli
@@ -57,6 +59,8 @@ const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y,
 export function buildCar(name) {
   const s = CAR_SPECS[name], m = mats(s), out = new THREE.Group();
   const { L, W, H, clr, belt, hood, ws, rf, rr, rw, deck } = s, zf = L / 2, zr = -L / 2, R = s.rad + 0.07;
+  // sürücü koltuğu: alçak gövdede (spor) koltuk aşağıda, oturan başın tepesi tavanın altında kalır (oturan boy ≈ 1.22 m)
+  { const st = new THREE.Object3D(); st.name = 'seat_driver'; st.position.set(W * 0.22, Math.min(0.2, H - 1.22), L * 0.02); out.add(st); }
   const add = (geo, mat, cast = true) => { const me = new THREE.Mesh(geo, mat); me.castShadow = cast; me.receiveShadow = true; me.userData.keep = true; out.add(me); return me; };
 
   // ---- alt gövde: taban + çamurluk kavisleri (tekerlek yuvası kesik), kaput, bagaj ----
@@ -131,7 +135,7 @@ export function buildCar(name) {
   // ---- ön yüz: farlar, ızgara, tampon, plaka ----
   const fy = hood - (sport ? 0.23 : 0.13), lw = sport ? 0.42 : s.type === 'sedan' || s.type === 'wagon' ? 0.32 : 0.38;
   const geo = { black: [], chrome: [], head: [], tail: [], amber: [], plate: [], seam: [] };
-  let doorSpan = null;
+  let doorSpan = null, rearSpan = null;
   for (const sd of [-1, 1]) {
     geo.head.push(box(lw, sport ? 0.08 : 0.15, 0.06, sd * (W / 2 - lw / 2 - 0.08), fy, zf - 0.02));
     if (s.type === 'sedan' || s.type === 'wagon') geo.amber.push(box(0.09, 0.12, 0.06, sd * (W / 2 - 0.06), fy, zf - 0.03));
@@ -146,7 +150,7 @@ export function buildCar(name) {
     const cuts = sport ? [doorF, (doorF + doorB) / 2 + 0.15] : [doorF, zb, doorB];
     for (const zc of cuts) geo.seam.push(box(0.012, hiY - lowY, 0.012, xs, (hiY + lowY) / 2, zc));
     geo.seam.push(box(0.012, 0.012, cuts[0] - cuts[cuts.length - 1], xs, lowY, (cuts[0] + cuts[cuts.length - 1]) / 2));
-    doorSpan = [cuts[0], cuts[1]];
+    doorSpan = [cuts[0], cuts[1]]; rearSpan = cuts.length > 2 ? [cuts[1], cuts[2]] : null;
     for (let i = 1; i < cuts.length - 1; i++) geo[s.trim === 'chrome' ? 'chrome' : 'black'].push(box(0.03, 0.035, 0.16, sd * (W / 2 + 0.01), belt - 0.07, cuts[i] - 0.2));
     if (s.trim === 'chrome') geo.chrome.push(box(0.02, 0.035, Math.abs(cuts[0] - cuts[cuts.length - 1]) + 0.6, sd * (W / 2 + 0.006), clr + 0.32, (cuts[0] + cuts[cuts.length - 1]) / 2));
   }
@@ -189,6 +193,18 @@ export function buildCar(name) {
       put(new THREE.BoxGeometry(0.02, hiY - lowY - 0.06, dl - 0.08).translate(-sd * 0.012, (hiY + lowY) / 2, -dl / 2), trimIn, false);
       if (doorGlass) { const gg = doorGlass.clone(); gg.translate(sd * (cw / 2 + 0.004) - sd * (W / 2 + 0.004), 0, -zF); put(gg, m.glass, false); }
       put(box(0.03, 0.035, 0.16, sd * 0.04, belt - 0.07, -0.2), s.trim === 'chrome' ? m.chrome : m.black);
+    }
+    // ---- ARKA KAPILAR (4 kapılı gövdeler): menteşe kapının ön kenarında (door_RL +x, door_RR -x); ekip bunlardan biner ----
+    if (rearSpan) {
+      const [rF, rB] = rearSpan, rl = rF - rB;
+      for (const sd of [1, -1]) {
+        add(new THREE.PlaneGeometry(rl - 0.02, hiY - lowY - 0.02).rotateY(sd * Math.PI / 2).translate(sd * (W / 2 + 0.003), (hiY + lowY) / 2, (rF + rB) / 2), dark, false);
+        const piv = new THREE.Group(); piv.name = sd > 0 ? 'door_RL' : 'door_RR'; piv.position.set(sd * (W / 2 + 0.004), 0, rF); out.add(piv);
+        const put = (g, mat, cast = true) => { const me = new THREE.Mesh(g, mat); me.castShadow = cast; me.receiveShadow = true; me.userData.keep = true; piv.add(me); return me; };
+        put(new THREE.BoxGeometry(0.035, hiY - lowY - 0.008, rl - 0.012).translate(sd * 0.0175, (hiY + lowY) / 2, -rl / 2), m.paint);
+        put(new THREE.BoxGeometry(0.02, hiY - lowY - 0.06, rl - 0.08).translate(-sd * 0.012, (hiY + lowY) / 2, -rl / 2), trimIn, false);
+        put(box(0.03, 0.035, 0.16, sd * 0.04, belt - 0.07, -0.2), s.trim === 'chrome' ? m.chrome : m.black);
+      }
     }
   }
   // yuva içi koyu (tekerlek kemerinin içinden gövde boş görünmesin)

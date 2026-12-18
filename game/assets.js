@@ -66,7 +66,7 @@ export function skinVehicle(v, name) {
     hb.scale.setScalar(S.rad / (v.wheelR || 0.32));
   }
   // yeni gövdenin kendi kapıları animasyona bağlanır (eski modelin gizli kapıları değil)
-  const nd = {}; sk.traverse((o) => { if (/^door_(FL|FR)$/.test(o.name)) { nd[o.name.slice(5)] = o; o.userData.r0 = o.rotation.y; o.rotation.order = 'YXZ'; } });
+  const nd = {}; sk.traverse((o) => { if (/^door_(FL|FR|RL|RR)$/.test(o.name)) { nd[o.name.slice(5)] = o; o.userData.r0 = o.rotation.y; o.rotation.order = 'YXZ'; } });
   if (nd.FL || nd.FR) { v.doors0 = v.doors; v.doors = Object.assign({}, v.doors, nd); }
   v.skin = sk; v.skinName = name; v.skinOrig = orig; v.skinR = S.rad;
   return true;
@@ -136,7 +136,7 @@ export function vehicleModel(kind, paint) {
     root.traverse((o) => {
       if (/^wheel_(FL|FR|RL|RR)/.test(o.name) && !wheels[o.name.slice(6, 8)]) wheels[o.name.slice(6, 8)] = o;   // grubun kendisi (çocuk jant kapağı değil)
       if (o.name === 'body') bodyNode = o;
-      if (/^door_(FL|FR)$/.test(o.name)) { doors[o.name.slice(5)] = o; o.userData.r0 = o.rotation.y; o.rotation.order = 'YXZ'; }
+      if (/^door_(FL|FR|RL|RR)$/.test(o.name)) { doors[o.name.slice(5)] = o; o.userData.r0 = o.rotation.y; o.rotation.order = 'YXZ'; }
       if (o.name === 'steering') steering = o;
       if (o.name === 'seat_driver') seat = o;
       if (o.isMesh) {
@@ -357,8 +357,9 @@ export function humanModel(kind = 'ped', colors = null) {
       h.fingers = (dt) => {
         grip += ((h.anim === 'Aim' ? 1 : 0) - grip) * Math.min(1, dt * 10);
         for (const g of FG) {
+          const gk = g.sg < 0 ? Math.max(grip, h.gripL || 0) : grip;   // sol el: telefonu kavrar
           if (g.cq && g.b.quaternion.equals(g.cq)) g.b.quaternion.multiply(inv.copy(g.cl).invert());   // klip bu kemiği yazmadıysa önceki kıvrımı geri al (birikmesin)
-          g.cl.setFromAxisAngle(Z, g.sg * g.amt * grip); g.b.quaternion.multiply(g.cl); g.cq = g.b.quaternion.clone();
+          g.cl.setFromAxisAngle(Z, g.sg * g.amt * gk); g.b.quaternion.multiply(g.cl); g.cq = g.b.quaternion.clone();
         }
       };
     }

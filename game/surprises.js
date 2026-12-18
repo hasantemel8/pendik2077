@@ -190,6 +190,7 @@ export function initSurprises(G, scene) {
     const m = /^(Digit|Numpad)([1-9])$/.exec(e.code); if (m) { e.preventDefault(); choose(+m[2] - 1); }
   });
   S.menuOpen = () => menuEl.style.display === 'flex';
+  (G.modalWho || (G.modalWho = [])).push(S.menuOpen);
   S.closeMenu = closeMenu;
 
   const pay = (n, who) => {
@@ -1415,7 +1416,7 @@ export function initSurprises(G, scene) {
 
   /* ---------------- olay yöneticisi ---------------- */
   let evT = 45, lastName = null;
-  const eligible = () => G.started && !G.inside && !G.inHospital && !(G.missions && G.missions.active) && !P.dead && !P.craft && !G.clinicOpen && !job && G.t > 20;
+  const eligible = () => G.started && !G.policeCalm && !((G.quietUntil || 0) > G.t) && !G.modal && !G.inside && !G.inHospital && !(G.missions && G.missions.active) && !P.dead && !P.craft && !G.clinicOpen && !job && G.t > 20;
   function startEvent(name) {
     const E = EV[name]; if (!E) return false;
     let ok = false; try { ok = E.start(); } catch (e) { console.error('surprise', name, e); ok = false; }

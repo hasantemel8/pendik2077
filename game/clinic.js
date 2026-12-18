@@ -128,7 +128,8 @@ function triage(v) {
 
 export function createClinic(G) {
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-  const root = document.createElement('div'); root.id = 'clinic'; root.className = 'hidden'; root.innerHTML = '<div class="card"></div>'; document.body.appendChild(root);
+  const root = document.createElement('div'); root.id = 'clinic'; root.className = 'hidden';
+  (G.modalWho || (G.modalWho = [])).push(() => !root.classList.contains('hidden') || G.clinicOpen); root.innerHTML = '<div class="card"></div>'; document.body.appendChild(root);
   const card = root.querySelector('.card');
   let armT = 0, keyFn = null, timer = null, monRAF = 0;
   // iki deste: yatış vakaları ve taburcu vakaları. ACİL yataklarına çoğunlukla yatış, bekleme salonuna çoğunlukla taburcu

@@ -23,6 +23,7 @@ const css = `
 export function createProcedures(G) {
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const root = document.createElement('div'); root.id = 'proc'; document.body.appendChild(root);
+  (G.modalWho || (G.modalWho = [])).push(() => root.classList.contains('on'));
   root.innerHTML = '<div class="view"><canvas class="gl"></canvas><canvas class="us" width="300" height="240" style="display:none"></canvas><div class="usl" style="display:none"></div><div class="hint"></div></div><div class="side"></div>';
   const view = root.querySelector('.view'), cv = root.querySelector('canvas.gl'), us = root.querySelector('canvas.us'), usl = root.querySelector('.usl'), hint = root.querySelector('.hint'), side = root.querySelector('.side');
   let renderer = null, scene, cam, raf = 0, cur = null;

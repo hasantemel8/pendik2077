@@ -188,6 +188,7 @@ export function createRealEstate(G) {
   const ui = document.createElement('div'); ui.id = 'estateUI';
   ui.style.cssText = 'position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font:500 15px Rajdhani,Arial,sans-serif;color:#f2f2f2';
   document.body.appendChild(ui);
+  (G.modalWho || (G.modalWho = [])).push(() => ui.style.display === 'flex');
   let onClose = null;
   function open(title, sub, items) {
     G.modal = true; document.exitPointerLock?.(); G.input.clearKeys && G.input.clearKeys();

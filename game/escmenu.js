@@ -17,6 +17,7 @@ export function createEscMenu(G) {
   el.style.cssText = 'position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(6,8,12,.62);backdrop-filter:blur(3px);font:500 15px Rajdhani,Arial,sans-serif;color:#f1f1f1';
   document.body.appendChild(el);
   let tab = 'oyun', isOpen = false;
+  (G.modalWho || (G.modalWho = [])).push(() => isOpen);
   const slider = (k, label, min, max, step, fmt) => `<label style="display:flex;align-items:center;gap:12px;margin:10px 0"><span style="width:170px">${label}</span>
     <input data-k="${k}" type="range" min="${min}" max="${max}" step="${step}" value="${S[k]}" style="flex:1;accent-color:#e30a17"><span data-v="${k}" style="width:56px;text-align:right">${fmt(S[k])}</span></label>`;
   const FMT = { sens: (v) => '×' + (+v).toFixed(2), fovAdd: (v) => (v > 0 ? '+' : '') + v + '°', bright: (v) => Math.round(v * 100) + '%', vol: (v) => Math.round(v * 100) + '%', rain: (v) => Math.round(v * 100) + '%' };

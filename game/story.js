@@ -167,6 +167,8 @@ export function createStory(G) {
     vo.line(L[1], L[0] !== 'deniz' && (callLive || (L[0] === 'sedat' && CH[S.ch] && CH[S.ch].where === 'sokak')), () => D.open && D.lines === lines && D.lines[D.i] === L);
   }
   let callLive = false; // telefon açıldı, ilk konuşma sürüyor
+  // karakter telefonla mı konuşuyor: bölüm açılış çağrısı ya da sokaktayken Sedat'ın araması
+  G.onPhone = () => D.open && (callLive || (D.lines && D.lines.some((l) => l[0] === 'sedat') && CH[S.ch] && CH[S.ch].where === 'sokak' && !G.inHospital));
   let skipCall = false, retryM = null;
   function talk(lines, choices = null) {
     D.open = true; D.lines = lines; D.i = 0; D.choices = choices; D.choice = -1; D.t0 = performance.now();
@@ -340,29 +342,89 @@ export function createStory(G) {
     return spot0(name); };
   const spot0 = (name) => { const s = (G.weaponSpots || []).find((x) => x.name.startsWith(name)); const v = s ? new THREE.Vector3(s.x, 0, s.z + 3) : new THREE.Vector3(-200, 0, 200); return G.snapWide ? G.snapWide(v) : v; };
   const LM = (name) => { const l = (G.world.LANDMARKS || []).find((x) => x.name.includes(name)); const v = l ? new THREE.Vector3(l.x, 0, l.z) : new THREE.Vector3(-180, 0, 60); return G.snapWide ? G.snapWide(v) : v; };
-  function gang(center, n, colors, hp = 55) {
+  // çatışma tipleri (bölüme göre sırayla): pusu, kovalamaca, savunma (dalgalar), düz çatışma
+  function gang(center, n, colors, hp = 55, style = null) {
+    style = style || ['pusu', 'kovalama', 'savunma', 'duz'][S.ch % 4];
     const out = [];
-    for (let i = 0; i < n; i++) {
-      // en uzak sivilleri temizle (yaya sınırı)
+    const cv = G.cover ? G.cover.scatter(center, ppos(), 4 + Math.floor(n / 2)) : [];
+    const one = (q, extra) => {
       if (G.peds.length > 66) { const far = G.peds.filter((p) => !p.cop && !p.gang && !p.mission).sort((a, b) => b.pos.distanceTo(ppos()) - a.pos.distanceTo(ppos()))[0]; if (far) G.removePed(far); }
-      const a = (i / n) * Math.PI * 2 + Math.random() * 0.6, r = 9 + Math.random() * 6;
-      const q = new THREE.Vector3(center.x + Math.sin(a) * r, 0, center.z + Math.cos(a) * r); G.world.collideCircle(q, 0.5, 0);
-      const p = G.spawnPed(q.x, q.z, { colors }); if (!p) continue;
+      G.world.collideCircle(q, 0.5, 0);
+      const p = G.spawnPed(q.x, q.z, { colors }); if (!p) return null;
       p.gang = true; p.mission = true; p.armed = true; p.temper = 'brave'; p.hp = hp; p.block = null; p.reviveable = false;
       if (!p.rig) { p.rig = new GunRig(G, p.h, ['pistol']); p.rig.set('pistol'); }
       p.state = 'fight'; p.target = G.player; p.fightT = 1e9; p.fireCd = 1 + Math.random() * 1.5;
-      out.push(p);
-    }
-    A().cleanup.push(() => { for (const p of out) if (!p.dead && G.peds.includes(p)) G.removePed(p); });
+      if (extra) extra(p); out.push(p); return p;
+    };
+    const ring = (k, m, r0, r1, c = center) => { const a = (k / m) * Math.PI * 2 + Math.random() * 0.6, r = r0 + Math.random() * (r1 - r0); return new THREE.Vector3(c.x + Math.sin(a) * r, 0, c.z + Math.cos(a) * r); };
+    if (style === 'pusu') {
+      // siperlerin arkasında çömelik bekler; yaklaşınca ya da ateş edince hepsi birden açar
+      const spots = cv.map((o) => { const ax = o.pos.x - ppos().x, az = o.pos.z - ppos().z, al = Math.hypot(ax, az) || 1; return new THREE.Vector3(o.pos.x + ax / al * 1.2, 0, o.pos.z + az / al * 1.2); });
+      for (let i = 0; i < n; i++) one(spots[i] ? spots[i].clone() : ring(i, n, 9, 14), (p) => { p.ambush = true; p.crouchWant = 1; p.crK = 1; });
+      G.hud.toast && G.hud.toast('SESSİZLİK', 'Etraf fazla sakin… Dikkatli ilerle.', '');
+    } else if (style === 'kovalama') {
+      for (let i = 0; i < n; i++) one(ring(i, n, 7, 12), (p) => { p.retreatT = 3 + Math.random() * 2.5; p.strafe = Math.random() < 0.5 ? -1 : 1; });
+      G.hud.toast && G.hud.toast('KAÇIYORLAR', 'Seni görünce dağıldılar. Peşlerine düş!', 'bad');
+    } else if (style === 'savunma') {
+      // ilk dalga şimdi, ikinci dalga ilki azalınca ya da 15 sn sonra başka yönden
+      const n1 = Math.ceil(n / 2); for (let i = 0; i < n1; i++) one(ring(i, n1, 10, 15));
+      let waveT = G.t + 15, waved = false;
+      out.tick = () => {
+        if (waved) return;
+        const live = out.filter((p) => !p.dead && G.peds.includes(p)).length;
+        if (live <= 1 || G.t > waveT) {
+          waved = true; const a = Math.atan2(center.x - ppos().x, center.z - ppos().z) + (Math.random() < 0.5 ? 1.6 : -1.6);
+          const c2 = new THREE.Vector3(ppos().x + Math.sin(a) * 22, 0, ppos().z + Math.cos(a) * 22);
+          for (let i = 0; i < n - n1; i++) one(ring(i, n - n1, 1.5, 4, c2));
+          G.hud.toast && G.hud.toast('İKİNCİ DALGA', 'Yan sokaktan yeni adamlar geliyor!', 'bad'); G.audio.horn && G.audio.horn(c2, 0.8);
+        }
+      };
+      G.hud.toast && G.hud.toast('SAVUN', 'Arkalarından başkaları da gelecek. Mevzini koru.', 'bad');
+    } else for (let i = 0; i < n; i++) one(ring(i, n, 9, 15));
+    A().cleanup.push(() => { for (const p of out) if (!p.dead && G.peds.includes(p)) G.removePed(p); G.cover && G.cover.clear(cv); });
     return out;
   }
-  const alive = (arr) => arr.filter((p) => !p.dead && !p.downed && p.hp > 0 && G.peds.includes(p)).length;   // yere yığılan (ağır yaralı) da etkisiz sayılır
+  const alive = (arr) => (arr.tick && arr.tick(), arr).filter((p) => !p.dead && !p.downed && p.hp > 0 && G.peds.includes(p)).length;   // yere yığılan (ağır yaralı) da etkisiz sayılır
+  // çatışmayı bitir: kalanları say; son 3 düşman haritada kırmızı işaretle görünür. Uzağa kaçan (110 m+) ya da binaya
+  // gömülüp ulaşılamayan düşman yüzünden bölüm takılmasın: 35 sn ölü düşmezse kalanlar sana koşar, 70 sn'de dağılmış sayılır
+  function* clearGang(g, txt) {
+    const marks = new Map(); let last = -1, since = performance.now();
+    const drop = () => { for (const m of marks.values()) m.remove(); marks.clear(); };
+    A().cleanup && A().cleanup.push(drop);
+    while (true) {
+      const n = alive(g); if (n <= 0) break;
+      if (n !== last) { last = n; since = performance.now(); }
+      const live = g.filter((p) => !p.dead && !p.downed && p.hp > 0 && G.peds.includes(p)), idle = (performance.now() - since) / 1000;
+      for (const p of live) {
+        if (p.pos.distanceTo(ppos()) > 110) { G.removePed(p); continue; }
+        const hit = G.world.collideCircle(p.pos.clone(), 0.35, 0.2, 1.6); if (hit && hit.depth > 0.25) { p.pos.x += hit.nx * (hit.depth + 0.4); p.pos.z += hit.nz * (hit.depth + 0.4); }   // binaya gömülmüşse dışarı
+        if (idle > 35) { p.ambush = false; p.retreatT = 0; p.crouchWant = 0; p.state = 'fight'; p.target = G.player; p.fightT = 1e9; }
+      }
+      if (idle > 70) { for (const p of live) G.removePed(p); break; }
+      for (const p of live) if (live.length <= 3 && !marks.has(p)) { const m = { pos: p.pos, color: '#ff3b3b', label: 'DÜŞMAN', mat: { uniforms: { uT: { value: 0 } } }, chev: new THREE.Object3D(), remove() { const i = G.markers.indexOf(m); if (i >= 0) G.markers.splice(i, 1); } }; G.markers.push(m); marks.set(p, m); }
+      for (const [p, m] of marks) if (!live.includes(p)) { m.remove(); marks.delete(p); }
+      A().text(txt(n) + (idle > 35 ? ' · son adamlar üstüne geliyor' : ''));
+      yield;
+    }
+    drop();
+  }
   function* goTo(pos, text, r = 4.5, color = '#ff9a1a') {
     if (G.snapWide) G.snapWide(pos);   // hedef dar ara sokaktaysa en yakın ana cadde kaldırımına
     const m = A().marker(pos, color, 3); A().setObj(m); G.target = pos;
     const hd = () => Math.hypot(ppos().x - pos.x, ppos().z - pos.z);   // yatay mesafe (motor/köprü yüksekliği karışmasın)
     while (hd() > r || (P().vehicle && P().vehicle.speed > 4)) { A().text(`${text} · ${Math.round(hd())} m`); yield; }
+    // görev yerine/konuşmaya araç içinden katılınmaz: in, sonra devam
+    yield* onFoot();
     A().setObj(null); G.target = null; G.audio.pickup();
+  }
+  // gerçekten koltukta mı: araç sürücüsü oyuncuysa ya da taşıtın üstündeyse (artık kalmış bayrak sayılmaz)
+  const inRide = () => { const p = P(), v = p.vehicle, c = p.craft;
+    if (v && v.driver === 'player' && p.pos.distanceTo(v.pos) < 4) return true;
+    if (c && c.rider && p.pos.distanceTo(c.pos) < 6) return true;
+    if (c && !c.rider) p.craft = null;
+    return false; };
+  function* onFoot(msg = 'Araçtan in') {
+    while (inRide()) { A().text(P().craft ? msg.replace('Araçtan', 'Motordan / taşıttan') : msg); yield; }
   }
   function* walkCase(key, intro) {
     // ACİL yeşil alan (ayaktan) hastası olarak hikâye vakası
@@ -645,10 +707,10 @@ export function createStory(G) {
     const port = spot('Liman');
     yield* goTo(port, 'Pendik limanındaki konteyner sahasına git', 10);
     let g = gang(port, 4, LIMAN, 55);
-    while (alive(g) > 0) { A().text(`LİMAN ÇETESİ! Konteyner bekçilerini indir · Kalan: ${alive(g)}`); yield; }
+    yield* clearGang(g, (n) => `LİMAN ÇETESİ! Konteyner bekçilerini indir · Kalan: ${n}`);
     yield* say([['aylin', 'İyi iş doktor! Takviye geliyor, onlar da… Dikkat, ikinci grup sağdan!']]);
     g = gang(port, 4, LIMAN, 65);
-    while (alive(g) > 0) { A().text(`İKİNCİ DALGA! Siper al, kafa çıkarıp ateş et · Kalan: ${alive(g)}`); yield; }
+    yield* clearGang(g, (n) => `İKİNCİ DALGA! Siper al, kafa çıkarıp ateş et · Kalan: ${n}`);
     const box = port.clone().add(new THREE.Vector3(8, 0, -6)); G.world.collideCircle(box, 0.6, 0);
     yield* goTo(box, 'Konteynerdeki ilaç kolilerini incele', 3.5, '#19f0ff');
     const k = yield* say([['deniz', 'Bu insülin kalemlerinin seri numarası yok… soğuk zincir hiç görmemiş. Bunlar çocuklara gidecekti.'], ['sedat', 'Doktor! Baba limanda olduğunu duydu. O koliler Kaptan\'ı bitirir: bize getir, rakipten kurtuluruz, borcun da erir.']],
@@ -687,7 +749,75 @@ export function createStory(G) {
   function* waitS(sec) { const t0 = performance.now(); while (performance.now() - t0 < sec * 1000) yield; }
   function* waitFor(st) { while (!st.done) yield; }
   const dead = () => (S.flags.crewDead || (S.flags.crewDead = []));
+  const CREW_NAME = (k) => k[0].toUpperCase() + k.slice(1);
   const crewKeys = (except = []) => ['serkan', 'mert', 'ozan', 'burak', 'tunc'].filter((k) => !dead().includes(k) && !except.includes(k));
+  // ekip arabayla gelir: yol ağında arkadan yaklaşır, yanaşır, kapılar açılır, inip yürürler
+  function* crewArrive(dest, keys) {
+    const W = G.world, near = W.nodes.filter((n) => n.adj && n.adj.length).sort((a, b) => Math.hypot(a.x - dest.x, a.z - dest.z) - Math.hypot(b.x - dest.x, b.z - dest.z))[0];
+    const from = near && near.adj.map((i) => W.nodes[i]).filter(Boolean).sort((a, b) => Math.hypot(b.x - dest.x, b.z - dest.z) - Math.hypot(a.x - dest.x, a.z - dest.z))[0];
+    if (!near || !from) { joinCrew(keys); return; }
+    // durak: hedefin 7 m önünde, yolun üstünde
+    const stop = new THREE.Vector3(dest.x, 0, dest.z); { const dx = near.x - dest.x, dz = near.z - dest.z, l = Math.hypot(dx, dz) || 1; stop.x += dx / l * Math.min(7, l); stop.z += dz / l * Math.min(7, l); }
+    const st0 = new THREE.Vector3(from.x, 0, from.z), mid = new THREE.Vector3(near.x, 0, near.z);
+    if (st0.distanceTo(mid) > 80) st0.sub(mid).setLength(80).add(mid);   // 120 m dışında araç güncellenmez: yakından başlasın
+    const path = [st0, mid, stop];
+    const v = G.spawnVehicle('car', path[0].x, path[0].z, Math.atan2(path[1].x - path[0].x, path[1].z - path[0].z), { mode: 'parked' });
+    if (!v) { joinCrew(keys); return; }
+    A().cleanup.push(() => { if (G.vehicles.includes(v) && v.driver !== 'player') G.removeVehicle(v); });
+    v.driver = 'npc'; let seg = 0, sp = 0, done = false;
+    v.kineFn = (dt) => {
+      if (done) { v.vx = v.vz = 0; return; }
+      const t = path[seg + 1], dx = t.x - v.pos.x, dz = t.z - v.pos.z, d = Math.hypot(dx, dz), last = seg + 1 === path.length - 1;
+      const vmax = last ? Math.max(2, Math.min(14, Math.sqrt(2 * 4.5 * d))) : 14; sp += Math.max(-9 * dt, Math.min(5 * dt, vmax - sp));
+      if (d < 0.6) { if (last) { done = true; sp = 0; v.vx = v.vz = 0; return; } seg++; return; }
+      const want = Math.atan2(dx, dz), df = Math.atan2(Math.sin(want - v.yaw), Math.cos(want - v.yaw));
+      // açı farkı büyükse yavaşla ve keskin dön: hedefin etrafında daire çizmesin
+      sp = Math.min(sp, Math.max(2, 14 * Math.max(0, Math.cos(df))));
+      v.yaw += df * Math.min(1, dt * (d < 8 ? 6 : 3));
+      if (d < 3 && Math.abs(df) > 1.2) { seg++; if (seg >= path.length - 1) { done = true; sp = 0; v.vx = v.vz = 0; } return; }   // hedefi kaçırdıysa geçip devam et
+      const st = Math.min(d, sp * dt); v.vx = Math.sin(v.yaw) * sp; v.vz = Math.cos(v.yaw) * sp; v.r = 0; v.pos.x += Math.sin(v.yaw) * st; v.pos.z += Math.cos(v.yaw) * st;
+    };
+    const tArr = G.t + 35;
+    while (!done) { A().text('Ekip yolda… Ozan\'ın başında bekle');
+      if (G.t > tArr) { v.pos.x = stop.x; v.pos.z = stop.z; done = true; }   // takılırsa sahne beklemesin
+      yield; }
+    v.kineFn = null; v.driver = null;
+    yield* waitS(0.6);
+    v.doorT.FL = 1; v.doorT.FR = 1; G.audio.door && G.audio.door(v.pos);
+    yield* waitS(0.5);
+    // kapılardan inerler
+    const ms = G.crew.join(keys, v.pos);
+    ms.forEach((mm, i) => { if (!mm || !mm.ped) return; const q = v.doorWorld(i % 2 ? -1 : 1); q.y = 0; mm.ped.pos.copy(q).add(new THREE.Vector3((i > 1 ? -1 : 0) * Math.sin(v.yaw), 0, (i > 1 ? -1 : 0) * Math.cos(v.yaw))); });
+    A().cleanup.push(() => G.crew.dismiss());
+    yield* waitS(1.1);
+    v.doorT.FL = 0; v.doorT.FR = 0; G.audio.door && G.audio.door(v.pos);
+  }
+  // çatışma bitti: hemen konuşulmaz. Birkaç saniye nefes, etraf kollanır, sonra toplanılır
+  function* calmDown(sec = 7) {
+    const t0 = performance.now();
+    while (performance.now() - t0 < sec * 1000) { A().text('Silah sesleri dindi… Etrafı kolla.'); yield; }
+  }
+  // olay yerinden uzaklaşma: yakındaki (yoksa yanına bırakılan) arabaya bin, ekip seninle; uzaklaş, sakin bir yerde dur ve in
+  function* getaway(minDist = 150, why = 'Ekiple arabaya atlayın, buradan uzaklaşın') {
+    const from = ppos().clone();
+    let car = G.vehicles.filter((v) => !v.dead && v.kind !== 'police' && v.kind !== 'ambulance' && v.driver !== 'npc' && v.pos.distanceTo(from) < 30).sort((a, b) => a.pos.distanceTo(from) - b.pos.distanceTo(from))[0];
+    if (!car) { const q = from.clone().add(new THREE.Vector3(3.5, 0, 2)); G.world.collideCircle(q, 2.2, 0); car = G.spawnVehicle('car', q.x, q.z, Math.random() * 6.28, { mode: 'parked' }); }
+    while (!P().vehicle) { G.target = car ? car.pos : null; A().text(why); yield; }
+    G.target = null;
+    { const t0 = G.t; while (P().vehicle && !G.crew.boarded(P().vehicle) && G.t - t0 < 9) { A().text('Ekip arabaya biniyor… bekle'); yield; } }
+    while (ppos().distanceTo(from) < minDist) { A().text(`Olay yerinden uzaklaş · ${Math.round(minDist - ppos().distanceTo(from))} m`); yield; }
+    while (P().vehicle) { A().text('Sakin bir yerde dur ve arabadan in'); yield; }
+    yield* waitS(1.2);
+  }
+  // ekip konuşmada oyuncuyu ortasına alır (halka), konuşma bitince serbest
+  function* huddle(lines, only = null) {
+    yield* onFoot('Araçtan in, ekip seni bekliyor');
+    const ks = G.crew.alive().filter((k) => !only || only.includes(k)), pc = ppos().clone().setY(0);
+    ks.forEach((k, i) => { const an = (i / ks.length) * Math.PI * 2 + 0.4, at = new THREE.Vector3(pc.x + Math.sin(an) * 2.1, 0, pc.z + Math.cos(an) * 2.1); G.world.collideCircle(at, 0.4, 0); G.crew.hold(k, at, pc); });
+    yield* waitS(0.9);
+    yield* say(lines);
+    G.crew.release();
+  }
   function joinCrew(keys) {
     const ms = G.crew.join(keys, ppos());
     A().cleanup.push(() => G.crew.dismiss());
@@ -695,20 +825,48 @@ export function createStory(G) {
   }
   function killCrew(key) { G.crew.kill(key); if (!dead().includes(key)) dead().push(key); save(); }
   // tek başına (ekip yokken) yerde yatan arkadaş: oyuncu gelince son sözlerini söyler
+  function calmPolice() {
+    G.policeCalm = true; G.wanted = 0; G.starPend = 0; G.wantedHeat = 0;
+    for (const v of G.vehicles) if (v.kind === 'police' && v.driver === 'npc') { v.mode = 'traffic'; v.sirenOn = false; if (v.ai) { v.ai.edge = null; v.ai.sees = false; v.ai.lastSeen = null; v.ai.srch = null; v.ai.icpt = null; } }
+    for (const p of G.peds) if (p.cop && !p.dead) { p._patrol = true; p._seen = false; p._last = null; p.target = null; if (p.state === 'fight') p.state = 'walk'; }
+  }
   function* dyingFriend(key, pos, text, lines) {
-    yield* goTo(pos, text, 3.2, '#ff3b3b');
-    const m = G.crew.join([key], pos)[0];
-    if (m) { m.ped.pos.copy(pos); m.hold = pos.clone(); }
+    // arkadaş baştan olay yerinde, yerde kanlar içinde yatar: yaklaşırken görürsün; araçtan inip yanına gidince konuşur
+    // bu yolda ve sahnede polis peşine düşmez: aranma silinir, yeni suç yıldız getirmez (duygu sahnesi bölünmesin)
+    calmPolice(); A().cleanup.push(() => { G.policeCalm = false; });
+    const at = pos.clone();
+    const m = G.crew.join([key], at)[0];
+    if (m && m.ped) { m.ped.pos.copy(at); m.hold = at.clone(); m.dying = true; m.ped.h.force && m.ped.h.force('Dead', 0); }
+    let bleedT = 0;
+    const fx = () => { if (m && m.ped && (bleedT -= G.dt) <= 0) { bleedT = 2.5; G.fx.ooze && G.fx.ooze(m.ped.pos, 0.2); } };
+    A().cleanup.push(() => { if (m) m.dying = false; });
+    while (Math.hypot(ppos().x - at.x, ppos().z - at.z) > 14 || inRide()) { fx(); A().text(inRide() && Math.hypot(ppos().x - at.x, ppos().z - at.z) < 40 ? CREW_NAME(key) + ' yerde yatıyor · araçtan in' : `${text} · ${Math.round(Math.hypot(ppos().x - at.x, ppos().z - at.z))} m`); G.target = at; yield; }
+    // son adım: cesedin tam yanına (goTo hedefi ana caddeye kaydırır, burada kaydırma yok)
+    { const bp = m && m.ped ? m.ped.pos.clone() : at; const mk = A().marker(bp, '#ff3b3b', 2); A().setObj(mk); G.target = bp;
+      while (Math.hypot(ppos().x - bp.x, ppos().z - bp.z) > 2.4 || inRide()) { fx(); A().text(inRide() ? 'Araçtan in' : `${CREW_NAME(key)} yerde · yanına koş`); yield; }
+      A().setObj(null); G.target = null; }
+    yield* waitS(0.6);
     yield* say(lines);
     if (m) killCrew(key);
     yield* waitS(1.5);
+    G.policeCalm = false;   // sahne bitti: polis yeniden normal
   }
   const TUNC_C = { skin: 0xd0a07a, shirt: 0xe8e8ea, pants: 0x101014, shoes: 0x2a1a10, hair: 0x18100a };
   const PARALI = { skin: 0xc29068, shirt: 0x3a3a3c, pants: 0x18191c, shoes: 0x0b0b0b, hair: 0x0c0a08 };
   const NEAR = (x, z) => { const v = new THREE.Vector3(x, 0, z); return G.snapWide ? G.snapWide(v) : v; };
 
   // büyük olay anı: tam ekran sinematik kare (Gemini görseli), oyun donar
-  function* shot(img, title, sub, sec = 5) { chapterCard('', title, sub, img); G.modal = true; const t0 = performance.now(); let go = false; const k = (e) => { if (e.code === 'Enter' || e.code === 'Space') go = true; }; addEventListener('keydown', k); while (!go && performance.now() - t0 < Math.min(sec, 4) * 1000) yield; removeEventListener('keydown', k); G.modal = false; }
+  // ara kart: oyun durur (G.modal), kart KENDİ zamanlayıcısıyla kapanır. Görev kodu modal'dayken ilerlemediği için
+  // kapanışı görev döngüsünden beklemek kilitleniyordu.
+  let shotOn = false;
+  function* shot(img, title, sub, sec = 5) {
+    chapterCard('', title, sub, img); G.modal = true; shotOn = true;
+    const k = (e) => { if (e.code === 'Enter' || e.code === 'Space') end(); };
+    const end = () => { if (!shotOn) return; shotOn = false; clearTimeout(tm); removeEventListener('keydown', k); G.modal = false; };
+    const tm = setTimeout(end, Math.min(sec, 4) * 1000); addEventListener('keydown', k);
+    A().cleanup && A().cleanup.push(end);
+    while (shotOn) yield;
+  }
 
   /* ---------- BÖLÜM 8 (yeni): Kartal ekibiyle gelir, ameliyattan çıkamaz ---------- */
   function* ch8() {
@@ -724,7 +882,25 @@ export function createStory(G) {
     const tick = () => { for (const a of actors) a.h.update(1 / 60); };
     A().cleanup.push(() => { for (const a of actors) grp.remove(a.h.root); });
     yield* goTo(base.clone().add(new THREE.Vector3(2.7, 0, -3.2)), 'Kartal\'ın adamları koridorda. Yanlarına git', 3.5, '#ff9a1a');
-    for (const a of actors) a.h.root.rotation.y = Math.atan2(P().pos.x - a.h.root.position.x, P().pos.z - a.h.root.position.z);
+    // seni ortalarına alırlar: oyuncunun önünde yarım halka (sıralandıkları taraf), yürüyerek yerlerine geçerler
+    const pc = P().pos.clone().setY(0), mid = base.clone().add(new THREE.Vector3(2.7, 0, 0)), a0 = Math.atan2(mid.x - pc.x, mid.z - pc.z);
+    actors.forEach((a, i) => { const an = a0 + (i - 2) * 0.62; a.spot = new THREE.Vector3(pc.x + Math.sin(an) * 1.9, 0, pc.z + Math.cos(an) * 1.9); a.home = a.spot.clone(); });
+    const walkTo = function* (list, sp = 1.3, maxT = 4) {
+      const t0 = performance.now();
+      for (;;) {
+        let moving = false; const dt = 1 / 60;
+        for (const a of list) {
+          const r = a.h.root.position, d = Math.hypot(a.spot.x - r.x, a.spot.z - r.z);
+          if (d > 0.06) { moving = true; const st = Math.min(d, sp * dt); r.x += (a.spot.x - r.x) / d * st; r.z += (a.spot.z - r.z) / d * st; a.h.root.rotation.y = Math.atan2(a.spot.x - r.x, a.spot.z - r.z); a.h.play('Walk', 0.2); }
+          else { { let df = Math.atan2(P().pos.x - r.x, P().pos.z - r.z) - a.h.root.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); a.h.root.rotation.y += df * 0.15; } a.h.play('Idle', 0.3); }
+          a.h.update(dt);
+        }
+        if (!moving || performance.now() - t0 > maxT * 1000) break;
+        yield;
+      }
+      for (const a of list) { a.h.root.position.x = a.spot.x; a.h.root.position.z = a.spot.z; a.h.root.rotation.y = Math.atan2(P().pos.x - a.spot.x, P().pos.z - a.spot.z); a.h.play('Idle', 0.3); a.h.update(1 / 60); }
+    };
+    yield* walkTo(actors);
     tick();
     const Q = {
       serkan: 'Babamız içeride doktor. Ne lazımsa söyle, kan dahil.',
@@ -733,7 +909,12 @@ export function createStory(G) {
       burak: '…',
       tunc: 'Masraf önemli değil doktor. Her şeyin bir fiyatı var, bizde hepsi ödenir.',
     };
-    for (const a of actors) { tick(); const st = G.crew.intro(a.h.root, a.k, Q[a.k]); yield* waitFor(st); }
+    // sırayla: konuşan bir adım öne çıkar, yüzü gösterilir, sonra yerine döner
+    for (const a of actors) {
+      a.spot = a.home.clone().lerp(P().pos.clone().setY(0), 0.32); yield* walkTo([a], 1.4, 1.5);
+      tick(); const st = G.crew.intro(a.h.root, a.k, Q[a.k], 3.4, actors.filter((o) => o !== a).map((o) => o.h.root)); yield* waitFor(st);
+      a.spot = a.home.clone(); yield* walkTo([a], 1.4, 1.5);
+    }
     const r = yield* bedCase('s_kartal', 'Kartal vuruldu.');
     // ameliyathane: ne yapılırsa yapılsın kurtulamaz
     yield* shot('ev_kartal', '03.47', 'Monitörde düz çizgi. Koridorda beş kişi bekliyor.', 6);
@@ -766,10 +947,11 @@ export function createStory(G) {
     const park = LM('KAYNARCA');
     yield* goTo(park, 'Kaynarca\'daki cenazeye git', 9);
     joinCrew(crewKeys());
-    yield* say([['serkan', 'Babamın mezarına ilk toprağı ben attım. On iki yaşındaydım ilk gördüğümde. Ekmek almıştı bana.'], ['mert', 'Bana da ilk silahı o vermişti. "Kimseyi korkutmak için değil, kimse seni korkutmasın diye" demişti.'], ['ozan', 'Ben tıp okuyacaktım abi. Baba söz vermişti, dershane parasını o verecekti.'], ['deniz', 'Okursun Ozan. Ben söz veriyorum.'], ['burak', 'Geliyorlar. Üç araba.']]);
+    yield* huddle([['serkan', 'Babamın mezarına ilk toprağı ben attım. On iki yaşındaydım ilk gördüğümde. Ekmek almıştı bana.'], ['mert', 'Bana da ilk silahı o vermişti. "Kimseyi korkutmak için değil, kimse seni korkutmasın diye" demişti.'], ['ozan', 'Ben tıp okuyacaktım abi. Baba söz vermişti, dershane parasını o verecekti.'], ['deniz', 'Okursun Ozan. Ben söz veriyorum.'], ['burak', 'Geliyorlar. Üç araba.']]);
     let g = gang(park, 6, LIMAN, 60);
-    while (alive(g) > 0) { A().text(`KAPTAN'IN ADAMLARI CENAZEYİ BASTI! Ekiple birlikte karşılık ver · Kalan: ${alive(g)}`); yield; }
-    yield* say([['mert', 'Cenazede! Cenazede ateş açtılar ya!'], ['tunc', 'Bu iş artık para işi değil, onur işi. Ama para da lazım. Limandaki işlerini biz alacağız.'], ['serkan', 'Önce bir nefes alalım Tunç. Abi, iyi misin? Elin kanıyor.'], ['deniz', 'Benim değil Serkan. Onların.']]);
+    yield* clearGang(g, (n) => `KAPTAN'IN ADAMLARI CENAZEYİ BASTI! Ekiple birlikte karşılık ver · Kalan: ${n}`);
+    yield* calmDown(7);
+    yield* huddle([['mert', 'Cenazede! Cenazede ateş açtılar ya!'], ['tunc', 'Bu iş artık para işi değil, onur işi. Ama para da lazım. Limandaki işlerini biz alacağız.'], ['serkan', 'Önce bir nefes alalım Tunç. Abi, iyi misin? Elin kanıyor.'], ['deniz', 'Benim değil Serkan. Onların.']]);
     save(); A().finish(true, 3000, 'Cenaze baskını püskürtüldü.');
   }
 
@@ -779,12 +961,14 @@ export function createStory(G) {
     const port = spot('Liman');
     yield* goTo(port, 'Ekiple limandaki teslimata git', 10);
     joinCrew(crewKeys());
-    yield* say([['tunc', 'Para çantası bende. Siz etrafı tutun.'], ['burak', 'Alıcı tek başına gelmedi.']]);
+    yield* huddle([['tunc', 'Para çantası bende. Siz etrafı tutun.'], ['burak', 'Alıcı tek başına gelmedi.']]);
     let g = gang(port, 7, LIMAN, 60);
-    while (alive(g) > 0) { A().text(`PUSU! Alıcı Liman çetesiyle geldi · Kalan: ${alive(g)}`); yield; }
-    yield* say([['tunc', 'Mal bizde, para bizde. Payları ben dağıtırım: herkese yüz bin.'], ['ozan', 'Yüz bin mi? Konteynerdeki mal dört yüz bin eder demiştin ya Tunç abi…'], ['tunc', 'Masraflar var Ozan. Polise, limana, şoföre… Sen hesabı bana bırak.'], ['mert', 'Ozan, bırak. Tunç olmasa elimizde bir kuruş olmazdı.'], ['ozan', '…Tamam abi.']]);
-    // çay ocağı: Ozan ile baş başa
-    yield* say([['ozan', 'Abi, bir şey diyeceğim. Ben bu işi bırakıp tıbbiyeye girersem… sen bana ders verir misin?'], ['deniz', 'Veririm Ozan. Anatomiyle başlarız. Ama önce bu hayattan çıkman lazım.'], ['ozan', 'Çıkacağım abi. Son bir iş daha.']]);
+    yield* clearGang(g, (n) => `PUSU! Alıcı Liman çetesiyle geldi · Kalan: ${n}`);
+    yield* calmDown(7);
+    yield* huddle([['tunc', 'Mal bizde, para bizde. Payları ben dağıtırım: herkese yüz bin.'], ['ozan', 'Yüz bin mi? Konteynerdeki mal dört yüz bin eder demiştin ya Tunç abi…'], ['tunc', 'Masraflar var Ozan. Polise, limana, şoföre… Sen hesabı bana bırak.'], ['mert', 'Ozan, bırak. Tunç olmasa elimizde bir kuruş olmazdı.'], ['ozan', '…Tamam abi.']]);
+    // önce limandan uzaklaşılır; sakin bir yerde Ozan ile baş başa
+    yield* getaway(160, 'Polis gelmeden ekiple arabaya atlayın, limandan uzaklaşın');
+    yield* huddle([['ozan', 'Abi, bir şey diyeceğim. Ben bu işi bırakıp tıbbiyeye girersem… sen bana ders verir misin?'], ['deniz', 'Veririm Ozan. Anatomiyle başlarız. Ama önce bu hayattan çıkman lazım.'], ['ozan', 'Çıkacağım abi. Son bir iş daha.']], ['ozan']);
     G.money += 100000; save(); A().finish(true, 0, 'Payın: ₺100.000. Hesap bir yerde tutmuyor.');
   }
 
@@ -794,17 +978,26 @@ export function createStory(G) {
     const pier = NEAR(-240, SEA - 16);
     yield* goTo(pier, 'Sahildeki eski iskelede Ozan seni bekliyor', 8, '#ff3b3b');
     const m = G.crew.join(['ozan'], pier)[0];
-    if (m) { m.ped.pos.copy(pier); m.hold = pier.clone(); }
+    if (m) { m.ped.pos.copy(pier); m.hold = pier.clone(); m.face = ppos().clone(); }
+    // araçtan inince Ozan iskelenin ucunda görünür; yanına yürürsün
+    yield* goTo(m && m.ped ? m.ped.pos.clone() : pier, 'Ozan iskelede seni bekliyor · yanına yürü', 3.6, '#9fe870');
     yield* waitS(1.2);
     // pusu: uzaktan iki el ateş
     G.audio.shot && G.audio.shot(pier, 1); G.fx.flash && G.fx.flash(pier.clone().add(new THREE.Vector3(18, 1.5, 6)), 0xffb060, 140, 0.06);
     yield* waitS(0.4); G.audio.shot && G.audio.shot(pier, 1);
+    // Ozan vurulur ve yere yığılır; konuşma o yatarken başlar
+    if (m && m.ped) { m.dying = true; m.ped.h.force && m.ped.h.force('Dead', 0.1); G.fx.blood && G.fx.blood(m.ped.pos); G.audio.hurt && G.audio.hurt(m.ped.pos, 1); }
+    yield* waitS(1.6);
     yield* say([['ozan', 'Abi… sırtım… yanıyor…'], ['deniz', 'Bana bak Ozan, bana bak! Bastırıyorum, nefes al!'], ['ozan', 'Defter… cebimde… Tunç… Tunç biliyordu buraya geleceğimi…'], ['ozan', 'Tıbbiyeye… girecektim abi… sen… ders verecektin…'], ['deniz', 'Ozan? Ozan!']]);
     if (m) killCrew('ozan');
     yield* shot('ev_ozan', 'OZAN', '19 yaşındaydı. Tıbbiyeye girecekti.', 6);
-    joinCrew(crewKeys(['tunc']));
-    G.crew.mournAt(pier, 'ozan');
-    yield* waitS(2);
+    // kontrol sende: ekibi ararsın, arabayla gelip inerler, Ozan'ın başına toplanırlar; konuşma ondan sonra
+    const body = m && m.ped ? m.ped.pos.clone() : pier.clone();
+    G.hud.toast && G.hud.toast('TELEFON', 'Serkan\'ı aradın. "Geliyoruz abi, yerinden kıpırdama." dedi.', '');
+    yield* crewArrive(body, crewKeys(['tunc', 'ozan']));
+    G.crew.mournAt(body, 'ozan');
+    yield* waitS(3);
+    yield* onFoot('Araçtan in, ekip Ozan\'ın başında');
     yield* say([['mert', 'OZAN! Kim yaptı bunu?! KİM?!'], ['serkan', 'Daha on dokuz yaşındaydı… Daha bıyığı yeni çıkıyordu…'], ['burak', 'Cebinde defter var. Tunç\'un el yazısı.'], ['deniz', 'Ozan bana bunu göstermek için çağırdı. Tunç bize yalan söylüyormuş. Ve bunu bilen tek kişi Ozan\'dı.'], ['mert', 'Hayır… Tunç bizim kardeşimiz… Hayır!'], ['serkan', 'Telefonu kapalı. Evinde değil. Kaçtı.'], ['burak', 'Bulacağız.']]);
     G.crew.endMourn();
     save(); A().finish(true, 0, 'Ozan öldü. Tunç kayıplarda.');
@@ -817,8 +1010,9 @@ export function createStory(G) {
     yield* goTo(depo, 'Ekiple Tunç\'un deposuna git', 10);
     joinCrew(crewKeys(['tunc', 'burak']));
     let g = gang(depo, 7, PARALI, 65);
-    while (alive(g) > 0) { A().text(`TUNÇ'UN PARALI ADAMLARI! · Kalan: ${alive(g)}`); yield; }
-    yield* say([['mert', 'Tunç burada değil! Bizi buraya o çekti!'], ['serkan', 'Burak telefonu açmıyor… Abi, Burak!']]);
+    yield* clearGang(g, (n) => `TUNÇ'UN PARALI ADAMLARI! · Kalan: ${n}`);
+    yield* calmDown(6);
+    yield* huddle([['mert', 'Tunç burada değil! Bizi buraya o çekti!'], ['serkan', 'Burak telefonu açmıyor… Abi, Burak!']]);
     yield* dyingFriend('burak', LM('TAC MAHAL'), 'Burak\'ı bul (Tac Mahal parkı, tenha köşe)', [['burak', 'Abi… geldin…'], ['burak', 'Tunç… arkamdaydı… "Sen hep fazla sessizdin Burak" dedi… gülümsedi…'], ['burak', 'Mert\'e söyle… tek başına gitmesin…'], ['deniz', 'Burak, kal benimle! Burak!']]);
     yield* shot('ev_burak', 'BURAK', 'Hayatında üç kelimeden fazla konuşmazdı.', 5);
     G.crew.mournAt(LM('TAC MAHAL'), 'burak');
@@ -837,30 +1031,132 @@ export function createStory(G) {
     yield* dyingFriend('serkan', LM('MİLLET'), 'Serkan\'a yetiş (Millet Bahçesi)', [['serkan', 'Geç kaldın abi… Ama iyi ki geldin…'], ['serkan', 'Tunç… "Pendik\'in tek sahibi ben olacağım" dedi… "Siz hep fazlaydınız" dedi…'], ['serkan', 'Kızım Elif ilkokula başladı… oğlum Emir yürümeyi yeni öğrendi… onlara… babanız bir doktorun kollarında öldü de… güzel bir şey söyle…'], ['deniz', 'Söyleyeceğim Serkan. Söz.']]);
     yield* shot('ev_serkan', 'SERKAN', 'Elif ilkokula başladı. Emir yürümeyi yeni öğrendi.', 6);
     let g = gang(LM('MİLLET'), 5, PARALI, 65);
-    while (alive(g) > 0) { A().text(`TUNÇ'UN ADAMLARI! Hayatta kal · Kalan: ${alive(g)}`); yield; }
+    yield* clearGang(g, (n) => `TUNÇ'UN ADAMLARI! Hayatta kal · Kalan: ${n}`);
     save(); A().finish(true, 0, 'Beş kardeşten bir sen kaldın. Bir de Tunç.');
   }
 
   /* ---------- K6: final — iki kişi kaldı ---------- */
+  // SON MERMİ: sinema bantları, ağır çekim; 1) yerdeki Tunç'un eline yakın plan 2) namlu ateşi 3) kurşunun arkasından takip
+  // 4) Deniz'in göğsüne isabet, yan plan, sendeleme 5) karartma. Zaman gerçek saatle ilerler (ağır çekim oyun zamanını yavaşlatır)
+  function* lastBullet(t) {
+    const V = THREE.Vector3, P0 = P(), tp = t ? t.pos.clone() : ppos().clone().add(new V(2, 0, 0));
+    const bars = document.createElement('div');
+    bars.style.cssText = 'position:fixed;inset:0;z-index:60;pointer-events:none';
+    bars.innerHTML = '<div style="position:absolute;left:0;right:0;top:0;height:0;background:#000;transition:height .6s"></div><div style="position:absolute;left:0;right:0;bottom:0;height:0;background:#000;transition:height .6s"></div><div style="position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(40,0,0,.55));opacity:0;transition:opacity .8s"></div><div style="position:absolute;inset:0;background:#000;opacity:0;transition:opacity 1.1s"></div>';
+    document.body.appendChild(bars);
+    const [top, bot, vig, black] = bars.children;
+    const hudEls = [...document.querySelectorAll('#hud, #minimap, .hud')]; hudEls.forEach((e) => (e.style.visibility = 'hidden'));
+    const end = () => { G.cine = false; G.cineCam = null; G.slowmo = 0; G.slowK = 0; bars.remove(); hudEls.forEach((e) => (e.style.visibility = '')); };
+    A().cleanup && A().cleanup.push(end);
+    requestAnimationFrame(() => { top.style.height = bot.style.height = '11%'; vig.style.opacity = '1'; });
+    G.cine = true; G.slowmo = 30; G.slowK = 0.18;
+    // oyuncu Tunç'a dönük dursun
+    P0.yaw = Math.atan2(tp.x - P0.pos.x, tp.z - P0.pos.z); if (P0.root) P0.root.rotation.y = P0.yaw;
+    const chest = P0.pos.clone().setY(1.3), hand = tp.clone().add(chest.clone().sub(tp).setY(0).normalize().multiplyScalar(0.45)).setY(0.25);
+    const dir = chest.clone().sub(hand).normalize(), side = new V(-dir.z, 0, dir.x);
+    const bullet = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.09, 6).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd27a, toneMapped: false }));
+    const trail = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.02, 1, 6).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.35, toneMapped: false, depthWrite: false }));
+    let phase = 0, bt = 0, cam = { p: hand.clone().addScaledVector(side, 1.1).add(new V(0, 0.35, 0)).addScaledVector(dir, -0.6), l: hand.clone() };
+    G.cineCam = (camera) => {
+      camera.position.lerp(cam.p, phase === 2 ? 0.35 : 0.08); const L = new V().copy(cam.l);
+      camera.lookAt(L); camera.fov += ((phase === 2 ? 38 : 30) - camera.fov) * 0.1; camera.updateProjectionMatrix();
+    };
+    const T0 = performance.now(), sec = () => (performance.now() - T0) / 1000;
+    // 1) yerdeki el, kalp atışı
+    G.audio.heart && G.audio.heart(1);
+    while (sec() < 2.4) { cam.p.addScaledVector(dir, 0.002); yield; }
+    // 2) namlu ateşi
+    if (t && t.rig) t.rig.fire();
+    G.fx.shot ? G.fx.shot(hand.clone(), hand.clone().addScaledVector(dir, 0.6)) : G.fx.spark && G.fx.spark(hand);
+    G.audio.shot && G.audio.shot(hand, 1);
+    phase = 2; G.scene.add(bullet, trail); bullet.position.copy(hand);
+    // 3) kurşun takibi (gerçek saatte ~1.6 sn)
+    const dist = hand.distanceTo(chest), t3 = sec();
+    while (true) {
+      bt = Math.min(1, (sec() - t3) / 1.6); const e = bt < 0.85 ? bt : 0.85 + (bt - 0.85) * 0.6;
+      bullet.position.copy(hand).addScaledVector(dir, dist * e); bullet.lookAt(chest);
+      const tl = Math.min(1.2, dist * e); trail.scale.set(1, 1, tl); trail.position.copy(bullet.position).addScaledVector(dir, -tl / 2); trail.lookAt(chest);
+      cam.p.copy(bullet.position).addScaledVector(dir, -0.9).addScaledVector(side, 0.25).add(new V(0, 0.12, 0)); cam.l.copy(bullet.position).addScaledVector(dir, 2);
+      if (bt >= 1) break; yield;
+    }
+    // 4) isabet: yan plan, kan, sendeleme
+    G.scene.remove(bullet, trail); bullet.geometry.dispose(); trail.geometry.dispose();
+    G.fx.blood && G.fx.blood(P0.pos.clone().setY(0.2), 0.9); G.audio.hurt && G.audio.hurt(P0.pos, 1);
+    if (!G.god) P0.hp = Math.min(P0.hp, 6); G.hud.flash && G.hud.flash();
+    if (P0.h && P0.h.force && P0.h.has && P0.h.has('Dead')) P0.h.force('Dead', 0.35);
+    phase = 1; cam.p.copy(chest).addScaledVector(side, -2.4).addScaledVector(dir, 0.6).setY(1.15); cam.l.copy(chest).setY(1.0);
+    const t4 = sec();
+    while (sec() - t4 < 2.8) { cam.p.addScaledVector(side, -0.003); cam.l.y -= 0.0012; yield; }
+    // 5) karartma
+    black.style.opacity = '1';
+    yield* waitS(1.2);
+    end();
+  }
   function* kFinal() {
     yield* say([['tunc', 'Abi. Kalan iki kişiyiz. Eski tersane, gece yarısı. Tek gel.'], ['deniz', 'Neden Tunç? Neden hepsi?'], ['tunc', 'Para abi. Hep paraydı. Onlar kardeşlik diye ağladı, ben hesap yaptım. Gel, bitirelim.']]);
+    // son hesaplaşma: tersaneye giderken ve çatışma boyunca polis karışmaz (aranma silinir, yeni suç yıldız getirmez)
+    calmPolice(); A().cleanup.push(() => { G.policeCalm = false; });
     const yard = NEAR(360, SEA - 20);
     yield* goTo(yard, 'Eski tersaneye git. Yalnızsın.', 10, '#ff3b3b');
     let g = gang(yard, 4, PARALI, 60);
-    while (alive(g) > 0) { A().text(`TUNÇ'UN SON ADAMLARI · Kalan: ${alive(g)}`); yield; }
-    // Tunç: dayanıklı son rakip
-    const t = gang(yard, 1, TUNC_C, 420)[0];
-    if (t) { t.crewName = 'TUNÇ'; if (t.rig) t.rig.set('pistol'); }
+    yield* clearGang(g, (n) => `TUNÇ'UN SON ADAMLARI · Kalan: ${n}`);
+    // Tunç: adamları düşünce kendisi çıkar — karşına dikilir, konuşur, seni vurup yaralar; sonra hesaplaşma
+    yield* waitS(1.2);
+    const fw = new THREE.Vector3(); G.camera.getWorldDirection(fw); fw.y = 0; if (fw.lengthSq() < 0.01) fw.set(0, 0, -1); fw.normalize();
+    const spot = ppos().clone().addScaledVector(fw, 11); { const h = G.world.collideCircle(spot, 0.5, 0.2, 1.6); if (h) { spot.x += h.nx * (h.depth + 0.6); spot.z += h.nz * (h.depth + 0.6); } }
+    const t = gang(spot, 1, TUNC_C, 420, 'duz')[0];
+    let tMark = null;
+    if (t) {
+      t.boss = true; t.crewName = 'TUNÇ'; if (t.rig) t.rig.set('pistol');
+      t.noGore = true; t.minHp = 40;   // pompalıyla bile parçalanmaz, son konuşmadan önce ölmez
+      t.pos.copy(spot); t.state = 'idle'; t.target = null; t.fireCd = 99;
+      const face = () => { t.yaw = Math.atan2(ppos().x - t.pos.x, ppos().z - t.pos.z); };
+      let walk = 1.6;
+      t.ctrl = (dt) => { face(); if (walk > 0) { walk -= dt; return { sp: 1.3, anim: 'Walk' }; } return { sp: 0, anim: 'Idle' }; };   // ağır adımlarla yaklaşır, durur
+      tMark = { pos: t.pos, color: '#ff3b3b', label: 'TUNÇ', mission: true, mat: { uniforms: { uT: { value: 0 } } }, chev: new THREE.Object3D(), remove() { const i = G.markers.indexOf(tMark); if (i >= 0) G.markers.splice(i, 1); } };
+      G.markers.push(tMark); A().cleanup && A().cleanup.push(() => tMark.remove());
+      G.hud.big && G.hud.big('TUNÇ', 'Karşında duruyor. Elinde tabanca.', 'bad', 2.6);
+      yield* waitS(2.2);
+    }
     yield* say([['tunc', 'Biliyor musun abi, Ozan\'ı ilk vurduğumda elim titredi. Burak\'ta titremedi. Serkan\'da hiç.'], ['deniz', 'Ozan sana abi derdi Tunç.'], ['tunc', 'Herkes bana abi derdi. Sonra sana demeye başladılar.']]);
-    while (t && !t.dead && t.hp > 70) { A().text(`TUNÇ · Canı: ${Math.max(0, Math.round(t.hp / 4.2))}%`); yield; }
-    // son atış: ikisi de vurulur
-    if (t && !t.dead) { t.state = 'surrender'; t.surT = 999; t.hp = 99999; }
-    G.audio.shot && G.audio.shot(ppos(), 1); yield* waitS(0.2); G.audio.shot && G.audio.shot(ppos(), 1);
-    if (!G.god) P().hp = Math.min(P().hp, 6);
-    G.hud.flash && G.hud.flash();
-    yield* shot('ev_tersane', 'İKİ EL ATEŞ', 'Aynı anda.', 4);
-    yield* say([['tunc', 'İkimiz de… aynı anda… çektik… Ne komik…'], ['deniz', 'Göğsümden… geçti… ben doktorum, biliyorum… çok vaktim yok…'], ['tunc', 'Abi… Ozan\'ın defteri… o hesap… hiç tutmayacaktı zaten…'], ['deniz', 'Hiçbir hesap tutmaz Tunç. Bu hayatta hiçbiri.'], ['tunc', '…'], ['deniz', 'Ozan… Burak… Mert… Serkan… Kartal… Geliyorum…']]);
-    if (t && !t.dead) { t.hp = 1; t.kill(false, false, null); }
+    if (t && !t.dead) {
+      // Tunç ilk ateşi açar: omzundan vurulursun (ölmezsin), yere sendeleyip toparlanırsın
+      if (t.rig) t.rig.fire();
+      G.audio.shot && G.audio.shot(t.pos, 1);
+      G.fx.blood && G.fx.blood(ppos().clone().setY(0.2), 0.5);
+      if (!G.god) { P().hp = Math.max(30, Math.min(P().hp, 100) - 55); } G.hud.flash && G.hud.flash();
+      G.audio.hurt && G.audio.hurt(ppos(), 1); if (P().h && P().h.oneShot && P().h.has && P().h.has('Hit')) P().h.oneShot('Hit');
+      G.cam && G.cam.shake && G.cam.shake(0.8);
+      yield* waitS(0.9);
+      yield* say([['deniz', 'Ah… omzum…'], ['tunc', 'Bu Ozan\'dan selam abi. Kalk. Yerde ölen adam olma.']]);
+      t.ctrl = null; t.state = 'fight'; t.target = G.player; t.fightT = 1e9; t.fireCd = 1.2;   // hesaplaşma
+    }
+    // hesaplaşma boyunca ölmezsin (son sahne oynanmadan oyun bitmesin): canın en az 8'de kalır
+    G.noDie = true; A().cleanup && A().cleanup.push(() => { G.noDie = false; });
+    while (t && !t.dead && t.hp > 70) { A().text(`TUNÇ · Canı: ${Math.max(0, Math.round(t.hp / 4.2))}% · yaralısın, siper al`); yield; }
+    // Tunç yere yığılır — öldü sanırsın; yanına gidince yerden son mermisini sana sıkar
+    if (t && !t.dead) {
+      t.hp = 99999; t.target = null; t.fireCd = 99; t.state = 'idle';
+      t.ctrl = () => ({ sp: 0, anim: 'Dead' }); t.h.force && t.h.force('Dead', 0.1);
+      G.audio.hurt && G.audio.hurt(t.pos, 1); G.fx.ooze && G.fx.ooze(t.pos, 0.6);
+      if (tMark) tMark.label = 'TUNÇ · YERDE';
+      const t0 = performance.now(); let bl = 0;
+      while (performance.now() - t0 < 40000) {
+        const d = t.pos.distanceTo(ppos());
+        A().text(inRide() ? 'Tunç yerde kıpırdamıyor · araçtan in' : d > 2.6 ? 'Tunç yere yığıldı. Kıpırdamıyor… Yanına git' : '');
+        if (d < 2.6 && !inRide()) break;
+        if ((bl += 1) % 150 === 0) G.fx.ooze && G.fx.ooze(t.pos, 0.3);
+        yield;
+      }
+      yield* waitS(0.7);
+    }
+    if (tMark) tMark.remove();
+    // son mermi: yerden, sana — ağır çekim sinematik
+    yield* lastBullet(t);
+    yield* shot('ev_tersane', 'SON MERMİ', 'Yerden. Sana.', 4);
+    yield* say([['tunc', 'Son mermim… sana kalmıştı abi… Öldü sandın, değil mi…'], ['deniz', 'Göğsümden… geçti… ben doktorum, biliyorum… çok vaktim yok…'], ['tunc', 'Abi… Ozan\'ın defteri… o hesap… hiç tutmayacaktı zaten…'], ['deniz', 'Hiçbir hesap tutmaz Tunç. Bu hayatta hiçbiri.'], ['tunc', '…'], ['deniz', 'Ozan… Burak… Mert… Serkan… Kartal… Geliyorum…']]);
+    if (t && !t.dead) { t.minHp = null; t.hp = 1; t.kill(false, false, null); }
+    G.noDie = false; if (t) t.ctrl = null; G.policeCalm = false;
     S.ended = 'KİRLİ KAN'; S.debt = 0; save(); showDebt();
     // kapanış: siyah ekran ve mesaj
     const fin = document.createElement('div');
@@ -868,15 +1164,26 @@ export function createStory(G) {
     fin.innerHTML = '<div style="font:900 46px Rajdhani,Arial,sans-serif;letter-spacing:.3em;color:#b3121f;margin-bottom:28px">KİRLİ KAN</div>' +
       '<div>Kartal, Ozan, Burak, Mert, Serkan, Tunç.<br>Ve Dr. Deniz.</div><div style="margin-top:26px;color:#ffd84a">Bu hayata bulaşan herkes, er ya da geç, bir şekilde bedelini canıyla öder.</div>' +
       '<div style="margin-top:40px;font:600 14px Rajdhani,sans-serif;letter-spacing:.3em;color:#7d8794">HİKÂYE BİTTİ · Enter</div>';
-    document.body.appendChild(fin); requestAnimationFrame(() => (fin.style.opacity = '1'));
-    G.modal = true;
-    yield* waitS(2.5);
-    let go = false; const k2 = (e) => { if (e.code === 'Enter' || e.code === 'Space') go = true; }; addEventListener('keydown', k2);
-    const t0 = performance.now(); while (!go && performance.now() - t0 < 15000) yield;
-    removeEventListener('keydown', k2); fin.style.opacity = '0'; setTimeout(() => fin.remove(), 2600); G.modal = false;
-    P().hp = Math.max(P().hp, 40);
-    A().finish(true, 0, 'HİKÂYE TAMAMLANDI: KİRLİ KAN');
-    chapterCard('SON', 'KİRLİ KAN', 'Marvard Acil\'in arka kapısı bir daha hiç açılmadı.');
+    fin.id = 'kirliFin'; document.body.appendChild(fin); requestAnimationFrame(() => (fin.style.opacity = '1'));
+    // bitiş ekranı: kendi zamanlayıcısıyla kapanır (modal'dayken görev döngüsü ilerlemez)
+    G.modal = true; let finDone = false;
+    yield* (function* () {
+      const t0 = performance.now();
+      const close = () => { if (finDone) return; finDone = true; removeEventListener('keydown', k2); clearTimeout(tm); fin.style.opacity = '0'; setTimeout(() => fin.remove(), 2600); G.modal = false; };
+      const k2 = (e) => { if ((e.code === 'Enter' || e.code === 'Space') && performance.now() - t0 > 2500) close(); };
+      const tm = setTimeout(close, 15000); addEventListener('keydown', k2);
+      while (!finDone) yield;
+    })();
+    // ayakta "görev tamam" yok: kararmanın ardından Marvard Acil'de uyanırsın, hikâye tamamlandı
+    // görev bitince görev döngüsü bu jeneratörü artık ilerletmez: uyanış zamanlayıcıyla
+    G.renderer.domElement.style.transition = 'filter 0.6s'; G.renderer.domElement.style.filter = 'brightness(0)';
+    A().silentEnd = true; A().finish(true, 0, '');
+    G.later(1.2, () => {
+      if (G.respawnHospital) G.respawnHospital('Marvard Acil yoğun bakım. Kurşun göğsünden geçmiş; seni kendi asistanların kurtardı.');
+      P().h && P().h.play && P().h.play('Idle', 0.2);
+      G.renderer.domElement.style.transition = 'filter 2.5s'; G.renderer.domElement.style.filter = '';
+      G.later(1.6, () => G.hud.big('HİKÂYE TAMAMLANDI', 'KİRLİ KAN · Marvard Acil\'de gözlerini açtın. Hayatta kalan tek kişi sensin.', 'good', 6));
+    });
   }
 
   /* ---------- akış ---------- */
@@ -906,9 +1213,32 @@ export function createStory(G) {
     if (retryM) { retryM.remove(); retryM = null; }
     S.ch = i; S.retry = false; S.ended = null; S.shift = null; shiftEl.style.display = 'none';
     S.flags.intro = true; S.flags.pastSeen = true; introDone = true;
+    kit(i);   // atlayınca eli boş kalma: bölüme göre silah + mermi, can dolu
     if (CH[i].dirty) S.flags.dirty = true;
     save(); closeJump(); startChapter(false);
   }
+  // hile: silah seti / can. Bölüm atlamada da otomatik verilir
+  function kit(i) {
+    const P = G.player; if (!P) return;
+    P.owned.pistol = true; P.ammo = Math.max(P.ammo || 0, 120);
+    if (i >= 6) { P.owned.shotgun = true; P.shells = Math.max(P.shells || 0, 30); }
+    if (i >= 10) { P.owned.smg = true; P.ammo = Math.max(P.ammo, 300); }
+    if (i >= 13) { P.owned.rifle = true; P.rifleAmmo = Math.max(P.rifleAmmo || 0, 180); }
+    P.hp = Math.max(P.hp, 100); G.hud.weapon && G.hud.weapon();
+  }
+  const CHEATS = {
+    SILAHLAR: ['TÜM SİLAHLAR', 'Tabanca, pompalı, hafif makineli, piyade tüfeği ve şok tabancası; mermiler dolu.', (P) => { for (const k of ['pistol', 'shotgun', 'smg', 'rifle', 'taser']) P.owned[k] = true; P.ammo = Math.max(P.ammo || 0, 400); P.shells = Math.max(P.shells || 0, 60); P.rifleAmmo = Math.max(P.rifleAmmo || 0, 300); }],
+    MERMI: ['MERMİ DOLDU', 'Bütün silahların mermisi dolduruldu.', (P) => { P.ammo = Math.max(P.ammo || 0, 400); P.shells = Math.max(P.shells || 0, 60); P.rifleAmmo = Math.max(P.rifleAmmo || 0, 300); }],
+    CANIM: ['CAN + ZIRH', 'Can ve zırh tamamen doldu.', (P) => { P.hp = 100; P.armor = 100; if (P.gore) { P.gore.bleed = 0; P.gore.limp = 0; } }],
+  };
+  const norm = (t) => t.trim().toLocaleUpperCase('tr-TR').replace(/İ/g, 'I').replace(/Ş/g, 'S').replace(/Ğ/g, 'G').replace(/Ü/g, 'U').replace(/Ö/g, 'O').replace(/Ç/g, 'C').replace(/\s+/g, '');
+  function tryCheat() {
+    const inp = jumpEl.querySelector('#chCheat'), c = CHEATS[norm(inp.value || '')], er = jumpEl.querySelector('#chCheatMsg');
+    if (!c) { er.style.color = '#ff5a5a'; er.textContent = 'Böyle bir kod yok.'; G.audio.fail && G.audio.fail(); return; }
+    c[2](G.player); G.hud.weapon && G.hud.weapon(); er.style.color = '#7dff9a'; er.textContent = c[0] + ' · ' + c[1]; inp.value = '';
+    G.hud.toast && G.hud.toast(c[0], c[1], 'good');
+  }
+  (G.modalWho || (G.modalWho = [])).push(() => D.open || shotOn || past.classList.contains('on') || jumpEl.style.display === 'flex' || !!document.getElementById('kirliFin') || (G.perfOpen && G.perfOpen()));
   function closeJump() { jumpEl.style.display = 'none'; G.modal = false; if (G.renderer && G.renderer.domElement.requestPointerLock) { /* oyuna tıklayınca kilitlenir */ } }
   // gizli kod: düz yazı tutulmaz, yalnız özeti (FNV-1a) karşılaştırılır; doğru girilince bu oturumda bir daha sorulmaz
   const JUMP_H = 414019563, fnv = (t) => { let x = 0x811c9dc5; for (const c of t.toUpperCase()) { x ^= c.charCodeAt(0); x = Math.imul(x, 0x01000193) >>> 0; } return x; };
@@ -943,17 +1273,26 @@ export function createStory(G) {
       <div style="font:800 22px Rajdhani,sans-serif;color:#ff9a1a;letter-spacing:1px">BÖLÜM SEÇ</div>
       <div style="opacity:.7;margin:4px 0 10px">Seçtiğin bölüm hemen başlar. İlk atlamada asıl kaydın yedeklenir; aşağıdaki düğmeyle kaldığın yere dönebilirsin.</div>
       ${CH.map(row).join('')}
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid #333">
+        <div style="font:800 16px Rajdhani,sans-serif;color:#ffd84a;letter-spacing:1px">HİLE KODU</div>
+        <div style="opacity:.6;font-size:13px;margin:2px 0 6px">SILAHLAR · MERMI · CANIM</div>
+        <div style="display:flex;gap:8px"><input id="chCheat" autocomplete="off" style="flex:1;padding:7px;background:#05070a;border:1px solid #444;color:#fff;font:700 16px Rajdhani,sans-serif;letter-spacing:2px;text-transform:uppercase">
+        <button data-act="cheat" style="padding:7px 14px;border:1px solid #ffd84a;background:#2a2408;color:#ffe9a8;font:700 15px Rajdhani,sans-serif;cursor:pointer">UYGULA</button></div>
+        <div id="chCheatMsg" style="height:18px;margin-top:5px;font-size:14px"></div>
+      </div>
       <div style="display:flex;gap:8px;margin-top:12px">
         ${hasBak ? '<button data-act="restore" style="flex:1;padding:8px;border:1px solid #19f0ff;background:#0d2530;color:#bdf6ff;font:700 15px Rajdhani,sans-serif;cursor:pointer">ASIL KAYDIMA DÖN</button>' : ''}
         <button data-act="close" style="flex:1;padding:8px;border:1px solid #555;background:#1b1d21;color:#ddd;font:700 15px Rajdhani,sans-serif;cursor:pointer">KAPAT (F8)</button>
       </div></div>`;
     jumpEl.style.display = 'flex'; G.modal = true; if (document.exitPointerLock) document.exitPointerLock();
+    const ci = jumpEl.querySelector('#chCheat'); ci.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') tryCheat(); if (e.key === 'Escape') closeJump(); }); ci.addEventListener('keyup', (e) => e.stopPropagation());
   }
   jumpEl.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.i != null) jumpTo(+b.dataset.i);
     else if (b.dataset.act === 'close') closeJump();
     else if (b.dataset.act === 'code') tryCode();
+    else if (b.dataset.act === 'cheat') tryCheat();
     else if (b.dataset.act === 'restore') { localStorage.setItem(SAVE, localStorage.getItem(BAK)); localStorage.removeItem(BAK); location.reload(); }
   });
   addEventListener('keydown', (e) => { if (e.code !== 'F8') return; e.preventDefault(); if (jumpEl.style.display === 'flex') closeJump(); else openJump(); });

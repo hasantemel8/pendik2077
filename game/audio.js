@@ -185,11 +185,28 @@ export function createAudio(G) {
     // kurşun duvara/betona: kısa çat + toz, bazen sekme vızıltısı
     bulletHit(p, metal) { const d = dist(p); if (d < 0.02) return; noise(0.035, metal ? 3800 : 1900, 1.2, 0.55 * d, 'bandpass', sfx, 0.03); noise(0.09, 420, 0.8, 0.35 * d, 'lowpass', sfx, 0.08);
       if (Math.random() < (metal ? 0.6 : 0.22)) { const f0 = 2600 + Math.random() * 1800; tone(f0, 0.32, 0.06 * d, 'sine', 0.45, sfx, 0.02); noise(0.25, f0, 6, 0.08 * d, 'bandpass', sfx, 0.25, 0.02); } },
-    flesh(p) { const d = dist(p); noise(0.08, 500, 1, 0.45 * d, 'lowpass'); },
+    flesh(p) { const d = dist(p); noise(0.08, 500, 1, 0.45 * d, 'lowpass'); noise(0.05, 1100, 1.4, 0.25 * d, 'bandpass', sfx, 0.04); },
+    // oyuncuya isabet geri bildirimi: tok "tık" (bip değil); öldürmede altına derin bir vuruş
+    hitConfirm(kill = false, head = false) { noise(0.025, head ? 5200 : 3600, 2.2, 0.16, 'bandpass', sfx, 0.02); tone(head ? 1900 : 1250, 0.035, 0.05, 'triangle', 0.7);
+      if (kill) { noise(0.16, 160, 0.9, 0.32, 'lowpass', sfx, 0.14, 0.03); tone(95, 0.18, 0.12, 'sine', 0.5, sfx, 0.03); } },
     glass(p) { const d = dist(p); noise(0.4, 6000, 0.6, 0.35 * d, 'highpass', sfx, 0.35); for (let i = 0; i < 6; i++) tone(3000 + Math.random() * 4000, 0.08, 0.03 * d, 'sine', 0.9, sfx, i * 0.03); },
     pop(p) { const d = dist(p); noise(0.12, 400, 0.6, 0.9 * d, 'lowpass'); noise(1.2, 3000, 0.5, 0.15 * d, 'highpass', sfx, 1.1, 0.05); },
     ping(p) { const d = dist(p); tone(2200 + Math.random() * 1500, 0.12, 0.1 * d, 'triangle', 0.7); noise(0.05, 3500, 1, 0.15 * d); },
-    whiz() { noise(0.14, 4200, 1.5, 0.3, 'bandpass', sfx, 0.12); tone(2600 + Math.random() * 900, 0.1, 0.05, 'sine', -0.5); },
+    // yakından geçen kurşun: geçtiği taraftan (sağ/sol) gelen, frekansı düşen "vızz" + çok yakınsa ses duvarı çatlaması
+    whiz(at, miss = 1) {
+      if (!ok()) return; _nb = _nb || noiseBuf(1.5);
+      let pan = (Math.random() - 0.5) * 0.6;
+      if (at && G.camera) { const c = G.camera, f = c.getWorldDirection(new c.position.constructor()), r = { x: -f.z, z: f.x }, dx = at.x - c.position.x, dz = at.z - c.position.z, l = Math.hypot(dx, dz) || 1; pan = Math.max(-1, Math.min(1, -(dx * r.x + dz * r.z) / l * 1.4)); }
+      const near = Math.max(0, Math.min(1, 1.3 - miss / 2)), t = ctx.currentTime, P = ctx.createStereoPanner ? ctx.createStereoPanner() : null; if (P) { P.pan.value = pan; P.connect(sfx); }
+      const out = P || sfx, s = ctx.createBufferSource(); s.buffer = _nb; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 4; f.frequency.setValueAtTime(5200, t); f.frequency.exponentialRampToValueAtTime(1500, t + 0.2);
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.32 + near * 0.3, t + 0.05); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + 0.26);
+      if (near > 0.5) noise(0.012, 6000, 0.8, 0.35 * near, 'highpass', out, 0.01);   // "çat": ses hızını aşan mermi
+    },
+    // ayak dibine düşen kurşun: toprak/asfalt "pof"
+    groundHit(p) { const d = dist(p); noise(0.05, 900, 1, 0.4 * d, 'bandpass', sfx, 0.04); noise(0.12, 260, 0.8, 0.25 * d, 'lowpass', sfx, 0.1); },
+    // kasa kırılması: tahta çatırtısı
+    woodBreak(p) { const d = dist(p); for (let i = 0; i < 5; i++) noise(0.06, 700 + Math.random() * 900, 2, 0.5 * d, 'bandpass', sfx, 0.05, i * 0.04 + Math.random() * 0.02); noise(0.3, 220, 0.7, 0.4 * d, 'lowpass', sfx, 0.25); },
     reload() { noise(0.06, 2500, 3, 0.2); noise(0.06, 1500, 3, 0.25, 'bandpass', sfx, 0.06, 0.18); },
     punch(p, v = 1) { const k = (p ? dist(p) : 1) * v; tone(110, 0.12, 0.6 * k, 'sine', 0.5); noise(0.08, 600, 1, 0.5 * k); },
     swing(p) { noise(0.15, 2500, 1.5, 0.12 * (p ? dist(p) : 1)); },

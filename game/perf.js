@@ -45,6 +45,7 @@ export function createPerf(G, { renderer, bloom, moon, setDPR }) {
     el.querySelector('[data-auto]').addEventListener('change', (e) => { auto = e.target.checked; localStorage.setItem('pendik.auto', auto ? '1' : '0'); });
   }
   let auto = localStorage.getItem('pendik.auto') !== '0';
+  G.perfOpen = () => el.style.display !== 'none';
   const toggle = (v = el.style.display === 'none') => { el.style.display = v ? 'block' : 'none'; G.modal = v || (G.story && G.story.dialog) || false; if (v) document.exitPointerLock?.(); };
   addEventListener('keydown', (e) => { if (e.code === 'KeyO' && !e.repeat && !(G.story && G.story.dialog) && !G.clinicOpen) toggle(); });
 

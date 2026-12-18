@@ -62,7 +62,7 @@ export class Vehicle {
     this.wheelR = kind === 'ambulance' ? 0.38 : kind === 'dolmus' || kind === 'van' ? 0.36 : 0.32;
     this.beam.visible = mode !== 'parked';
     if (kind === 'car' && skin !== false) { const k = skin || randomSkin(); if (k) skinVehicle(this, k); }   // gövde çeşitliliği
-    this.doorOpen = { FL: 0, FR: 0 }; this.doorT = { FL: 0, FR: 0 };
+    this.doorOpen = { FL: 0, FR: 0, RL: 0, RR: 0 }; this.doorT = { FL: 0, FR: 0, RL: 0, RR: 0 };
     G.scene.add(this.root);
     this.skid = skids(G.scene);
     this.sync(0);
@@ -209,6 +209,8 @@ export class Vehicle {
     for (const o of offs) {
       _p.x = this.pos.x + f.x * o; _p.z = this.pos.z + f.z * o;
       const hit = this.G.world.collideCircle(_p, rad, 0.2, 1.4, true);
+      // ince direk (lamba / trafik ışığı): hızlı çarpınca devrilir, araç biraz yavaşlayıp geçer
+      if (hit && hit.box && this.G.knock && this.G.knock.hit(hit.box, { x: this.vx, z: this.vz }, Math.hypot(this.vx, this.vz))) { this.vx *= 0.8; this.vz *= 0.8; this.impact(7, -hit.nx, -hit.nz); continue; }
       if (hit) {
         this.pos.x += hit.nx * hit.depth; this.pos.z += hit.nz * hit.depth;
         const vn = this.vx * hit.nx + this.vz * hit.nz;
@@ -403,6 +405,17 @@ export class Vehicle {
     }
     this.setEdge(a.to, nxt);
   }
+  // vurulan sürücünün cesedi kapıdan asfalta düşer, araç boşalır
+  dropBody() {
+    if (this._bodyOut) return; this.doorT.FL = 1;
+        this._bodyOut = true; this.driver = null; this.mode = 'parked'; this.vx = this.vz = 0;
+        if (this.npcDriver) { (this.bodyNode || this.root).remove(this.npcDriver.root); this.npcDriver = null; }
+        const D = this.doorLocal(1), w = this.toWorld(D.x * 0.85, D.z - 0.1);
+        const p = this.G.spawnPed(w.x, w.z, { cop: this.kind === 'police' });
+        if (p) { p.yaw = this.yaw + Math.PI / 2; p.kill(false, false, new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw))); p.reviveable = false; }
+        this.G.audio.punch && this.G.audio.punch(w, 0.4);
+        this.G.later && this.G.later(1.4, () => { this.doorSlow = 0; });
+  }
   chaseCtrl(dt, target, tv) {
     const a = this.ai;
     const lead = tv ? clamp(this.pos.distanceTo(target) / 30, 0, 1.2) : 0;
@@ -493,7 +506,9 @@ export class Vehicle {
       else if (this.mode === 'traffic' && this.driver === 'npc') ctrl = this.trafficCtrl(dt);
       else if (this.mode === 'police' && this.driver === 'npc') {
         const pl = this.G.player;
-        if (this.G.wanted > 0) { ctrl = this.chaseCtrl(dt, this.copTarget(dt, pl), this.ai.sees ? pl.vehicle : null); if (this.ai.sees) this.copShoot(dt, pl); }
+        const icpt = this.G.pursuit && this.G.pursuit.targetFor(this);   // yol kesme: önden kavşağa dolaş
+        if (this.G.wanted > 0 && icpt) { this.copTarget(dt, pl); ctrl = this.chaseCtrl(dt, icpt, null); }
+        else if (this.G.wanted > 0) { ctrl = this.chaseCtrl(dt, this.copTarget(dt, pl), this.ai.sees ? pl.vehicle : null); if (this.ai.sees) this.copShoot(dt, pl); }
         else { this.mode = 'traffic'; this.sirenOn = false; this.ai.edge = null; this.ai.chaseT = 0; this.ai.sees = false; this.ai.lastSeen = null; this.ai.srch = null; }
       } else if (this.mode === 'flee' && this.driver === 'npc') ctrl = this.trafficCtrl(dt, true);   // yol ağını izleyerek kaç
       else if (this.ctrlFn) ctrl = this.ctrlFn(dt);
@@ -545,6 +560,12 @@ export class Vehicle {
       else if (this.npcDriver && cd > 95 && !this.driverDead && !(pl.seq && pl.seq.v === this)) { (this.bodyNode || this.root).remove(this.npcDriver.root); this.npcDriver = null; }
       if (this.npcDriver && this.driverDead && !this.npcDriver._slump) { this.npcDriver._slump = true; this.npcDriver.root.rotation.z = -0.55; this.npcDriver.root.position.y -= 0.12; }
       if (this.npcDriver && cd < 70 && !this.npcDriver._slump) this.npcDriver.update(dt); }
+    // vurulan sürücü: araç durunca kapısı açılır, ceset asfalta yığılır; araç boşalır (binerken ceset fırlatılmaz)
+    if (this.driverDead && this.driver === 'npc' && !this._bodyOut && this.speed < 1.2 && !(this.G.player.seq && this.G.player.seq.v === this)) {
+      this._dropT = (this._dropT || 0) + dt;
+      if (this._dropT > 0.9 && !this.doorT.FL) { this.doorT.FL = 1; this.doorSlow = 1.2; this.G.audio.doorOpen && this.G.audio.doorOpen(); }
+      if (this._dropT > 1.6) this.dropBody();
+    }
     if (this.ai.hornStuck && this.hp > 0) { this.ai.hornLeft = (this.ai.hornLeft ?? 4) - dt; if (this.ai.hornLeft <= 0) this.ai.hornStuck = false; this.ai.hornT = (this.ai.hornT || 0) - dt; if (this.ai.hornT <= 0) { this.ai.hornT = 0.42; if (this.pos.distanceTo(this.G.camera.position) < 60) this.G.audio.horn(this.pos, 0.5); } }
     // egzoz: kalkışta/rölantide duman, patinajda lastik dumanı
     if (this.driver && this.hp > 0 && this.exhaust && this.pos.distanceToSquared(this.G.camera.position) < 2500) {
@@ -598,10 +619,10 @@ export class Vehicle {
     }
     if (this.steering) this.steering.rotation.z = -this.steerV * 7;
     // kapılar
-    for (const k of ['FL', 'FR']) {
+    for (const k of ['FL', 'FR', 'RL', 'RR']) {
       const d = this.doors && this.doors[k]; if (!d) continue;
       // yaylı menteşe: açarken sonda hafif sekme (menteşe stopu), kapanırken hızlanıp çarpma + küçük geri tepme
-      const tgt = this.doorT[k] ? 1 : 0, dv = this.doorV || (this.doorV = { FL: 0, FR: 0 }), slow = this.doorSlow || 0;
+      const tgt = this.doorT[k] ? 1 : 0, dv = this.doorV || (this.doorV = { FL: 0, FR: 0, RL: 0, RR: 0 }), slow = this.doorSlow || 0;
       const kS = slow ? 18 * slow / 3 : tgt ? 46 : 70, cS = slow ? 2 * Math.sqrt(kS) * 1.05 : tgt ? 7.5 : 9;
       const nS = Math.min(12, Math.ceil(Math.min(dt, 0.2) / (1 / 60))), hh = Math.min(dt, 0.2) / nS;   // kare hızından bağımsız alt adımlar
       for (let it = 0; it < nS; it++) {
@@ -609,7 +630,7 @@ export class Vehicle {
         if (this.doorOpen[k] < 0) { this.doorOpen[k] = -this.doorOpen[k] * 0.15; dv[k] = -dv[k] * 0.12; }   // çarpıp oturur
         if (this.doorOpen[k] > 1.06) { this.doorOpen[k] = 1.06; dv[k] = -Math.abs(dv[k]) * 0.35; }   // menteşe stopu
       }
-      d.rotation.y = d.userData.r0 + (k === 'FL' ? -1 : 1) * 1.12 * this.doorOpen[k];   // menteşe ön kenarda: dışa doğru aç
+      d.rotation.y = d.userData.r0 + (k === 'FL' || k === 'RL' ? -1 : 1) * 1.12 * this.doorOpen[k];   // menteşe ön kenarda: dışa doğru aç
     }
     if (this.siren) {
       const t = performance.now() / 1000, on = this.sirenOn && this.hp > 0;

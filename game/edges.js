@@ -50,7 +50,7 @@ export function buildEdges(G, scene) {
     const thinX = b.x1 - b.x0 < b.z1 - b.z0;
     // iç yüz (oynanan alana bakan taraf): x-ince kutular için merkeze doğru; z-ince kutular için tepe bölgesine (kuzeye) ya da şehre doğru
     const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
-    const inX = thinX ? (cx > 0 ? -1 : 1) : 0, inZ = thinX ? 0 : (cz < -900 ? 1 : -1);
+    const inX = thinX ? (cx > 0 ? -1 : 1) : 0, inZ = thinX ? 0 : (b.inZ || (cz < -900 ? 1 : -1));
     const a0 = thinX ? b.z0 : b.x0, a1 = thinX ? b.z1 : b.x1;
     const face = thinX ? (inX < 0 ? b.x0 : b.x1) : (inZ < 0 ? b.z0 : b.z1);
     let t = a0;

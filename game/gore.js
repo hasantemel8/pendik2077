@@ -3,6 +3,7 @@
 // cam çatlağı, lastik patlaması, motor/depo isabeti, sürücünün vurulması.
 import * as THREE from 'three';
 import { bulletHole } from './cardamage.js';
+import { createGlass } from './glass.js';
 
 const R = Math.random;
 const UP = new THREE.Vector3(0, 1, 0);
@@ -37,6 +38,7 @@ export function createGore(G) {
   const fx = G.fx, scene = G.scene;
   const bloodM = new THREE.MeshStandardMaterial({ map: splatTex(), transparent: true, depthWrite: false, roughness: 0.15, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, color: 0xffffff });
   const splatG = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  const glassSys = createGlass(G, scene);
   const decals = []; const MAXD = 90;
   const pools = [];
   const flesh = new THREE.MeshStandardMaterial({ color: 0x7a0f12, roughness: 0.35, metalness: 0 });
@@ -176,6 +178,7 @@ export function createGore(G) {
     chunks.push({ m, v, w: new THREE.Vector3((R() - 0.5) * 16, (R() - 0.5) * 16, (R() - 0.5) * 16), t: 0, rest: false, trail: kind !== 'bit' ? 1.5 : 0.4, r: kind === 'leg' ? 0.08 : kind === 'head' ? 0.11 : 0.04 });
   }
   function sever(p, part, dir) {
+    if (p.noGore) return false;   // hikâye karakteri (ör. finalde Tunç): konuşması bitene kadar parçalanmaz
     const g = ensure(p); if (g.cut[part] || part === 'torso') return false;
     const P = PARTS[part], b = p.h.bone(P.bone); if (!b) return false;
     g.cut[part] = true;
@@ -223,6 +226,7 @@ export function createGore(G) {
       if (part === 'legL' || part === 'legR') g.limp = 1;
       const wasDead = p.dead;
       if (!wasDead) {
+        p._hitPart = part; p._hitW = w.id; p._hitClose = close;   // isabet tepkisi bölgeye göre
         p.hit(pdmg * MULT[part], G.player.pos, byPlayer, dir);
         if (part === 'head' && p.dead) G.hud.toast && G.stats && (G.stats.heads = (G.stats.heads || 0) + 1);
       }
@@ -268,23 +272,7 @@ export function createGore(G) {
       if (tire) zone = 'tire'; else if (!glass && L.z > len * 0.3 && ly < 1.2) zone = 'engine'; else if (!glass && L.z < -len * 0.25 && ly < 0.9) zone = 'tank';
       const body = v.bodyNode || v.root;
       if (zone !== 'tire' && zone !== 'glass') { bulletHole(v, h, nWorld, w); v.bulletMark && v.bulletMark(h.point, d); }
-      if (zone === 'glass') {
-        const dm = new THREE.Mesh(crackG, crackM);
-        dm.position.copy(h.point).addScaledVector(nWorld, 0.006); dm.lookAt(h.point.clone().add(nWorld)); dm.rotateZ(R() * 6.28);
-        dm.scale.setScalar(0.6 + R() * 0.6);
-        scene.add(dm); body.attach(dm);
-        v._decals = (v._decals || []); v._decals.push(dm); if (v._decals.length > 30) { const x = v._decals.shift(); x.parent && x.parent.remove(x); }
-      }
-      if (zone === 'glass') {
-        // ikinci kurşunda (pompalıda ilkinde) cam tamamen kırılır: parçalar saçılır, çatlak izleri kalkar
-        const go = h.object; go.userData.hits = (go.userData.hits || 0) + (w.id === 'shotgun' ? 2 : 1);
-        if (go.userData.hits >= 2 && go.visible) {
-          go.visible = false;
-          for (let i = 0; i < 40; i++) fx.emitA({ x: h.point.x + (R() - 0.5) * 0.8, y: h.point.y + (R() - 0.5) * 0.4, z: h.point.z + (R() - 0.5) * 0.8, vx: d.x * 3 + (R() - 0.5) * 3, vy: R() * 2.5, vz: d.z * 3 + (R() - 0.5) * 3, max: 1.3, size: 0.03 + R() * 0.03, r: 1.2, g: 1.4, b: 1.6, grav: 9.8 });
-          v._decals = (v._decals || []).filter((x) => { if (x.geometry === crackG) { x.parent && x.parent.remove(x); return false; } return true; });
-          v.glassBroken = true;
-        }
-      }
+      if (zone === 'glass') glassSys.hit(v, h, nWorld, d, w);   // ön cam örümcek ağı; yan/arka cam yalnız o pencere dökülür
       if (zone === 'glass') { for (let i = 0; i < 14; i++) fx.emitA({ x: h.point.x, y: h.point.y, z: h.point.z, vx: d.x * 2 + (R() - 0.5) * 3, vy: R() * 2, vz: d.z * 2 + (R() - 0.5) * 3, max: 0.6, size: 0.03, r: 1.2, g: 1.4, b: 1.6, grav: 9 }); G.audio.glass && G.audio.glass(h.point); dmg *= 0.3;
         // sürücü koltuğu yakınından geçen kurşun sürücüyü vurur
         if (v.driver === 'npc' && v.mode !== 'parked') { const s = v.seatLocal(); const pl = v.toLocal(h.point.clone().addScaledVector(d, 0.6)); if (Math.hypot(pl.x - s.x, pl.z - s.z) < 0.7 && R() < 0.7) gore.killDriver(v, d); } }
@@ -332,6 +320,7 @@ export function createGore(G) {
       G.onDriverShot && G.onDriverShot(v);
     },
     update(dt) {
+      glassSys.update(dt);
       for (const c of chunks) {
         c.t += dt;
         if (!c.rest) {
@@ -364,7 +353,7 @@ export function createGore(G) {
     // yaşayan yaralı: kan damlası izi
     bleedStep(p, dt) {
       const g = p.gore; if (!g || g.bleed <= 0) return;
-      if (R() < dt * 4 * g.bleed) { fx.emitN({ x: p.pos.x + (R() - 0.5) * 0.3, y: 1, z: p.pos.z + (R() - 0.5) * 0.3, vx: 0, vy: 0, vz: 0, max: 0.4, size: 0.04, r: 0.45, g: 0.01, b: 0.02, grav: 9.8 }); if (R() < 0.35) splat(p.pos.x, p.pos.z, 0.08 + R() * 0.1); }
+      if (R() < dt * 4 * g.bleed) { const lying = p.dead || p.downed || (p.h && p.h.anim === 'Dead'); fx.emitN({ x: p.pos.x + (R() - 0.5) * (lying ? 0.8 : 0.3), y: lying ? 0.22 : 1, z: p.pos.z + (R() - 0.5) * 0.3, vx: 0, vy: 0, vz: 0, max: 0.4, size: 0.04, r: 0.45, g: 0.01, b: 0.02, grav: 9.8 }); if (R() < 0.35) splat(p.pos.x, p.pos.z, 0.08 + R() * 0.1); }
       if (g.cut.armL || g.cut.armR) { p.hp -= dt * 4; if (p.hp <= 0) p.kill(false, true); }
     },
   };
