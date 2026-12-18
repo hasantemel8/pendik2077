@@ -347,6 +347,10 @@
   "f": "deniz_b1dae918.mp3",
   "who": "deniz"
  },
+ "Ah… omzum…": {
+  "f": "deniz_e18b82b5.mp3",
+  "who": "deniz"
+ },
  "Göğsümden… geçti… ben doktorum, biliyorum… çok vaktim yok…": {
   "f": "deniz_1fc3f1cb.mp3",
   "who": "deniz"
@@ -619,8 +623,12 @@
   "f": "tunc_a5a2d187.mp3",
   "who": "tunc"
  },
- "İkimiz de… aynı anda… çektik… Ne komik…": {
-  "f": "tunc_5565ed76.mp3",
+ "Bu Ozan'dan selam abi. Kalk. Yerde ölen adam olma.": {
+  "f": "tunc_4c511a62.mp3",
+  "who": "tunc"
+ },
+ "Son mermim… sana kalmıştı abi… Öldü sandın, değil mi…": {
+  "f": "tunc_5b2a0a41.mp3",
   "who": "tunc"
  },
  "Abi… Ozan'ın defteri… o hesap… hiç tutmayacaktı zaten…": {
