@@ -212,7 +212,7 @@ export class Vehicle {
     // kalkışta patinaj (tam gaz, düşük hız): lastik bağırır, duman çıkar
     this.slip = Math.max(Math.abs(aR), Math.abs(aF) * 0.8) * (spd > 4 ? 1 : 0) + (brake > 0.8 && spd > 8 ? 0.1 : 0) + (ctrl.hb && spd > 5 ? 0.3 : 0) + (this.spinR && spd < 14 ? 0.25 + this.spinR * 0.5 : 0);
     if (this.spinR && spd < 14) this.rpm = Math.min(P.rpmMax, this.rpm + h * 9000 * this.spinR);
-    this.braking = brake > 0.05 || ctrl.hb;
+    this.braking = brake > 0.05 || ctrl.hb; this.hbOn = !!ctrl.hb;
   }
   collideWorld() {
     const s = this.spec, f = this.fwd, rad = s.wid * 0.5;

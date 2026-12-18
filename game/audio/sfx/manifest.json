@@ -267,5 +267,43 @@
    "wind_rattle_0.ogg"
   ],
   "loop": true
+ },
+ "gear_shift": {
+  "files": [
+   "gear_shift_0.ogg",
+   "gear_shift_1.ogg",
+   "gear_shift_2.ogg",
+   "gear_shift_3.ogg",
+   "gear_shift_4.ogg",
+   "gear_shift_5.ogg",
+   "gear_shift_6.ogg",
+   "gear_shift_7.ogg",
+   "gear_shift_8.ogg",
+   "gear_shift_9.ogg",
+   "gear_shift_10.ogg",
+   "gear_shift_11.ogg"
+  ],
+  "loop": false
+ },
+ "handbrake": {
+  "files": [
+   "handbrake_0.ogg"
+  ],
+  "loop": false
+ },
+ "eng_z": {
+  "files": [
+   "eng_z_0.ogg",
+   "eng_z_1.ogg",
+   "eng_z_2.ogg",
+   "eng_z_3.ogg"
+  ],
+  "loop": true
+ },
+ "eng_real": {
+  "files": [
+   "eng_real_0.ogg"
+  ],
+  "loop": true
  }
 }

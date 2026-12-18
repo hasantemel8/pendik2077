@@ -70,6 +70,7 @@ export function skinVehicle(v, name) {
     if (lampC.has(m)) return lampC.get(m);
     const c = m.clone(); if (c.emissive && !c.emissiveMap && c.emissive.getHex() === 0) { c.emissive.set(hd ? 0xfff3d8 : 0xc00000); c.emissiveIntensity = hd ? 0.55 : 0.6; }
     if (c.emissive && c.emissiveMap && tl) c.emissive.set(0xff2a1a);
+    if (tl && !c.map) { c.color.set(0x7a0806); if (c.transparent || c.opacity < 0.8) { c.opacity = Math.max(c.opacity, 0.88); } }   // saydam kırmızı cam arkasındaki krom yüzünden beyaz görünmesin
     (hd ? v.lights : v.tail).push(c); lampC.set(m, c); return c; };
   sk.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.userData.skin = true;
     if (S.glb) {   // hazır model: kendi malzemeleri kalır; yalnız gövde boyası araca özgü renge döner

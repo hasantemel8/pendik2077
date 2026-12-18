@@ -1,5 +1,6 @@
 // Tamamen sentez ses (WebAudio): şehir ambiyansı, yağmur, ayak sesi, motor/vites, lastik sesi, siren,
 // silah, çarpışma, korna, hastane monitör bipleri, radyo (synthwave + arabesk-wave).
+import { installCarAudio } from './caraudio.js';
 export function createAudio(G) {
   let ctx = null, master, comp, sfx, music, amb, ringBus = null, ringIv = null;
   let eng = null, screech = null, sirenOsc, sirenGain, rainG, humG, hospG, windG;
@@ -185,7 +186,7 @@ export function createAudio(G) {
         const f = rpm / 60 * ch[0];
         eng.o1.frequency.setTargetAtTime(f, t, 0.03); eng.o2.frequency.setTargetAtTime(f * 0.5, t, 0.03); eng.o3.frequency.setTargetAtTime(f * 0.25, t, 0.03);
         eng.ef.frequency.setTargetAtTime((350 + thr * 1400 + rpm * 0.12) * ch[1], t, 0.05);
-        eng.eg.gain.setTargetAtTime(v.hp > 0 ? (0.09 + thr * 0.11) * ch[2] : 0, t, 0.08);
+        eng.eg.gain.setTargetAtTime(v.hp > 0 ? (0.09 + thr * 0.11) * ch[2] * (A._engMul != null ? A._engMul : 1) : 0, t, 0.08);   // kayıtlı motor yüklenince sentez destek katmanına iner (caraudio.js)
         screech.gain.setTargetAtTime(Math.min(0.25, Math.max(0, (v.slip || 0) - 0.15) * 0.4), t, 0.05);
       } else { eng.eg.gain.setTargetAtTime(0, t, 0.15); screech.gain.setTargetAtTime(0, t, 0.05); }
       // ambiyans
@@ -208,8 +209,7 @@ export function createAudio(G) {
       if (pp) for (const c of G.vehicles) if (c.sirenOn && c.hp > 0) { const d = c.pos.distanceTo(pp); if (d < sd) sd = d; }
       const own = v && v.sirenOn && sd < 1.5;   // kendi aracındaysan kabin içi: daha kısık
       sirenGain.gain.setTargetAtTime(sd < 160 ? 0.07 * (1 - sd / 160) ** 1.3 * (inside ? 0.3 : 1) * (own ? 0.55 : 1) : 0, t, 0.1);
-      const wail = (v && (v.kind === 'ambulance')) ? 480 + Math.abs(Math.sin(t * 1.4)) * 380 : ((Math.floor(t * 1.5) % 2) ? 760 : 580);
-      sirenOsc.frequency.setTargetAtTime(wail, t, 0.03);
+      // perde (tür + yaklaşma etkisi) ve konum caraudio.js'de
     },
     step(inside) { const j = 0.85 + Math.random() * 0.3; noise(0.055, (inside ? 520 : 380) * j, 0.7, inside ? 0.05 : 0.055, 'lowpass'); noise(0.035, (inside ? 1500 : 1100) * j, 0.6, 0.008, 'bandpass'); },
     shot(p, v = 1, pitch = 1, kind) { const P = GUN[kind || (v > 1.2 ? 'rifle' : pitch > 1.1 ? 'smg' : 'pistol')]; if (gunDry) { const q = Object.assign({}, P); q.vc *= Math.min(1.3, v); q.vb *= Math.min(1.3, v); return gunshot(p, q); } const k = dist(p) * v; noise(0.25 / pitch, 1200 * pitch, 0.5, 1.0 * k, 'lowpass', sfx, 0.22 / pitch); },
@@ -288,13 +288,13 @@ export function createAudio(G) {
   };
   // ---------- ÖRNEK SESLER (Sonniss GDC 2026, telifsiz) ----------
   // game/audio/sfx/manifest.json → { ad: { files:[...], loop } }. Dosya yüklenene kadar sentez ses çalar.
-  const SFX = 'game/audio/sfx/', BUF = {}; let MAN = null, loading = false;
+  const SFX = 'game/audio/sfx/', BUF = {}, BUFN = {}; let MAN = null, loading = false;   // BUFN: dosya sırasıyla (motor katmanları için)
   fetch(SFX + 'manifest.json').then((r) => r.json()).then((m) => { MAN = m; }).catch(() => { MAN = {}; });
   function loadAll() {
     if (loading || !MAN || !ctx) return; loading = true;
     for (const [k, v] of Object.entries(MAN)) {
-      BUF[k] = [];
-      for (const f of v.files) fetch(SFX + f).then((r) => r.arrayBuffer()).then((ab) => ctx.decodeAudioData(ab)).then((b) => BUF[k].push(b)).catch(() => {});
+      BUF[k] = []; BUFN[k] = [];
+      v.files.forEach((f, i) => fetch(SFX + f).then((r) => r.arrayBuffer()).then((ab) => ctx.decodeAudioData(ab)).then((b) => { BUF[k].push(b); BUFN[k][i] = b; }).catch(() => {}));
     }
   }
   const has = (k) => { loadAll(); return !!(BUF[k] && BUF[k].length); };
@@ -328,6 +328,7 @@ export function createAudio(G) {
   {
     const u0 = A.update.bind(A), L = {}; let thT = 40, cafeN = null, cafeT = 0;
     const lp = (k) => L[k] || (L[k] = loopSample(k, 1e9));
+    A._lp = lp;
     A.update = (dt) => {
       u0(dt); if (!ok()) return;
       const t = ctx.currentTime, P = G.player; if (!P) return;
@@ -374,5 +375,8 @@ export function createAudio(G) {
   A.metal = (p, v = 1) => sample('metal_bang', p, 0.8 * v);
   A.shutter = (p) => sample('shutter', p, 0.55, 1, 45);
   A.barber = (p) => { sample('barber_snip', p, 0.6, 1, 20); setTimeout(() => sample('spray', p, 0.4, 1, 20), 2300); };
+  A._dist = dist;
+  // araç / dünya sesleri (motor katmanları, lastik, trafik, siren konumu, kabin, bölge ortamı)
+  installCarAudio(G, A, () => { if (ctx && !A._nbBig) A._nbBig = noiseBuf(3); loadAll(); return { ctx, sfx, amb, master, nb: A._nbBig, BUFN, eng, sirenOsc, sirenGain, tone, noise }; });
   return A;
 }

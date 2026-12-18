@@ -67,7 +67,12 @@ export function partsUpdate(v, dt) {
     // fren (az<0): kapının arka ucu öne savrulur → açılır; gaz: çarpar. Viraj: dış taraftaki kapı açılır.
     const push = -D.az * 0.09 + sd * D.ax * 0.07 + (Math.random() - 0.5) * Math.min(3, Math.abs(vf) * 0.08);
     dv[k] += push * dt * 6;
-    if (v.doorOpen[k] < 0.02 && dv[k] < 0) { dv[k] = Math.abs(dv[k]) * 0.45; if (Math.abs(vf) > 3 && Math.random() < 0.3 && v.G.audio.doorClose) v.G.audio.doorClose(); }   // kilit tutmaz, geri seker
+    if (v.doorOpen[k] < 0.02 && dv[k] < 0) {   // kilit tutmaz, geri seker
+      const hit = -dv[k]; dv[k] = hit * 0.45;
+      // ses: yalnız sert çarpmada, kapı başına en sık 1,2 sn'de bir, kapanma sesi değil hafif sac tıkırtısı (şiddete göre)
+      const now = performance.now() / 1000; D.slamT = D.slamT || {};
+      if (hit > 1.2 && now - (D.slamT[k] || -9) > 1.2) { D.slamT[k] = now; const A = v.G.audio; if (A.metal) A.metal(v.pos, Math.min(0.25, 0.05 + hit * 0.04)); }
+    }
   }
 }
 
