@@ -32,11 +32,11 @@ export function createEscMenu(G) {
       <div data-act="restart" class="em-b" style="color:#ff8a8a">Hikâyeyi baştan başlat</div>`;
     else if (tab === 'grafik') body = `
       <div style="margin:6px 0 4px;opacity:.75">Kalite ön ayarı</div>
-      <div style="display:flex;gap:8px">${[['dusuk', 'Düşük'], ['orta', 'Orta'], ['yuksek', 'Yüksek']].map(([k, n]) => `<div data-q="${k}" class="em-b" style="flex:1;text-align:center;${q === k ? 'border-color:#e30a17;background:#3a1418' : ''}">${n}</div>`).join('')}</div>
+      <div style="display:flex;gap:8px">${[['cokdusuk', 'Çok Düşük'], ['dusuk', 'Düşük'], ['orta', 'Orta'], ['yuksek', 'Yüksek']].map(([k, n]) => `<div data-q="${k}" class="em-b" style="flex:1;text-align:center;${q === k ? 'border-color:#e30a17;background:#3a1418' : ''}">${n}</div>`).join('')}</div>
       ${slider('bright', 'Parlaklık', 0.6, 1.6, 0.05, FMT.bright)}
       ${slider('fovAdd', 'Görüş alanı (FOV)', -10, 20, 1, FMT.fovAdd)}
       ${slider('rain', 'Yağmur yoğunluğu', 0, 1, 0.05, FMT.rain)}
-      <div style="opacity:.6;font-size:13px">Düşük: gölge ve bloom kapalı, en yüksek FPS. O tuşu: FPS göstergesi.</div>`;
+      <div style="opacity:.6;font-size:13px">Çok Düşük: zayıf/donan bilgisayarlar için (yarım çözünürlük, kısa görüş, az kalabalık). Düşük: gölge ve bloom kapalı. O tuşu: FPS göstergesi.</div>`;
     else if (tab === 'ses') body = `${slider('vol', 'Ana ses', 0, 1.5, 0.05, FMT.vol)}
       <div data-act="vo" class="em-b">Anlatıcı ve karakter sesleri: ${S.vo !== false ? 'açık' : 'kapalı'}</div>
       <div style="opacity:.6;font-size:13px">Anlatıcı ve telefon aramaları (Sedat, Kartal, Ece) yalnızca önemli anlarda konuşur.</div>`;

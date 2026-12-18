@@ -70,6 +70,7 @@ export function skinVehicle(v, name) {
     if (lampC.has(m)) return lampC.get(m);
     const c = m.clone(); if (c.emissive && !c.emissiveMap && c.emissive.getHex() === 0) { c.emissive.set(hd ? 0xfff3d8 : 0xc00000); c.emissiveIntensity = hd ? 0.55 : 0.6; }
     if (c.emissive && c.emissiveMap && tl) c.emissive.set(0xff2a1a);
+    if (tl && c.emissive) { c.emissive.set(0xff0000); c.toneMapped = false; }   // saf kırmızı: tonlama parlak kırmızıyı turuncuya kaydırıyor
     if (tl && !c.map) { c.color.set(0x7a0806); if (c.transparent || c.opacity < 0.8) { c.opacity = Math.max(c.opacity, 0.88); } }   // saydam kırmızı cam arkasındaki krom yüzünden beyaz görünmesin
     (hd ? v.lights : v.tail).push(c); lampC.set(m, c); return c; };
   sk.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.userData.skin = true;
@@ -91,6 +92,20 @@ export function skinVehicle(v, name) {
     v.brand = S.brand; v.model = S.model; v.brandMark = S.brand[0]; v.brandName = S.brand + ' ' + S.model;
   }
   v.root.add(sk); v.root.updateMatrixWorld(true); if (v.bodyNode) v.bodyNode.attach(sk);
+  // önden arkaya uzanan tek far mesh'i (ör. klasik): arkadaki üçgenler stop lambasıdır → ayrı kırmızı stop mesh'i
+  if (S.glb) { const inv = new THREE.Matrix4().copy(v.root.matrixWorld).invert(), splits = [];
+    sk.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || !v.lights.includes(o.material)) return;
+      const bb = new THREE.Box3().setFromObject(o).applyMatrix4(inv); if (!(bb.min.z < -1 && bb.max.z > 1)) return; splits.push(o); });
+    for (const o of splits) {
+      const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(), pos = g.attributes.position, M = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld), p = new THREE.Vector3();
+      const keep = [], rear = [];
+      for (let t = 0; t < pos.count; t += 3) { let z = 0; for (let k = 0; k < 3; k++) z += p.fromBufferAttribute(pos, t + k).applyMatrix4(M).z; (z / 3 < 0 ? rear : keep).push(t); }
+      if (!rear.length) continue;
+      const pick = (list) => { const ng = new THREE.BufferGeometry(); for (const [nm, a] of Object.entries(g.attributes)) { const arr = new a.array.constructor(list.length * 3 * a.itemSize); list.forEach((t, i) => arr.set(a.array.subarray(t * a.itemSize, (t + 3) * a.itemSize), i * 3 * a.itemSize)); ng.setAttribute(nm, new THREE.BufferAttribute(arr, a.itemSize, a.normalized)); } ng.computeBoundingSphere(); return ng; };
+      o.geometry = pick(keep);
+      const tm = new THREE.MeshStandardMaterial({ name: 'tail', color: 0x7a0806, roughness: 0.25, metalness: 0.1, emissive: 0xff0000, emissiveIntensity: 1.3, toneMapped: false });
+      const r = new THREE.Mesh(pick(rear), tm); r.position.copy(o.position); r.quaternion.copy(o.quaternion); r.scale.copy(o.scale); r.userData.skin = true; o.parent.add(r); v.tail.push(tm);
+    } }
   // tekerlekler gövdenin kesik yuvalarına
   const hubs = v.hubs || {}, f = S.flip ? -S.r0 : S.f, r = S.flip ? -S.f : S.r0;
   v.hub0 = Object.fromEntries(Object.entries(hubs).map(([k, hb]) => [k, hb.position.clone()]));

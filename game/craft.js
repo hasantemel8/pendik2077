@@ -579,28 +579,40 @@ export function createCrafts(G) {
   function moto(c, dt, K) {
     if (c.fallen) return motoSlide(c, dt);
     const m = 230, v = c.speed, wet = G.wetK > 0.3, mu = wet ? 0.72 : 1.0;
-    const thr = K.w ? 1 : 0, front = K.s && v > 0.3 ? 1 : 0, rear = K.up && v > 0.3 ? 1 : 0;
+    const thrK = K.w ? 1 : 0, front = K.s && v > 0.3 ? 1 : 0, rear = K.up && v > 0.3 ? 1 : 0;
     c.brk = damp(c.brk || 0, front, 22, dt);   // fren anında tutar
-    const Fdrive = thr * Math.min(4200, 70000 / Math.max(Math.abs(v), 1));
+    // gaz kademeli açılır/kapanır (tuşta bile ani tekme yok)
+    c.thrS = damp(c.thrS || 0, thrK, thrK > (c.thrS || 0) ? 4.5 : 10, dt); const thr = c.thrS;
+    const lean0 = c.lean || 0, sp0 = Math.abs(v);
+    // çekiş sınırı: arka lastik ~0,85 g (ıslakta daha az), yatıkken tutunmanın bir kısmı viraja gider
+    const Ftrac = m * g * 0.85 * mu * (1 - Math.min(0.6, Math.abs(Math.sin(lean0)) * 0.9));
+    const Fdrive = thr * Math.min(Ftrac, 70000 / Math.max(sp0, 1));
     const Fdrag = 0.5 * RHO * 0.62 * v * Math.abs(v) + 0.018 * m * g * Math.sign(v);
     let a = (Fdrive - Fdrag) / m;
-    if (!thr && Math.abs(v) > 1) a -= Math.sign(v) * (2.6 + Math.abs(v) * 0.07);   // motor freni (gaz bırakınca belirgin yavaşlar)
-    if (v > 0.3) a -= c.brk * (wet ? 12.5 : 15.5) * mu + rear * 6.5 * mu;   // ABS: ıslakta biraz daha uzun durur, kilitlenmez
+    if (thr < 0.1 && Math.abs(v) > 1) a -= Math.sign(v) * (1.8 + Math.abs(v) * 0.05) * (1 - thr * 8);   // motor freni
+    if (v > 0.3) a -= c.brk * (wet ? 12.5 : 15.5) * mu * (1 - Math.abs(Math.sin(lean0)) * 0.5) + rear * 6.5 * mu;   // ABS; yatıkken fren biraz az tutar
     else if (K.s) a = Math.max(a - 2.5, (-2.2 - v) * 2);                                // geri it (yavaş)
     let ns = v + a * dt; if (v > 0 && ns < 0 && !K.s) ns = 0; if (v > 0.3 && ns < 0 && K.s && c.brk > 0.5) ns = 0;
-    c.speed = ns; if (!thr && !K.s && Math.abs(c.speed) < 0.2) c.speed = 0;
-    // direksiyon: hız arttıkça sınırlı; frenle ağırlık öne geçer, ön lastik daha çok tutar → daha keskin dönüş
+    c.speed = ns; if (thr < 0.05 && !K.s && Math.abs(c.speed) < 0.2) c.speed = 0;
     const steerIn = (K.a ? 1 : 0) - (K.d ? 1 : 0), sp = Math.abs(c.speed);
-    const dmax = 0.55 / (1 + sp * 0.11) * (1 + c.brk * 0.9 + rear * 0.5);
-    c.steer = damp(c.steer, steerIn * dmax, 7 + c.brk * 4, dt);
-    let yr = c.speed * Math.tan(c.steer) / 1.43;
+    // düşük hız: gidonla (park, manevra). Hız arttıkça: önce yatar, dönüşü yatış belirler (yr = g·tan(yatış)/v)
+    const dmax = 0.6 / (1 + sp * 0.12) * (1 + c.brk * 0.6);
+    c.steer = damp(c.steer, steerIn * dmax, 8, dt);
+    const yrK = c.speed * Math.tan(c.steer) / 1.43;
+    const leanMax = Math.min(0.82, Math.atan(mu * 1.05)) * (1 - c.brk * 0.3);      // kuru ~46°, ıslak ~37°
+    const leanWant = steerIn * leanMax * clamp((sp - 2) / 9, 0, 1) * Math.sign(c.speed || 1);
+    c.lean = damp(lean0, leanWant, steerIn ? 3.2 + 1.5 / (1 + sp * 0.08) : 4.5, dt);  // yatışa giriş birkaç onda bir saniye sürer; bırakınca toparlanır
+    const yrL = sp > 0.5 ? g * Math.tan(c.lean) / c.speed * Math.sign(c.speed) * Math.sign(c.speed) : 0;
+    const w = clamp((sp - 3) / 6, 0, 1);
+    let yr = yrK * (1 - w) + yrL * w;
     if (rear && sp > 4) yr += steerIn * Math.min(1.1, sp * 0.06);                       // arka fren kaydırma (drift)
     const grip = mu * g * (1 + c.brk * 0.15), lat = Math.abs(c.speed * yr);
-    // ABS + çekiş kontrolü: frende kayıp düşme yok; tutunma sınırında dönüş yumuşakça kısılır
-    if (lat > grip) yr *= grip / lat;
+    if (lat > grip * 1.1) yr *= grip * 1.1 / lat;
     c.yaw += yr * dt;
-    c.roll = damp(c.roll, -Math.atan(c.speed * yr / g), 6, dt);
-    c.pitch = damp(c.pitch, c.brk * 0.05 * Math.min(1, sp / 8) - thr * 0.02 * Math.max(0, 1 - sp / 12), 8, dt);   // fren dalışı / kalkış
+    c.roll = damp(c.roll, -Math.atan(c.speed * yr / g), 10, dt);
+    // fren dalışı / kalkışta ön hafifler (sert gazda küçük şaha kalkma)
+    const lift = Math.max(0, a - 5) * 0.012 * Math.max(0, 1 - sp / 16);
+    c.pitch = damp(c.pitch, c.brk * 0.05 * Math.min(1, sp / 8) - thr * 0.015 * Math.max(0, 1 - sp / 12) - Math.min(0.12, lift), 7, dt);
     const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw);
     // alt adımlı hareket + çarpışma (gövde merkezi ve ön tekerlek)
     c.lastX = c.pos.x; c.lastZ = c.pos.z;
@@ -617,8 +629,16 @@ export function createCrafts(G) {
     let impact = sp;
     if (hit && !carHit) { const mv = new THREE.Vector3(c.pos.x - c.lastX, 0, c.pos.z - c.lastZ); const want = new THREE.Vector3(fx, 0, fz).multiplyScalar(dist); const lost = want.clone().sub(mv); impact = lost.length() / Math.max(dt, 1e-3); }
     if (carHit) { const rv = new THREE.Vector3(fx * c.speed - (carHit.vx || 0), 0, fz * c.speed - (carHit.vz || 0)); impact = rv.length(); }
-    if (c.graceT > 0) c.graceT -= dt;
-    if ((hit || carHit) && (impact < 12 || c.graceT > 0) && c.rider) { c.speed *= hit ? 0.75 : 0.5; c.yaw += (Math.random() - 0.5) * 0.06; G.shake && G.shake(0.12); hit = false; carHit = null; }
+    if (c.graceT > 0) c.graceT -= dt; if (c.wallT > 0) c.wallT -= dt;
+    if ((hit || carHit) && (impact < 12 || c.graceT > 0) && c.rider) {
+      if (hit && !carHit) {   // sıyırma: duvar boyunca kay, yönünü duvara paralel toparla (yapışıp kalmasın)
+        const mvx = c.pos.x - c.lastX, mvz = c.pos.z - c.lastZ, ml = Math.hypot(mvx, mvz), ratio = Math.abs(dist) > 1e-4 ? clamp(ml / Math.abs(dist), 0, 1) : 0;
+        const fresh = (c.wallT || 0) <= 0; c.wallT = 0.2;   // ilk temas: darbe kaybı; süren sürtünme: zamana bağlı hafif yavaşlama
+        if (fresh) c.speed *= 0.55 + 0.42 * ratio; else c.speed -= Math.sign(c.speed) * Math.min(Math.abs(c.speed), (2 + 7 * (1 - ratio)) * dt);
+        if (ml > 1e-3 && c.speed > 1) { let dy = Math.atan2(mvx, mvz) - c.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); c.yaw += clamp(dy, -0.5, 0.5) * 0.6; }
+        c.lean = (c.lean || 0) * 0.6;
+      } else c.speed *= 0.5;
+      G.shake && G.shake(0.1); hit = false; carHit = null; }
     if ((hit || carHit) && impact >= 12 && c.rider) {
       if (carHit) { carHit.damage && carHit.damage(sp * 0.5, true); carHit.vx += fx * sp * 0.08; carHit.vz += fz * sp * 0.08; }
       return motoFall(c, carHit ? 'over' : 'wall', new THREE.Vector3(fx, 0, fz).multiplyScalar(c.speed));

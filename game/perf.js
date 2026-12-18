@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { HOSP } from './interior.js';
 
 const PRESETS = {
+  cokdusuk: { name: 'Çok Düşük (zayıf bilgisayar)', dpr: 0.5, shadow: 0, bloom: false, rain: 0.15, veh: 75, ped: 45, props: 60, lite: true, far: 650, dens: 0.55 },
   dusuk:  { name: 'Düşük',  dpr: 0.75, shadow: 0,    bloom: false, rain: 0.35, veh: 120, ped: 70,  props: 90 },
   orta:   { name: 'Orta',   dpr: 1.0,  shadow: 1024, bloom: true,  rain: 0.7,  veh: 170, ped: 100, props: 150 },
   yuksek: { name: 'Yüksek', dpr: 1.5,  shadow: 2048, bloom: true,  rain: 1.0,  veh: 260, ped: 150, props: 220 },
@@ -31,6 +32,11 @@ export function createPerf(G, { renderer, bloom, moon, setDPR }) {
     moon.castShadow = sh;
     if (sh && moon.shadow.mapSize.x !== q.shadow) { moon.shadow.mapSize.set(q.shadow, q.shadow); if (moon.shadow.map) { moon.shadow.map.dispose(); moon.shadow.map = null; } }
     G.rainDensity = q.rain;
+    // Çok Düşük: görüş mesafesi kısa, trafik/yaya az; elle seçilince son işlem de atlanır (otomatik inişte atlanmaz: shader yeniden derlenip donmasın)
+    if (G.camera) { G.camera.far = q.far || 5000; G.camera.updateProjectionMatrix(); }
+    G.setDensity && G.setDensity(q.dens || 1);
+    const lite = !!q.lite && !byAuto;
+    if (!!G.lite !== lite) { G.lite = lite; if (!silent && G.hud) G.hud.toast('GRAFİK', 'Görüntü işleme değişti: bir kereliğine birkaç saniye takılabilir.', ''); }
     render();
     if (!silent) G.hud && G.hud.toast('GRAFİK', `Kalite: ${q.name}`, 'good');
   }
@@ -64,7 +70,8 @@ export function createPerf(G, { renderer, bloom, moon, setDPR }) {
         const f = el.querySelector('[data-fps]'); if (f) f.textContent = Math.round(fps);
         if (auto && G.started && !G.modal) {
           slow = fps < 32 ? slow + 1 : 0;
-          if (slow >= 2 && key !== 'dusuk') { slow = 0; apply(key === 'yuksek' ? 'orta' : 'dusuk', true, true); G.hud.toast('GRAFİK', `FPS düştü (${Math.round(fps)}) → kalite ${q.name}. O tuşu ile değiştir.`); }
+          if (key === 'dusuk') slow = fps < 22 ? slow : 0;   // Düşük'te de çok yavaşsa Çok Düşük'e in
+          if (slow >= 2 && key !== 'cokdusuk') { slow = 0; apply(key === 'yuksek' ? 'orta' : key === 'orta' ? 'dusuk' : 'cokdusuk', true, true); G.hud.toast('GRAFİK', `FPS düştü (${Math.round(fps)}) → kalite ${q.name}. O tuşu ile değiştir.`); }
         }
       }
       if ((t -= dt) > 0) return; t = 0.25;

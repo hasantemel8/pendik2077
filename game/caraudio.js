@@ -37,8 +37,17 @@ export function installCarAudio(G, A, X) {
     // --- lastik: yuvarlanma, ıslak cızırtı, kayma tonu, fren ötmesi
     const roll = (() => { const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 300; const g = ctx.createGain(); g.gain.value = 0; s.connect(f); f.connect(g); g.connect(sfx); s.start(); return { f, g }; })();
     const wet = (() => { const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true; s.playbackRate.value = 1.3; const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2500; const g = ctx.createGain(); g.gain.value = 0; s.connect(f); f.connect(g); g.connect(sfx); s.start(); return { g }; })();
-    const squeal = (() => { const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = 900; const lfo = ctx.createOscillator(); lfo.frequency.value = 7; const lg = ctx.createGain(); lg.gain.value = 35; lfo.connect(lg); lg.connect(o.frequency); const g = ctx.createGain(); g.gain.value = 0; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1000; f.Q.value = 2; o.connect(f); f.connect(g); g.connect(sfx); o.start(); lfo.start(); return { o, g }; })();
-    const skidN = (() => { const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = 6; const g = ctx.createGain(); g.gain.value = 0; s.connect(f); f.connect(g); g.connect(sfx); s.start(); return { f, g }; })();
+    // kayma: tiz ıslık değil, alçak ve yumuşak lastik ciyaklaması. Gürültü → iki geniş bant (650/1050 Hz) → tizleri kesen süzgeç;
+    // perde ve şiddet yavaşça dalgalanır (gerçek lastik "titreşir"), keskin tepe yok
+    const skid = (() => { const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true;
+      const b1 = ctx.createBiquadFilter(); b1.type = 'bandpass'; b1.frequency.value = 650; b1.Q.value = 2.2;
+      const b2 = ctx.createBiquadFilter(); b2.type = 'bandpass'; b2.frequency.value = 1050; b2.Q.value = 2.6;
+      const g1 = ctx.createGain(); g1.gain.value = 1; const g2 = ctx.createGain(); g2.gain.value = 0.55;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800; lp.Q.value = 0.5;
+      const am = ctx.createGain(); am.gain.value = 1; const lfo = ctx.createOscillator(); lfo.frequency.value = 5.5; const lg = ctx.createGain(); lg.gain.value = 0.22; lfo.connect(lg); lg.connect(am.gain);
+      const g = ctx.createGain(); g.gain.value = 0;
+      s.connect(b1); s.connect(b2); b1.connect(g1); b2.connect(g2); g1.connect(lp); g2.connect(lp); lp.connect(am); am.connect(g); g.connect(sfx); s.start(); lfo.start();
+      return { g, b1, b2, lp, lfo }; })();
     const brake = (() => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = 2900; const g = ctx.createGain(); g.gain.value = 0; o.connect(g); g.connect(sfx); o.start(); return { o, g }; })();
     const turbo = (() => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = 2500; const g = ctx.createGain(); g.gain.value = 0; o.connect(g); g.connect(sfx); o.start(); return { o, g }; })();
     const hiss = (() => { const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true; const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 4000; const g = ctx.createGain(); g.gain.value = 0; s.connect(f); f.connect(g); g.connect(sfx); s.start(); return { g }; })();
@@ -56,7 +65,7 @@ export function installCarAudio(G, A, X) {
     // --- bölge ortamı: makine uğultusu (sanayi), cırcır (gece), D-100 trafik uğultusu
     const hum = (() => { const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true; s.playbackRate.value = 0.5; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 140; const o = ctx.createOscillator(); o.frequency.value = 50; const og = ctx.createGain(); og.gain.value = 0.3; o.connect(og); const g = ctx.createGain(); g.gain.value = 0; s.connect(f); f.connect(g); og.connect(g); g.connect(world); s.start(); o.start(); return { g }; })();
     const road = (() => { const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true; s.playbackRate.value = 0.8; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420; f.Q.value = 0.4; const g = ctx.createGain(); g.gain.value = 0; s.connect(f); f.connect(g); g.connect(world); s.start(); return { g }; })();
-    B = { world, cab, cabG, engOut, engLP, mix, on, off, layer, layers: null, real: null, roll, wet, squeal, skidN, brake, turbo, hiss, voices, sirenPan, hum, road, ctx, sfx };
+    B = { world, cab, cabG, engOut, engLP, mix, on, off, layer, layers: null, real: null, roll, wet, skid, brake, turbo, hiss, voices, sirenPan, hum, road, ctx, sfx };
   }
 
   // kayıtlı motor katmanları hazır olunca bağlanır (dosyalar ağdan gelir)
@@ -110,7 +119,7 @@ export function installCarAudio(G, A, X) {
     B.engLP.frequency.setTargetAtTime(pov ? 2400 : 18000, t, 0.12);   // içeriden motor: tizler kesik, alt frekans baskın
 
     // ===== oyuncu motoru =====
-    const layersOk = ensureLayers(); A._engMul = layersOk ? 0.3 : 1;
+    A._skidNew = true; const layersOk = ensureLayers(); A._engMul = layersOk ? 0.3 : 1;
     if (v && v.kind !== 'moto' && v.hp > 0 && layersOk) {
       const Pp = v.P || {}, rmax = Pp.rpmMax || 6500, rpm = clamp(v.rpm || 900, 600, rmax * 1.02), thr = clamp(v.throttle || 0, 0, 1);
       const shifting = (v.shiftT || 0) > 0;
@@ -156,13 +165,15 @@ export function installCarAudio(G, A, X) {
       B.roll.f.frequency.setTargetAtTime(200 + spd * 22, t, 0.1); B.roll.g.gain.setTargetAtTime(Math.min(0.09, spd * 0.004) * (pov ? 0.7 : 1), t, 0.1);
       B.wet.g.gain.setTargetAtTime(Math.min(0.08, spd * 0.003) * wk, t, 0.15);
       const sk = clamp((slip - 0.18) * 1.6, 0, 1) * (spd > 3 ? 1 : 0);
-      B.squeal.g.gain.setTargetAtTime(sk * 0.07, t, 0.04); B.squeal.o.frequency.setTargetAtTime(780 + spd * 6 + sk * 160, t, 0.08);
-      B.skidN.g.gain.setTargetAtTime(sk * 0.11, t, 0.04); B.skidN.f.frequency.setTargetAtTime(1500 + spd * 15, t, 0.1);
+      const wob = Math.sin(t * 2.3) * 40 + Math.sin(t * 3.7) * 25;
+      B.skid.g.gain.setTargetAtTime(sk * 0.06 * (pov ? 0.7 : 1), t, 0.09);   // yumuşak giriş/çıkış
+      B.skid.b1.frequency.setTargetAtTime(600 + spd * 3 + wob, t, 0.12); B.skid.b2.frequency.setTargetAtTime(980 + spd * 4 + wob * 1.4, t, 0.12);
+      B.skid.lp.frequency.setTargetAtTime(pov ? 1100 : 1800, t, 0.12); B.skid.lfo.frequency.setTargetAtTime(4.5 + sk * 3, t, 0.2);
       B.brake.g.gain.setTargetAtTime(v.braking && spd > 0.4 && spd < 4 ? 0.006 * (1 - spd / 4) : 0, t, 0.06);
-      const hb = !!v.hbOn; if (hb && !wasHb && A.hasSample && A.hasSample('handbrake')) A.sample('handbrake', null, G.pov ? 0.7 : 0.45); wasHb = hb;
+      const hb = !!v.hbOn; if (hb && !wasHb) { I.noise(0.05, 420, 1.2, G.pov ? 0.16 : 0.09, 'lowpass'); I.tone(95, 0.06, G.pov ? 0.1 : 0.05, 'sine', 0.7); } wasHb = hb;   // el freni: kısa tok kol sesi (cırtlak kayıt kaldırıldı)
       const pitch = v.pitch || 0, dp = Math.abs(pitch - prevPitch); if (dp > 0.035 && spd > 3) thump(Math.min(1, dp * 12)); prevPitch = pitch;
     } else {
-      for (const k of ['roll', 'wet', 'squeal', 'skidN', 'brake']) B[k].g.gain.setTargetAtTime(0, t, 0.1); wasHb = false;
+      for (const k of ['roll', 'wet', 'skid', 'brake']) B[k].g.gain.setTargetAtTime(0, t, 0.1); wasHb = false;
     }
 
     // ===== trafik motorları (en yakın 4 araç) =====

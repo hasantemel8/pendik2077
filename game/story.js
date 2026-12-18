@@ -24,6 +24,7 @@ const WHO = {
 import { CREW } from './crew.js';
 for (const [k, v] of Object.entries(CREW)) WHO[k] = { name: v.name, role: v.role, c: v.c };
 const LIMAN = { skin: 0xc89070, shirt: 0x1c2a44, pants: 0x14161c, shoes: 0x0e0e0e, hair: 0x15100c };
+const KAPTAN_C = { skin: 0xb88a68, shirt: 0xe6e2d6, pants: 0x1a2440, shoes: 0x2a1a10, hair: 0x9a9a98 };   // beyaz gömlek, kır saç: kalabalıkta ayırt edilsin
 const KARTAL = { skin: 0xd0a080, shirt: 0x0d0d0f, pants: 0x0d0d0f, shoes: 0x050505, hair: 0x0a0806 };
 
 /* ---------------- hikâyeye bağlı nadir vakalar ---------------- */
@@ -515,8 +516,27 @@ export function createStory(G) {
     const box = spot('Liman');
     yield* goTo(box, 'Liman konteynerlerinden çantayı al');
     G.hud.toast('ÇANTA ALINDI', 'Ağır… İçinde ne olduğunu sorma.', 'good');
+    // Kaptan ve iki adamı karşına çıkar: konuşma onlar görünürken olur, bitince ateş açarlar (dibinde belirmezler)
+    yield* waitS(0.8);
+    const fw = new THREE.Vector3(); G.camera.getWorldDirection(fw); fw.y = 0; if (fw.lengthSq() < 0.01) fw.set(0, 0, -1); fw.normalize();
+    const kAt = ppos().clone().addScaledVector(fw, 11); { const h = G.world.collideCircle(kAt, 0.5, 0.2, 1.6); if (h) { kAt.x += h.nx * (h.depth + 0.6); kAt.z += h.nz * (h.depth + 0.6); } }
+    const side = new THREE.Vector3(fw.z, 0, -fw.x);
+    const g = [];
+    [[0, 0, KAPTAN_C, 90], [-2.2, 1.4, LIMAN, 55], [2.2, 1.4, LIMAN, 55]].forEach(([sx, back, col, hp], i) => {
+      const at = kAt.clone().addScaledVector(side, sx).addScaledVector(fw, back); G.world.collideCircle(at, 0.5, 0);
+      const t = gang(at, 1, col, hp, 'duz')[0]; if (!t) return; g.push(t);
+      t.pos.copy(at); t.state = 'idle'; t.target = null; t.fireCd = 99; if (i === 0) { t.crewName = 'KAPTAN'; t.boss = true; }
+      let walk = i === 0 ? 1.4 : 1.0;
+      t.ctrl = () => { t.yaw = Math.atan2(ppos().x - t.pos.x, ppos().z - t.pos.z); if (walk > 0) { walk -= G.dt || 0.016; return { sp: 1.2, anim: 'Walk' }; } return { sp: 0, anim: 'Idle' }; };
+    });
+    const kap = g[0]; let kMark = null;
+    if (kap) { kMark = { pos: kap.pos, color: '#7dff6a', label: 'KAPTAN', mission: true, mat: { uniforms: { uT: { value: 0 } } }, chev: new THREE.Object3D(), remove() { const i = G.markers.indexOf(kMark); if (i >= 0) G.markers.splice(i, 1); } };
+      G.markers.push(kMark); A().cleanup && A().cleanup.push(() => kMark.remove()); }
+    G.hud.big && G.hud.big('KAPTAN', 'Liman Çetesi\'nin başı. Yanında iki adamı var.', 'bad', 2.4);
+    yield* waitS(2);
     yield* say([['kaptan', 'O çanta bizim mahallede, bizim limanda duruyordu doktor. Bırak ve yürü.'], ['deniz', 'Ben sadece kuryeyim…'], ['kaptan', 'O zaman kurye gibi öl.']]);
-    const g = gang(box, 3, LIMAN);
+    if (kMark) kMark.remove();
+    for (const t of g) if (!t.dead) { t.ctrl = null; t.state = 'fight'; t.target = G.player; t.fightT = 1e9; t.fireCd = 0.8 + Math.random() * 1.2; }
     while (alive(g) && ppos().distanceTo(box) < 120) { A().text(`LİMAN ÇETESİ PUSUSU! Kalan: ${alive(g)} · ya da 120 m uzaklaş (${Math.round(ppos().distanceTo(box))} m)`); yield; }
     yield* goTo(spot('Köprü'), 'Çantayı Köprü altına götür');
     yield* say([['sedat', 'Helal doktor. Kaptan\'ın adamlarını da gördük, merak etme. Baba bundan 25 bin düştü.'], ['sedat', 'Hastaneye dön, önlüğünü giy. Bizim ihtiyacımız olacak.']]);
@@ -1359,7 +1379,7 @@ export function createStory(G) {
   }
   showDebt();
   return {
-    onCase, startShift, openJump, get shift() { return S.shift; }, get flashbackOpen() { return past.classList.contains('on'); }, skipFlashback: () => pastFinish && pastFinish(),
+    onCase, startShift, openJump, _jump: (i) => jumpTo(i), get shift() { return S.shift; }, get flashbackOpen() { return past.classList.contains('on'); }, skipFlashback: () => pastFinish && pastFinish(),
     S, talk, WHO, get dialog() { return D.open; }, get choice() { return D.choice; }, get aylin() { return ay; }, _sayTest: (l, c) => say(l, c),
     update(dt) {
       ayTick(dt || G.dt || 0.016);

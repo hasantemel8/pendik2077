@@ -185,6 +185,12 @@ G.crime = (n, why, minOnly = false) => {
   if (G.wanted > before) { G.audio.star(); G.hud.toast('POLİS TELSİZİ', `${'★'.repeat(G.wanted)} Şüpheli doktor önlüklü! Sebep: ${why}`, 'bad'); }
 };
 
+// ateşli silahla (ya da patlamayla) öldürme: doğrudan 3 yıldız → polis jop değil silahla gelir
+G.gunKill = (why) => {
+  if (G.policeCalm) return;
+  G.crime(2, why);
+  if (G.wanted < 3) { G.wanted = 3; G.starT = G.t; G.wantedHeat = 0; G.audio.star(); G.hud.toast('POLİS TELSİZİ', `★★★ Silahlı şüpheli! Sebep: ${why} · ekipler silahlı`, 'bad'); }
+};
 /* ---------- oyuncu ve başlangıç nüfusu ---------- */
 const H = G.world.H;
 G.player = new Player(G, H.spawn.x, H.spawn.z);
@@ -430,7 +436,10 @@ function povCamera(dt, v) {
 }
 
 /* ---------- nüfus yönetimi ---------- */
-const TRAFFIC = MOB ? 16 : 26, PEDS = MOB ? 22 : 38;
+const TRAFFIC0 = MOB ? 16 : 26, PEDS0 = MOB ? 22 : 38;
+let TRAFFIC = TRAFFIC0, PEDS = PEDS0;
+G.setDensity = (k) => { TRAFFIC = Math.round(TRAFFIC0 * k); PEDS = Math.round(PEDS0 * k); };   // Çok Düşük ayarda kalabalık azalır
+if (G.perf && G.perf.key === 'cokdusuk') G.setDensity(0.55);
 function populate(dt) {
   const P = G.player, pp = P.vehicle ? P.vehicle.pos : P.pos;
   // uzaktakileri sil
@@ -736,7 +745,7 @@ function tick(dt, quiet = false) {
   G.perf.update(dt, camera.position);
   if (!G.lightGuard) G.lightGuard = Q.has('nolg') ? { update() {}, prime() {}, count: {} } : createLightGuard(G);   // ?nolg: karşılaştırma için kapalı
   G.lightGuard.update();
-  composer.render();
+  if (G.lite) renderer.render(scene, camera); else composer.render();   // Çok Düşük: son işlem (bloom/MSAA) atlanır
   // otomatik kalite (çözünürlük: yalnız Yüksek'te kademeli)
   fpsW.sum += dt; fpsW.n++; fpsW.t += dt;
   if (fpsW.t > 4 && fpsW.n > 60) { const avg = fpsW.sum / fpsW.n; if (G.perf.key === 'yuksek' && avg > 1 / 38 && DPR > 1) { DPR = Math.max(0.75, DPR - 0.25); resize(); } fpsW.sum = 0; fpsW.n = 0; fpsW.t = 0; }

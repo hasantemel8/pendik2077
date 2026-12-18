@@ -183,8 +183,10 @@ export class Ped {
     if (byPlayer) {
       this.G.killedThisWanted = true;
       // çeteci öldürmek: polis ancak yakınlarda devriye varsa ya da biri ihbar ederse (%25) gelir — her çete savaşı polis savaşına dönmesin
-      if (this.gang && !this.cop) { this.G.gangFightT = this.G.t; if (this.G.copsNear(this.pos, 45) || Math.random() < 0.25) this.G.crime(1, 'çete çatışması'); }
-      else this.G.crime(this.cop ? 2 : 1, this.cop ? 'polis' : 'yaya');
+      const gun = blast || this.G.t - (this.G.pShotT || -99) < 1.5;   // ateşli silah / patlama ile öldürme
+      const rep = (n, why) => (gun && this.G.gunKill ? this.G.gunKill(why) : this.G.crime(n, why));
+      if (this.gang && !this.cop) { this.G.gangFightT = this.G.t; if (this.G.copsNear(this.pos, 45) || Math.random() < 0.25) rep(1, 'çete çatışması'); }
+      else rep(this.cop ? 2 : 1, this.cop ? 'polis' : 'yaya');
       this.G.scare(this.pos, 30);
       if (this.cop) this.G.stats.copsDown++;
     }
@@ -1034,7 +1036,7 @@ export class Player {
     G.fx.flash(muzzle, w.id === 'taser' ? 0x60e0ff : 0xffb060, w.id === 'shotgun' ? 320 : w.id === 'rifle' ? 200 : 150, 0.05);
     if (w.id !== 'taser') for (let i = 0; i < (w.id === 'shotgun' ? 14 : 6); i++) G.fx.emitA({ x: muzzle.x, y: muzzle.y, z: muzzle.z, vx: dir.x * (6 + Math.random() * 10) + (Math.random() - 0.5) * 3, vy: dir.y * 8 + (Math.random() - 0.5) * 2, vz: dir.z * (6 + Math.random() * 10) + (Math.random() - 0.5) * 3, max: 0.07 + Math.random() * 0.06, size: 0.05, grow: 0.2, r: 2.4, g: 1.5, b: 0.5, a: 1, drag: 4 });
     for (let i = 0; i < 4; i++) G.fx.emitN({ x: muzzle.x, y: muzzle.y, z: muzzle.z, vx: dir.x * 1.5 + (Math.random() - 0.5) * 0.4, vy: 0.4, vz: dir.z * 1.5 + (Math.random() - 0.5) * 0.4, max: 1.2, size: 0.12, grow: 0.9, r: 0.5, g: 0.5, b: 0.52, a: 0.35, drag: 2 });
-    if (w.id !== 'taser') { this.heat = Math.min(6, (this.heat || 0) + (w.id === 'shotgun' ? 1.6 : w.id === 'rifle' ? 0.8 : 0.55)); G.gunfireT = G.t; G.scare(this.pos, 40); G.street && G.street.event(this.pos, 'gun'); if (G.copsNear(this.pos, 45)) G.crime(1, 'silah sesi', true); }
+    if (w.id !== 'taser') { G.pShotT = G.t; this.heat = Math.min(6, (this.heat || 0) + (w.id === 'shotgun' ? 1.6 : w.id === 'rifle' ? 0.8 : 0.55)); G.gunfireT = G.t; G.scare(this.pos, 40); G.street && G.street.event(this.pos, 'gun'); if (G.copsNear(this.pos, 45)) G.crime(1, 'silah sesi', true); }
     const n = w.pellets || 1;
     let tazed = false; const alive = new Set(G.peds.filter((p) => !p.dead));
     if (w.id === 'taser') {

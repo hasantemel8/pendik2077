@@ -138,7 +138,7 @@ export function hospitalLife(G, g, ctx) {
     seatedArms(h, role, g, props);
     if (scarf) headscarf(h, pick(scarfMats), scarfGeo);
     statics.push({ p: new V(x, 0, z), r: 0.4 });
-    entries.push({ h, kind: 'sit' });
+    entries.push({ h, kind: 'sit', seat: { x, y: seatY, z, ry, role }, st: statics[statics.length - 1], props: h.root.children.filter((c) => c !== h.model) });
     return h;
   };
   // ACİL yeşil alan bekleme koltukları (sırtı cephe camına, kuzeye bakar)
@@ -161,7 +161,7 @@ export function hospitalLife(G, g, ctx) {
   for (const [dx, ry] of [[-0.75, Math.PI / 2], [0.75, -Math.PI / 2]]) {
     const h = add('ped', null, 28.5 + dx, -42, ry); seatHuman(h, 28.5 + dx, 0.47, -42, ry); h.root.updateMatrixWorld(true);
     props.table = tbl.clone().setX(28.5 + dx * 0.45); seatedArms(h, 'table', g, props); props.table = null;
-    statics.push({ p: new V(28.5 + dx, 0, -42), r: 0.35 }); entries.push({ h, kind: 'sit' });
+    statics.push({ p: new V(28.5 + dx, 0, -42), r: 0.35 }); entries.push({ h, kind: 'sit', seat: { x: 28.5 + dx, y: 0.47, z: -42, ry, role: 'table' }, st: statics[statics.length - 1], props: h.root.children.filter((c) => c !== h.model) });
   }
   const teaMat = new THREE.MeshStandardMaterial({ color: 0xb8461a, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.85 });
   const teaGeo = new THREE.CylinderGeometry(0.026, 0.02, 0.075, 10);
@@ -333,7 +333,46 @@ export function hospitalLife(G, g, ctx) {
       const tg = e.path[e.i], cur = e.h.root.position;
       if (tg.distanceTo(pos) < cur.distanceTo(pos)) { e.dir *= -1; e.i = Math.max(0, Math.min(e.path.length - 1, e.i + e.dir)); }
     }
+    // oturanlar: ayağa fırlar, tehlikenin ters yönüne koşar
+    for (const e of entries) {
+      if (e.kind !== 'sit' || !e.seat || (e.nh && e.nh.down)) continue;
+      const sp0 = e.flee ? e.h.root.position : new V(e.seat.x, 0, e.seat.z);
+      if (sp0.distanceTo(pos) > 30) continue;
+      if (!e.flee) {   // kalk: oturma pozundan ayakta koşuya
+        e.h.root.position.set(e.seat.x, 0, e.seat.z); for (const pr of e.props) pr.visible = false;
+        e.h.play('Run', 0.15); e.flee = { st: 'run', t: 0, delay: Math.random() * 0.6 };
+      }
+      const f = e.flee, cur = e.h.root.position; f.st = 'run'; f.t = 0; f.dur = 6 + Math.random() * 4;
+      const a = Math.atan2(cur.x - pos.x, cur.z - pos.z) + (Math.random() - 0.5) * 0.9; f.dx = Math.sin(a); f.dz = Math.cos(a);
+    }
   };
+  // kaçan oturan: koş → sinip bekle → sakinleşince yerine dön, otur
+  const _fp = new V();
+  function fleeStep(e, dt) {
+    const f = e.flee, h = e.h, p = h.root.position; f.t += dt;
+    if (f.delay > 0) { f.delay -= dt; h.update(dt); return; }   // herkes aynı anda fırlamasın
+    let moving = false;
+    if (f.st === 'run' || f.st === 'back') {
+      let dx = f.dx, dz = f.dz, spd = f.st === 'run' ? 3.6 : 1.3;
+      if (f.st === 'back') { dx = e.seat.x - p.x; dz = e.seat.z - p.z; const d = Math.hypot(dx, dz); if (d < 0.25) {   // yerine oturdu
+          seatHuman(h, e.seat.x, e.seat.y, e.seat.z, e.seat.ry); h.root.updateMatrixWorld(true); seatedArms(h, e.seat.role); for (const pr of e.props) pr.visible = true;
+          if (e.st) e.st.p.set(e.seat.x, 0, e.seat.z); e.flee = null; return; }
+        dx /= d; dz /= d; if (f.t > 20) { p.set(e.seat.x, 0, e.seat.z); return; } }   // takıldıysa yerine al
+      _fp.set(p.x + dx * spd * dt, 0, p.z + dz * spd * dt);
+      const hit = G.world.collideCircle(_fp, 0.32, 0);
+      if (hit && f.st === 'run') {   // duvar/cam: duvar boyunca kaç (hep aynı yöne), biraz da duvardan uzaklaş
+        if (hit.nx != null) { f.side = f.side || (Math.random() < 0.5 ? 1 : -1); let tx = -hit.nz, tz = hit.nx; const dp = tx * f.dx + tz * f.dz; const sg = Math.abs(dp) > 0.15 ? Math.sign(dp) : f.side; tx *= sg; tz *= sg; tx += hit.nx * 0.45; tz += hit.nz * 0.45;   // önceki yöne en yakın teğet: dar aralıkta ileri-geri titremesin
+ const l = Math.hypot(tx, tz) || 1; f.dx = tx / l; f.dz = tz / l; }
+        else { const a = Math.atan2(f.dx, f.dz) + (Math.random() < 0.5 ? 1 : -1) * (0.9 + Math.random() * 0.8); f.dx = Math.sin(a); f.dz = Math.cos(a); } }
+      p.x = _fp.x; p.z = _fp.z; p.y = 0; moving = true;
+      const want = Math.atan2(dx, dz), da = Math.atan2(Math.sin(want - h.root.rotation.y), Math.cos(want - h.root.rotation.y)); h.root.rotation.y += da * Math.min(1, dt * 8);
+      if (f.st === 'run' && f.t > f.dur) { f.st = 'hide'; f.t = 0; f.dur = 14 + Math.random() * 10; }
+    } else if (f.st === 'hide' && f.t > f.dur) { f.st = 'back'; f.t = 0; }
+    if (e.st) e.st.p.set(p.x, 0, p.z);
+    const anim = moving ? (f.st === 'run' ? 'Run' : 'Walk') : 'Idle';
+    if (h.anim !== anim) h.play(anim, 0.25);
+    h.update(dt);
+  }
 
   /* ---------- güncelleme ---------- */
   const frus = new THREE.Frustum(), pm = new THREE.Matrix4(), sph = new THREE.Sphere(new V(), 1.3);
@@ -414,6 +453,7 @@ export function hospitalLife(G, g, ctx) {
         else if (e.kind === 'stand' && !e.nh.down) {
           if (e.talk) { const on = e.pairT ? (Math.sin(t * 0.45 + (e.speak ? 0 : Math.PI)) > 0) : Math.sin(t * 0.5 + e.ph) > 0.2; h._tw += ((on ? 1 : 0) - h._tw) * Math.min(1, dt * 2.5); }
         }
+        if (e.kind === 'sit' && e.flee && !e.nh.down) { fleeStep(e, dt); continue; }
         if (e.kind === 'sit' || e.kind === 'ride') continue;
         if (h.model.visible) h.update(dt);
         if (e.partner && e.partner.model.visible) e.partner.update(dt);

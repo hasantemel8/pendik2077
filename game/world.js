@@ -178,12 +178,8 @@ export function buildWorld(scene) {
     if (e.w < 30) for (const [sx, sz, t] of [[x0, z0, 2.2], [x1, z1, -2.2]]) {
       for (let k = -e.w / 2 + 1.2; k < e.w / 2 - 1; k += 1.4) kit.add('zebra', place(sx + dx * t + px * k, 0.035, sz + dz * t + pz * k, ang, 0.7, 1, 3.2));
     }
-    // E-5 orta bariyer (çarpışmalı)
-    if (e.w >= 30) {
-      kit.add('curb', place((x0 + x1) / 2, 0.36, (z0 + z1) / 2, ang, 0.8, 0.72, len));
-      if (Math.abs(dx) > 0) addBox(Math.min(x0, x1), Math.max(x0, x1), A.z - 0.4, A.z + 0.4, 0.62, 0, 'barrier');
-      kit.add('fascia', place((x0 + x1) / 2, 0.76, (z0 + z1) / 2, ang, 0.3, 0.12, len), new THREE.Color(0xa9adb0));
-    }
+    // E-5 ortası: bariyer yok (durduk yere çarpıp düşülmesin), çift sarı düz şerit: karşı şeride geçilmez (trafik kendi şeridinde kalır)
+    if (e.w >= 30) for (const sd of [-1, 1]) kit.add('ydash', place((x0 + x1) / 2 + px * sd * 0.22, 0.031, (z0 + z1) / 2 + pz * sd * 0.22, ang, 0.15, 1, len));
   }
   // ---------------- ızgara dışı yollar: çapraz caddeler ve kıvrımlı çarşı sokakları ----------------
   // Izgara (trafik/yaya ağı) korunur; bu yollar üstüne eklenir. Binalar roadDist ile bu yolları kendiliğinden boş bırakır.
@@ -258,7 +254,7 @@ export function buildWorld(scene) {
       rg.push(new THREE.BoxGeometry(0.08, 0.08, L).translate(B.x + sd * (hx - 0.12), B.y + 1.15, cz));
       for (let z = B.z0 + 0.6; z < B.z1; z += 1.5) rg.push(new THREE.BoxGeometry(0.05, 0.6, 0.05).translate(B.x + sd * (hx - 0.12), B.y + 0.85, z)); }
     // ayaklar: iki kaldırımda ve orta refüjde, çift kolon
-    for (const pz of [E5 - 19.2, E5, E5 + 17.2]) for (const sd of [-1, 1]) {
+    for (const pz of [E5 - 19.2, E5 + 17.2]) for (const sd of [-1, 1]) {   // ortadaki ayaklar kaldırıldı (bariyersiz yolun ortasında tek kolon kalmasın)
       const px = B.x + sd * 1.4; bg.push(new THREE.BoxGeometry(0.6, B.y - 0.9, 0.6).translate(px, (B.y - 0.9) / 2, pz)); addBox(px - 0.3, px + 0.3, pz - 0.3, pz + 0.3, B.y - 0.9, 0, 'pole');
     }
     bg.push(new THREE.BoxGeometry(B.w, 0.5, 0.8).translate(B.x, B.y - 1.15, E5 - 19.2)); bg.push(new THREE.BoxGeometry(B.w, 0.5, 0.8).translate(B.x, B.y - 1.15, E5 + 17.2));

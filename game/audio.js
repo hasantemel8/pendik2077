@@ -187,7 +187,7 @@ export function createAudio(G) {
         eng.o1.frequency.setTargetAtTime(f, t, 0.03); eng.o2.frequency.setTargetAtTime(f * 0.5, t, 0.03); eng.o3.frequency.setTargetAtTime(f * 0.25, t, 0.03);
         eng.ef.frequency.setTargetAtTime((350 + thr * 1400 + rpm * 0.12) * ch[1], t, 0.05);
         eng.eg.gain.setTargetAtTime(v.hp > 0 ? (0.09 + thr * 0.11) * ch[2] * (A._engMul != null ? A._engMul : 1) : 0, t, 0.08);   // kayıtlı motor yüklenince sentez destek katmanına iner (caraudio.js)
-        screech.gain.setTargetAtTime(Math.min(0.25, Math.max(0, (v.slip || 0) - 0.15) * 0.4), t, 0.05);
+        screech.gain.setTargetAtTime(A._skidNew ? 0 : Math.min(0.25, Math.max(0, (v.slip || 0) - 0.15) * 0.4), t, 0.05);   // yeni kayma sesi caraudio.js'de
       } else { eng.eg.gain.setTargetAtTime(0, t, 0.15); screech.gain.setTargetAtTime(0, t, 0.05); }
       // ambiyans
       const inside = G.inside;
