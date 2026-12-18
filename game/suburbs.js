@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { XS, ZS, hW, SEA, COAST, E5, OUT_X, U } from './world.js';
+import { plantTrees } from './trees.js';
 
 const SW = 5;
 const COLS = [540, 720, 900, 1080];                 // yeni dikey caddeler (|x|)
@@ -352,17 +353,7 @@ export function buildSuburbs(G, scene) {
     m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m);
   }
   // ağaçlar
-  if (trees.length) {
-    const tr = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.22, 3.2, 6).translate(0, 1.6, 0), new THREE.MeshStandardMaterial({ color: 0x3e2e22, roughness: 0.9 }), trees.length);
-    const cr = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.9, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 }), trees.length);
-    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3(), c = new THREE.Color();
-    trees.forEach(([x, z, s], i) => {
-      M.compose(P.set(x, 0, z), Q.identity(), S.set(s, s, s)); tr.setMatrixAt(i, M);
-      M.compose(P.set(x, 3.6 * s + 0.6, z), Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6), S.set(s * (1 + r() * 0.3), s * (0.9 + r() * 0.4), s * (1 + r() * 0.3))); cr.setMatrixAt(i, M);
-      cr.setColorAt(i, c.setHSL(0.24 + r() * 0.08, 0.35 + r() * 0.2, 0.22 + r() * 0.1));
-    });
-    tr.castShadow = cr.castShadow = true; root.add(tr, cr);
-  }
+  if (trees.length) plantTrees(root, trees.map(([x, z, s]) => [x, 0, z, s * 0.85, null]), U, mulberry(777));
   // yol çizgileri
   if (dashes.length) {
     const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.16, 3).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, emissive: 0x111111 }), dashes.length);
@@ -434,13 +425,51 @@ export function buildSuburbs(G, scene) {
     g.textAlign = 'left';
   });
 
+  // Marmaray treni: viyadükte iki yönde, ~2.5 dakikada bir; 10 vagon, beyaz gövde, kırmızı bant
+  const TR = [];
+  {
+    const body = new THREE.MeshStandardMaterial({ color: 0xe9ecee, roughness: 0.4, metalness: 0.3 });
+    const band = new THREE.MeshStandardMaterial({ color: 0xb8232b, roughness: 0.5 });
+    const glass = new THREE.MeshStandardMaterial({ color: 0x1b2630, roughness: 0.1, metalness: 0.6, emissive: 0x2a2f2a, emissiveIntensity: 0 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x2b2d30, roughness: 0.7 });
+    const CAR = 22, NC = 10;
+    for (const dir of [1, -1]) {
+      const g = new THREE.Group();
+      for (let i = 0; i < NC; i++) {
+        const c = new THREE.Group(); c.position.x = -i * (CAR + 0.6) * dir;
+        const b = new THREE.Mesh(new THREE.BoxGeometry(CAR, 3.2, 2.9), body); b.position.y = 2.15; b.castShadow = true; c.add(b);
+        const rf = new THREE.Mesh(new THREE.BoxGeometry(CAR - 0.4, 0.35, 2.5), body); rf.position.y = 3.9; c.add(rf);
+        for (const sd of [-1, 1]) {
+          const w = new THREE.Mesh(new THREE.BoxGeometry(CAR - 1.2, 1.0, 0.04), glass); w.position.set(0, 2.55, sd * 1.47); c.add(w);
+          const st = new THREE.Mesh(new THREE.BoxGeometry(CAR - 0.2, 0.28, 0.04), band); st.position.set(0, 1.75, sd * 1.47); c.add(st);
+        }
+        const bg = new THREE.Mesh(new THREE.BoxGeometry(CAR - 2, 0.6, 2.4), dark); bg.position.y = 0.3; c.add(bg);
+        if (i === 0) { const n = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.8, 2.8), band); n.position.set(dir * (CAR / 2 + 0.5), 2.0, 0); c.add(n); const fw = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.0, 2.2), glass); fw.position.set(dir * (CAR / 2 + 1.22), 2.7, 0); c.add(fw); }
+        g.add(c);
+      }
+      g.position.set(1e5, RAIL_Y + 0.33, RAIL_Z + (dir > 0 ? 2 : -2)); g.visible = false; root.add(g);
+      TR.push({ g, dir, x: 0, on: false, wait: dir > 0 ? 20 : 95, glass, snd: false, len: NC * (CAR + 0.6) });
+    }
+  }
+  const trainUpd = (dt, night) => {
+    const cp = G.camera.position;
+    for (const T of TR) {
+      if (!T.on) { if ((T.wait -= dt) <= 0) { T.on = true; T.x = -T.dir * (OUT_X + 40); T.snd = false; T.g.visible = true; } else continue; }
+      T.x += T.dir * 24 * dt; T.g.position.x = T.x;
+      T.glass.emissiveIntensity = night > 0.35 ? 1.2 : 0;
+      const mid = T.x - T.dir * T.len / 2, d = Math.hypot(mid - cp.x, T.g.position.z - cp.z);
+      if (!T.snd && d < 260 && Math.sign(cp.x - mid) === T.dir) { T.snd = true; G.audio && G.audio.sample && G.audio.sample('train_pass', new THREE.Vector3(cp.x - T.dir * 30, RAIL_Y, T.g.position.z), 0.8, 1, 200); }
+      if (T.dir * (T.x - T.dir * T.len) > OUT_X + 40) { T.on = false; T.g.visible = false; T.wait = 120 + Math.random() * 60; }
+    }
+  };
   let ft = 0;
   return {
-    root, count: blocks.length,
+    root, count: blocks.length, trains: TR,
     update(dt) {
       ft += dt; waterTex.offset.y = -ft * 0.05;
       const night = U.uNight ? U.uNight.value : 1;
       for (const im of lampMats) im.visible = night > 0.35;
+      trainUpd(dt, night);
     },
   };
 }

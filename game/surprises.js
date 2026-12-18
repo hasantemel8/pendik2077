@@ -102,7 +102,7 @@ export function initSurprises(G, scene) {
     clunk(p) { const k = att(p, 30); noise(0.25, 180, 0.8, 0.5 * k, 'lowpass'); tone(90, 0.2, 0.3 * k, 'sine', 0, 0.6); },
     kick(p) { const k = att(p, 30); noise(0.18, 300, 0.6, 0.7 * k, 'lowpass'); tone(70, 0.25, 0.4 * k, 'square', 0, 0.5, 400); noise(0.5, 2600, 3, 0.08 * k, 'bandpass', 0.05); },
     ring(p) { const k = att(p, 60) * 0.13; for (let i = 0; i < 18; i++) { tone(i % 2 ? 1180 : 960, 0.045, k, 'square', i * 0.05, 0, 3000); } },
-    bark(p) { const k = att(p, 70); tone(560 + R() * 160, 0.13, 0.2 * k, 'sawtooth', 0, 0.55, 1400); noise(0.1, 900, 1.2, 0.25 * k, 'bandpass'); },
+    bark(p) { if (G.audio.hasSample && G.audio.hasSample('dog_bark')) return G.audio.bark(p); const k = att(p, 70); tone(560 + R() * 160, 0.13, 0.2 * k, 'sawtooth', 0, 0.55, 1400); noise(0.1, 900, 1.2, 0.25 * k, 'bandpass'); },
     growl(p) { const k = att(p, 30); tone(95, 0.6, 0.12 * k, 'sawtooth', 0, 0.9, 400, 0.06); },
     flap(p) { const k = att(p, 35); for (let i = 0; i < 6; i++) noise(0.07, 1300 + R() * 900, 1.5, 0.16 * k, 'bandpass', i * 0.045 + R() * 0.03); },
     coo(p) { const k = att(p, 25); tone(380, 0.28, 0.05 * k, 'sine', 0, 0.8, 0, 0.04); tone(340, 0.35, 0.04 * k, 'sine', 0.3, 0.85, 0, 0.04); },
@@ -776,7 +776,7 @@ export function initSurprises(G, scene) {
     pazar.on = on; pazar.g.visible = on;
     if (on) {
       for (const s of pazar.stalls) { if (!s.col) s.col = W.addBox(s.box[0], s.box[1], s.box[2], s.box[3], 1.0, 0, 'prop'); s.col.broken = false; if (!s.fig) { const h = humanModel(R() < 0.5 ? 'ped' : 'ped_f', { skin: pick(SKIN), ...civ() }); h.root.position.copy(s.vend); h.root.rotation.y = s.ry; h.play('Idle', 0); pazar.g.add(h.root); s.fig = { h, pos: s.vend }; } }
-      if (P.pos.distanceTo(pazar.center) < 260) G.hud.toast('SEMT PAZARI', 'Kaynarca Bölge Parkı\'nda pazar kuruldu! Tezgâhlardan meyve-sebze al (E).', 'good');
+      if (P.pos.distanceTo(pazar.center) < 260) G.hud.toast('SALI PAZARI', 'Salı pazarı Kaynarca Bölge Parkı\'nda kuruldu! Kalabalıkta cüzdanına dikkat et. Tezgâhlardan meyve-sebze al (E).', 'good');
     } else {
       for (const s of pazar.stalls) if (s.col) s.col.broken = true;
     }
@@ -1405,8 +1405,8 @@ export function initSurprises(G, scene) {
     if (G.missions && G.missions.active) { G.hud.toast('TELEFON İŞİ', 'Başka bir işe daldın, zarf işi yattı.', 'bad'); jobEnd(); return; }
     job.t -= dt; const pp = ppos();
     G.hud.mission('GİZEMLİ ARAMA', job.st === 'pick' ? 'Zarfı al (sarı işaret).' : 'Zarfı teslim et (yeşil işaret). Polise görünme.', job.t);
-    if (job.st === 'pick' && pp.distanceTo(job.A) < (P.vehicle ? 3 : 1.6)) { job.st = 'drop'; root.remove(job.env); job.mk.remove(); job.mk = makeMarker(G, job.B, '#3bff7a', 1.8); G.audio.pickup && G.audio.pickup(); G.hud.toast('ZARF', 'Zarf elinde. İçinde ne var, bilmek istemiyorsun. Yeşil işarete götür.', ''); }
-    else if (job.st === 'drop' && pp.distanceTo(job.B) < (P.vehicle ? 3.5 : 2)) {
+    if (job.st === 'pick' && G.dwell(job.A, 2.2).ok) { job.st = 'drop'; root.remove(job.env); job.mk.remove(); job.mk = makeMarker(G, job.B, '#3bff7a', 1.8); G.audio.pickup && G.audio.pickup(); G.hud.toast('ZARF', 'Zarf elinde. İçinde ne var, bilmek istemiyorsun. Yeşil işarete götür.', ''); }
+    else if (job.st === 'drop' && G.dwell(job.B, 2.2).ok) {
       G.money += job.J.pay; G.audio.money(); if (job.J.street) rep('street', job.J.street); if (job.J.hosp) rep('hosp', job.J.hosp);
       G.hud.big('İŞ TAMAM', `Bir ses: "Aferin doktor." Banktaki zarfın altından ${TL(job.J.pay)} çıktı.`, 'good', 3.5); jobEnd(); return;
     }
@@ -1437,9 +1437,10 @@ export function initSurprises(G, scene) {
       for (const it of S.items) { const v = it.obj.position.distanceTo(cp) < far; if (v !== it.vis) { it.vis = v; it.obj.visible = v; } }
       for (const f of figs) { const v = f.pos.distanceTo(cp) < (G.inHospital ? 0 : 60); if (v !== f.vis) { f.vis = v; f.h.root.visible = v; if (f.saz) f.saz.visible = v; if (f.cone) f.cone.visible = v; } }
       nz.visible = !G.inHospital;
-      const h = hour(), want = h >= 7 && h < 15;
+      const h = hour(), wd = ((Math.floor(((G.clock || 0) + 1380) / 1440) % 7) + 7) % 7, want = h >= 7 && h < 15 && wd === 1;   // yalnız SALI
       if (want !== pazar.on) pazarSet(want);
       if (pazar.on) pazar.g.visible = pazar.center.distanceTo(cp) < 170 && !G.inHospital;
+      if (G.audio.loopSample) { pazar.wl = pazar.wl || G.audio.loopSample('walla_crowd', 80); pazar.wl.set(pazar.on && !G.inHospital ? 0.3 : 0, pazar.center); }
     }
     for (const f of figs) if (f.vis && !f.seated) f.h.update(dt);
     // sahne canlandırma

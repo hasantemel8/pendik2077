@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { humanModel } from './assets.js';
 import { seatHuman } from './interior.js';
 import { SEA, U } from './world.js';
+import { liteTree } from './trees.js';
 
 const V3 = THREE.Vector3;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -378,6 +379,21 @@ export function buildHills(G, scene) {
     const m4 = new THREE.Matrix4(), cc = new THREE.Color();
     let count = 0;
     for (const { kind, list } of tiles.values()) {
+      if (kind !== 'rock') {
+        // gerçekçi orman (trees.js hafif sürüm): oak→meşe, stone→fıstık çamı, pine→karaçam; gövde + yaprak iki mesh
+        const lk = kind === 'oak' ? 'mese' : kind === 'stone' ? 'fistik' : 'karacam', SC = kind === 'oak' ? 0.62 : kind === 'stone' ? 0.95 : 0.95;
+        const LT = liteTree(lk, U, (list.length + list[0][0]) | 0);
+        const bm = new THREE.InstancedMesh(LT.bark, LT.barkMat, list.length), lm = new THREE.InstancedMesh(LT.leaf, LT.leafMat, list.length);
+        list.forEach(([x, z, s, ry, cr], i) => {
+          E.set(0, ry, 0); Q.setFromEuler(E);
+          m4.compose(P3.set(x, ty(x, z) - 0.15, z), Q, S3.set(s * SC, s * SC * (0.9 + cr * 0.25), s * SC));
+          bm.setMatrixAt(i, m4); lm.setMatrixAt(i, m4);
+          cc.setRGB(0.85 + cr * 0.25, 0.9 + cr * 0.15, 0.8 + (1 - cr) * 0.2); lm.setColorAt(i, cc);
+        });
+        lm.customDepthMaterial = LT.leafDepth;
+        for (const im of [bm, lm]) { im.computeBoundingSphere(); im.castShadow = true; im.receiveShadow = true; root.add(im); treeTiles.push({ m: im, c: im.boundingSphere.center.clone(), r: im.boundingSphere.radius }); }
+        count += list.length; continue;
+      }
       const im = new THREE.InstancedMesh(TREE[kind], TREEMAT, list.length);
       list.forEach(([x, z, s, ry, cr], i) => {
         const y = ty(x, z) - (kind === 'rock' ? 0.3 * s : 0.15);

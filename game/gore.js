@@ -232,7 +232,7 @@ export function createGore(G) {
       }
       g.hp[part] -= pdmg * (wasDead ? 1.3 : 1);
       if (g.hp[part] <= 0 && part !== 'torso') {
-        if (sever(p, part, dir) && !p.dead) p.kill(false, byPlayer, dir);
+        if (sever(p, part, dir)) { G.audio && G.audio.gore && G.audio.gore(p.pos); if (!p.dead) p.kill(false, byPlayer, dir); }
       } else if (part === 'torso' && g.hp.torso <= 0 && w.id === 'shotgun' && close > 0.5 && !g.burst) { g.burst = true; burst(p, hit.point, dir); }
       if (p.dead && !g.pool) { g.pool = true; pools.push({ p, d: splat(p.pos.x, p.pos.z, 0.2, 0.032), s: 0.2, max: 1.1 + R() * 0.8, t: 0 }); }
     },

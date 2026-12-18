@@ -415,10 +415,11 @@ export function createStreet(G) {
       const dx = tp.x - p.pos.x, dz = tp.z - p.pos.z, dd = Math.hypot(dx, dz) || 1;
       const facing = (Math.sin(p.yaw) * dx + Math.cos(p.yaw) * dz) / dd;
       if (dd > reach + 0.4 || facing < 0.55 || (t !== pl && t.dead)) return;
-      const dmg = S0.dmg[0] + R() * (S0.dmg[1] - S0.dmg[0]);
+      const baton = p.cop && p._melee && p.batonObj && p.batonObj.visible;
+      const dmg = (S0.dmg[0] + R() * (S0.dmg[1] - S0.dmg[0])) * (baton ? 1.5 : 1);
       if (t === pl) {
         if (pl.vehicle) { pl.vehicle.damage(1.5); G.audio.crash && G.audio.crash(0.15); G.shake(0.05); }
-        else { pl.hurt(dmg); G.audio.punch(); G.shake(0.05 + dmg * 0.012); G.hud.hitDir && G.hud.hitDir(p.pos); }
+        else { pl.hurt(dmg); if (baton && G.audio.baton) G.audio.baton(); else G.audio.punch(); G.shake(0.05 + dmg * (baton ? 0.02 : 0.012)); G.hud.hitDir && G.hud.hitDir(p.pos); }
       } else {
         const fx = dx / dd, fz = dz / dd, rx = -fz, rz = fx, s = S0.hook ? (S0.hand === 'L' ? 1 : -1) : 0;
         const dir = new THREE.Vector3(fx * (S0.hook ? 0.45 : 1) + rx * s * 0.9, 0, fz * (S0.hook ? 0.45 : 1) + rz * s * 0.9).normalize();

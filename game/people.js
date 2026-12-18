@@ -10,9 +10,9 @@ const COPC = { skin: 0xd9a77f, shirt: 0x14213d, pants: 0x0d1424, shoes: 0x0a0a0a
 
 const _pv = new THREE.Vector3();
 export class Ped {
-  constructor(G, x, z, { cop = false, block = null, colors = null } = {}) {
+  constructor(G, x, z, { cop = false, block = null, colors = null, kind = null } = {}) {
     this.G = G; this.cop = cop;
-    this.h = humanModel('ped', cop ? COPC : colors);
+    this.h = humanModel(cop ? 'ped' : (kind || 'ped'), cop ? COPC : colors);
     this.root = this.h.root;
     if (cop) {   // polis kepi: kafa kemiğine bağlı (kafayla döner, düşer; kafa koparsa onunla gider)
       const capG = new THREE.Group(), navy = new THREE.MeshStandardMaterial({ color: 0x14203a, roughness: 0.7 });
@@ -23,7 +23,13 @@ export class Ped {
       capG.position.y = 1.76; this.root.add(capG);
       const hd = this.h.bone && this.h.bone('head');
       if (hd) { this.root.updateMatrixWorld(true); hd.attach(capG); }
-      this.capObj = capG; }
+      this.capObj = capG;
+      // cop (düşük yıldızda): siyah polimer cop, sağ elde; her karede ön kol → el doğrultusunda konumlanır
+      const bt = new THREE.Group(), blk = new THREE.MeshStandardMaterial({ color: 0x121316, roughness: 0.45, metalness: 0.1 });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.019, 0.44, 8).translate(0, 0.24, 0), blk); shaft.castShadow = true; bt.add(shaft);
+      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.13, 8).translate(0, -0.02, 0), new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.9 })); bt.add(grip);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6).translate(0, 0.46, 0), blk); bt.add(cap);
+      bt.visible = false; this.root.add(bt); this.batonObj = bt; }
     this.pos = new THREE.Vector3(x, 0, z); this.yaw = Math.random() * 6.28; this.vy = 0;
     this.hp = cop ? 60 : 30; this.dead = false; this.stun = 0; this.state = cop ? 'chase' : 'walk';
     this.block = block; this.corner = Math.floor(Math.random() * 4); this.dir = Math.random() < 0.5 ? 1 : -1;
@@ -32,7 +38,7 @@ export class Ped {
     this.temper = cop ? 'cop' : Math.random() < 0.3 ? 'brave' : Math.random() < 0.65 ? 'normal' : 'coward';
     this.armed = !cop && this.temper === 'brave' && Math.random() < 0.18;
     if (cop) { this.rig = new GunRig(G, this.h, ['pistol']); this.rig.set('pistol'); }
-    this.h.post = () => { if (this.postExtra) this.postExtra(); };
+    this.h.post = () => { if (this.postExtra) this.postExtra(); if (this.batonObj && this.batonObj.visible) this.placeBaton(); };
     this.side = Math.random() < 0.5 ? 1 : -1; this.avoid = 0; this.avoidT = 0; this.probeT = 0; this.stuckT = 0; this.lastP = this.pos.clone(); this.wander = 0;
     if (block) this.snapToBlock();
     G.scene.add(this.root);
@@ -141,6 +147,19 @@ export class Ped {
     }
     this.root.position.set(this.pos.x, Math.max(0, T.y) + 0.12 * T.rot, this.pos.z);
     this.root.rotation.set(-Math.PI / 2 * T.rot, this.yaw, (T.roll || 0) * (T.land ? 1 : 0) + (T.up > 0 ? Math.sin(T.up * Math.PI) * 0.5 : 0), 'YXZ');   // kalkarken yan dönüp dirsekten doğrulur
+  }
+  placeBaton() {
+    const ha = this.h.bone('hand.R'), fo = this.h.bone('forearm.R'); if (!ha || !fo) return;
+    const T = Ped._bt || (Ped._bt = { a: new THREE.Vector3(), b: new THREE.Vector3(), d: new THREE.Vector3(), q: new THREE.Quaternion(), rq: new THREE.Quaternion(), up: new THREE.Vector3(0, 1, 0), s: new THREE.Vector3() });
+    ha.updateWorldMatrix(true, false); fo.getWorldPosition(T.a); ha.getWorldPosition(T.b);
+    T.d.subVectors(T.b, T.a).normalize();
+    // yumruktan çıkar: biraz yukarı/ileri eğik (gerçek tutuş)
+    T.d.y += 0.25; T.d.normalize();
+    T.q.setFromUnitVectors(T.up, T.d);
+    this.root.getWorldQuaternion(T.rq); T.rq.invert();
+    const bt = this.batonObj; bt.quaternion.copy(T.rq).multiply(T.q);
+    bt.position.copy(this.root.worldToLocal(T.b.addScaledVector(T.d, 0.05)));
+    this.root.getWorldScale(T.s); bt.scale.set(1 / T.s.x, 1 / T.s.y, 1 / T.s.z);
   }
   kill(blast = false, byPlayer = false, dir = null) {
     if (this.dead) return;
@@ -264,7 +283,7 @@ export class Ped {
         else this._lostT = (this._lostT || 0) + dt;
         // 1 yıldız (kimse ölmediyse): silah kılıfta, yaklaşıp yumrukla etkisiz hale getirir; 2+ yıldız ya da cinayet: silah serbest
         const lethal = G.wanted >= 3;   // polis 3 yıldızdan önce ateş etmez (kullanıcı isteği)
-        if (!lethal !== !!this._melee) { this._melee = !lethal; if (this.rig) this.rig.set(lethal ? 'pistol' : null); if (lethal && this.fa) { this.fa.cur = null; this.fa.q.length = 0; this.fa.g = 0; } }
+        if (!lethal !== !!this._melee) { this._melee = !lethal; if (this.batonObj) this.batonObj.visible = !lethal; if (this.rig) this.rig.set(lethal ? 'pistol' : null); if (lethal && this.fa) { this.fa.cur = null; this.fa.q.length = 0; this.fa.g = 0; } }
         this._brawl = false;
         if (!seen) {
           if (this._srch || this.pos.distanceTo(this._last) < 2.5) {
@@ -299,7 +318,7 @@ export class Ped {
           }
         }
         }
-      } else { if (this._melee) { this._melee = false; if (this.rig) this.rig.set('pistol'); } this._brawl = false; this._seen = false; this._last = null; this._srch = null; this.state = 'walk'; sp = 1.3; anim = 'Walk'; this.steerTo(this.yaw + Math.sin(G.t * 0.3 + this.pos.x) * 0.5, dt, 2); }
+      } else { if (this._melee) { this._melee = false; if (this.batonObj) this.batonObj.visible = false; if (this.rig) this.rig.set('pistol'); } this._brawl = false; this._seen = false; this._last = null; this._srch = null; this.state = 'walk'; sp = 1.3; anim = 'Walk'; this.steerTo(this.yaw + Math.sin(G.t * 0.3 + this.pos.x) * 0.5, dt, 2); }
     } else if (this.state === 'flee') {
       this.fear -= dt;
       const src = this.fleeFrom || pp;

@@ -90,8 +90,8 @@ export function createRep(G) {
         t -= G.modal ? 0 : G.dt;
         const pp = G.player.vehicle ? G.player.vehicle.pos : G.player.pos;
         if (t <= 0) { m.remove(); G.target = null; G.vendetta++; G.repAdd('street', -5); G.hud.toast('SEDAT', 'Geç kaldın. Kartal sinirli; adamları seni arıyor.', 'bad'); return; }
-        if (pp.distanceTo(pos) < 5) break;
-        G.hud.prompt(`Sahildeki teslimata yetiş · ${Math.ceil(t)} sn · ${Math.round(pp.distanceTo(pos))} m`);
+        const w = G.dwell(pos, 3.4); if (w.ok) break;
+        G.hud.prompt(w.inside ? 'Araçtan in, işarette bekle' : `Sahildeki teslimata yetiş · ${Math.ceil(t)} sn · ${Math.round(pp.distanceTo(pos))} m`);
         yield;
       }
       G.hud.prompt(null); m.remove(); G.target = null;

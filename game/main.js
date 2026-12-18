@@ -210,6 +210,10 @@ try { G.suburbs = (await import('./suburbs.js')).buildSuburbs(G, scene); } catch
 import('./rooflift.js').then((m) => { G.roofLift = m.createRoofLift(G, scene); }).catch((e) => console.warn('rooflift', e));   // lobi asansörü ⇄ çatı helikopter pisti
 import('./edges.js').then((m) => { G.edges = m.buildEdges(G, scene); }).catch((e) => console.warn('edges', e));   // harita kenarı: sınır duvarlarının önünde görünür bina sırası   // kuzey tepeleri, Tepe Havaalanı, tepe dükkânları (G.terrain)
 try { G.surprises = initSurprises(G, scene); } catch (e) { console.error('surprises', e); }
+try { G.esnaf = (await import('./esnaf.js')).createEsnaf(G, scene); } catch (e) { console.error('esnaf', e); }   // esnaf rutini, haraç, muayenehane, yankesici
+try { G.mahalle = (await import('./mahalle.js')).createMahalle(G, scene); } catch (e) { console.error('mahalle', e); }   // şehir hatırlar: anma, anne, çay, duvar yazıları
+try { G.toren = (await import('./toren.js')).createToren(G, scene); } catch (e) { console.error('toren', e); }   // cenaze ve düğün
+try { G.epilog = (await import('./epilog.js')).createEpilog(G); } catch (e) { console.error('epilog', e); }   // 10 yıl sonra kartları
 import('./combat.js').then((m) => { G.combat = m.createCombat(G); }).catch((e) => console.warn('combat', e));
 G.hud.weapon();
 
@@ -456,7 +460,7 @@ function populate(dt) {
   }
   // yayalar
   const civ = G.peds.filter((p) => !p.cop).length;
-  if (civ < PEDS) {
+  if (civ < Math.round(PEDS * (G.pedMul || 1))) {
     const b = G.world.blocks[Math.floor(Math.random() * G.world.blocks.length)];
     const side = Math.floor(Math.random() * 4), t = Math.random();
     const x = side < 2 ? b.x0 + t * (b.x1 - b.x0) : side === 2 ? b.x0 : b.x1, z = side >= 2 ? b.z0 + t * (b.z1 - b.z0) : side === 0 ? b.z0 : b.z1;
@@ -576,7 +580,7 @@ function interactions() {
   if ((I.mouse && WEAPONS[P.weapon].auto && I.locked) || I.mousePressed || I.tb.fire) P.attack();
   if (I.pressed('KeyQ')) G.audio.radio();
   if (I.pressed('KeyV')) { G.pov = !G.pov; if (!G.pov) camPitch = 0.2; G.hud.toast('KAMERA', G.pov ? 'Birinci şahıs (POV). V ile geri dön.' : 'Üçüncü şahıs kamera.'); }
-  if (I.pressed('KeyH') && P.vehicle) G.audio.horn(P.vehicle.pos, 1);
+  if (I.pressed('KeyH') && P.vehicle) { if (P.vehicle.kind === 'moto' && G.audio.hasSample && G.audio.hasSample('moto_horn')) G.audio.sample('moto_horn', null, 0.6); else G.audio.horn(P.vehicle.pos, 1); }
   if (I.pressed('KeyM')) { G.mapOpen = !G.mapOpen; G.hud.toggleMap(G.mapOpen); }
   if (I.pressed('KeyG') && P.vehicle && P.vehicle.siren) P.vehicle.sirenOn = !P.vehicle.sirenOn;
   // araç
@@ -673,7 +677,7 @@ function tick(dt, quiet = false) {
     wantedLogic(dt);
     G.missions.update(dt);
     G.pickups.update(dt);
-    G.gore.update(dt); G.cover.update(dt); G.pursuit.update(dt); G.after.update(dt); G.knock.update(dt); if (G.suburbs) G.suburbs.update(dt); G.street.update(dt); G.arms.update(dt); G.shells.update(dt);
+    G.gore.update(dt); G.cover.update(dt); G.pursuit.update(dt); G.after.update(dt); G.knock.update(dt); if (G.suburbs) G.suburbs.update(dt); if (G.esnaf) G.esnaf.update(dt); if (G.mahalle) G.mahalle.update(dt); if (G.toren) G.toren.update(dt); if (G.epilog) G.epilog.update(dt); G.street.update(dt); G.arms.update(dt); G.shells.update(dt);
     G.taserFX.update(dt, G.player.rig && G.player.rig.kind === 'taser' ? G.player.rig.muzzle(new THREE.Vector3()) : null);
     G.clinic.update(dt); G.poli.update(dt); G.stretch.update(dt); G.muzzleUpdate(dt); if (G.streetProps) G.streetProps.update(dt); G.twoLives.update(dt); G.acilFlow.update(dt); G.runLater(); G.repSys.update(dt); G.turf.update(dt); if (G.idleNPCs) for (const v of G.idleNPCs) v.update(dt);
     G.story.update(dt);

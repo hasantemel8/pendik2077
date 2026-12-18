@@ -155,7 +155,7 @@ export function createHUD(G) {
       const pp = P.craft ? P.craft.pos : P.vehicle ? P.vehicle.pos : P.pos;
       el.zone.textContent = G.inHospital ? (G.inAcil ? 'MARVARD ACİL · KIRMIZI ALAN' : 'MARVARD ACİL · LOBİ') : G.shop ? G.shop.T.name : (() => { const z = G.world.zoneName(pp.x, pp.z), s = G.world.streetName && G.world.streetName(pp.x, pp.z); return s && !z.includes(s) ? z + ' · ' + s : z; })();
       const min = Math.floor(G.clock) % 60, hr = (23 + Math.floor(G.clock / 60)) % 24;
-      el.clock.textContent = `${String(hr).padStart(2, '0')}:${String(min).padStart(2, '0')}  ·  ${G.stats.saved} hayat kurtarıldı`;
+      el.clock.textContent = `${G.esnaf ? G.esnaf.dayName() + ' ' : ''}${String(hr).padStart(2, '0')}:${String(min).padStart(2, '0')}  ·  ${G.stats.saved} hayat kurtarıldı${G.esnaf && G.esnaf.health != null ? '  ·  Mahalle sağlığı ' + G.esnaf.health : ''}`;
       if (P.vehicle) { el.speedo.classList.remove('hidden'); el.kmh.textContent = Math.round(Math.abs(P.vehicle.vf) * 3.6); el.carhp.style.width = Math.max(0, P.vehicle.hp / P.vehicle.spec.hp * 100) + '%'; }
       else el.speedo.classList.add('hidden');
       el.cross.classList.toggle('on', P.weapon > 0 && (!P.vehicle || G.WEAPONS[P.weapon].gun));

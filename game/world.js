@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng, canvasTex, place, Kit, noiseTex, radialTex, signAtlas, wideSign } from './util.js';
+import { plantTrees } from './trees.js';
+import { buildMosque } from './mosque.js';
 
 export const XS = [-360, -240, -120, 0, 120, 240, 360];
 export const ZS = [-360, -240, -120, 0, 120, 240, 360];
@@ -96,7 +98,7 @@ export function buildWorld(scene) {
     if (i < NX - 1) link(n, nodes[j * NX + i + 1], hW(j));
     if (j < NZ - 1) link(n, nodes[(j + 1) * NX + i], vW(i));
   }
-  const roadGeos = [], kit = new Kit();
+  const roadGeos = [], kit = new Kit(), TL = [];
   const box1 = new THREE.BoxGeometry(1, 1, 1);
   const plane1 = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   kit.def('dash', plane1, markMat).def('ydash', plane1, yellowMark).def('curb', box1, curbMat, { receive: true })
@@ -233,7 +235,7 @@ export function buildWorld(scene) {
       const A = nodes[j0 * NX + i0], B = nodes[j1 * NX + i1], L = Math.hypot(B.x - A.x, B.z - A.z), dx = (B.x - A.x) / L, dz = (B.z - A.z) / L;
       const a0 = (A.j === B.j ? vW(A.i) : hW(A.j)) / 2 + 3, a1 = L - a0;
       lg.push(strip(A.x + dx * a0, A.z + dz * a0, A.x + dx * a1, A.z + dz * a1, 15, 0.015));
-      for (let t = a0 + 4; t < a1 - 3; t += 8) for (const sd of [-1, 1]) tree(A.x + dx * t - dz * sd * 4.5, A.z + dz * t + dx * sd * 4.5, 0.75 + r() * 0.3);
+      for (let t = a0 + 4; t < a1 - 3; t += 8) for (const sd of [-1, 1]) tree(A.x + dx * t - dz * sd * 4.5, A.z + dz * t + dx * sd * 4.5, 0.75 + r() * 0.3, 'cinar');
     }
     if (lg.length) { const m = new THREE.Mesh(mergeGeometries(lg), lawnM); m.receiveShadow = true; group.add(m); }
   }
@@ -530,9 +532,8 @@ export function buildWorld(scene) {
   }
 
   // ---------------- park, otopark, cami, çarşı ----------------
-  function tree(x, z, s = 1) {
-    kit.add('trunk', place(x, 0, z, r() * 6, s, s * (1 + r() * 0.4), s));
-    kit.add('crown', place(x, 4.2 * s, z, r() * 6, s * (1.6 + r() * 0.6), s * (1.4 + r() * 0.5), s * (1.6 + r() * 0.6)), new THREE.Color().setHSL(0.28 + r() * 0.08, 0.5, 0.12 + r() * 0.08));
+  function tree(x, z, s = 1, kind = null) {
+    TL.push([x, 0, z, s * 0.85, kind]);   // trees.js: çınar / servi / fıstık çamı
     addBox(x - 0.3, x + 0.3, z - 0.3, z + 0.3, 3);
   }
   // ---------------- müstakil bahçeli evler (villa mahallesi) ----------------
@@ -611,27 +612,14 @@ export function buildWorld(scene) {
   }
   function mosque(x0, x1, z0, z1) {
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-    const stone = new THREE.MeshStandardMaterial({ color: 0xcfc6b4, roughness: 0.7 });
-    const lead = new THREE.MeshStandardMaterial({ color: 0x8d989f, roughness: 0.5, metalness: 0.25 });   // kurşun kaplı kubbe: gri, mat
+    // klasik üslup cami (mosque.js): kesme taş, pencereler, kasnak, revak, taç kapı, iki şerefeli minareler
     const m = new THREE.Group(); m.position.set(cx, 0, cz); group.add(m);
-    const base = new THREE.Mesh(new THREE.BoxGeometry(30, 12, 30), stone); base.position.y = 6; m.add(base);
-    const drum = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 4, 24), stone); drum.position.y = 14; m.add(drum);
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(11, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), lead); dome.position.y = 16; m.add(dome);
-    for (const [dx, dz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
-      const sd = new THREE.Mesh(new THREE.SphereGeometry(4, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), lead); sd.position.set(dx * 10, 12, dz * 10); m.add(sd);
-    }
-    for (const dx of [-17, 17]) {
-      const sh = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 44, 12), stone); sh.position.set(dx, 22, 15); m.add(sh);
-      for (const y of [30, 38]) { const bal = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.6, 0.8, 14), stone); bal.position.set(dx, y, 15); m.add(bal);
-        kit.add('neonstrip', place(cx + dx, y + 0.5, cz + 15, 0, 3.6, 0.1, 3.6), new THREE.Color(1.0, 0.82, 0.55)); }
-      const cap = new THREE.Mesh(new THREE.ConeGeometry(1.3, 6, 12), lead); cap.position.set(dx, 47, 15); m.add(cap);
-      addBox(cx + dx - 1.3, cx + dx + 1.3, cz + 13.7, cz + 16.3, 44);
-    }
-    m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    const MQ = buildMosque(m, cx, cz, U, addBox);
+    for (const dx of [-17, 17]) for (const y of MQ.serefeY) kit.add('neonstrip', place(cx + dx, y + 1.3, cz + 15, 0, 4.0, 0.08, 4.0), new THREE.Color(1.0, 0.82, 0.55));   // şerefe ışıkları
     addBox(cx - 15, cx + 15, cz - 15, cz + 15, 26, 0, 'mosque');
     // avlu ışığı
-    const fl = new THREE.PointLight(0xffd7a0, 2000, 70, 2); fl.position.set(cx, 4, cz + 26); group.add(fl);
-    for (let k = 0; k < 8; k++) tree(x0 + 5 + k * ((x1 - x0 - 10) / 7), z1 - 4, 0.8);
+    const fl = new THREE.PointLight(0xffd7a0, 900, 70, 2); fl.position.set(cx, 9, cz + 30); group.add(fl);
+    for (let k = 0; k < 8; k++) tree(x0 + 5 + k * ((x1 - x0 - 10) / 7), z1 - 4, 0.9, 'servi');   // cami avlusu: servi sırası
   }
   function bazaar(x0, x1, z0, z1) {
     for (let a = 0; a < 6; a++) for (let b = 0; b < 4; b++) {
@@ -808,6 +796,7 @@ export function buildWorld(scene) {
   };
   const signMesh = new THREE.Mesh(mergeGeometries(signGeos), signMat); group.add(signMesh);
   kit.build(group);
+  plantTrees(group, TL, U, rng(4242));
 
   // ---------------- yağmur ----------------
   const rain = makeRain(); group.add(rain);

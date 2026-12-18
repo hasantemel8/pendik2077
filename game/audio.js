@@ -103,32 +103,67 @@ export function createAudio(G) {
   const listener = () => (G.player ? (G.player.vehicle ? G.player.vehicle.pos : G.player.pos) : null);
   const dist = (p) => { const l = listener(); return p && l ? Math.max(0, 1 - l.distanceTo(p) / 110) ** 1.4 : 1; };
 
-  // ---------- radyo ----------
-  let radioOn = true, station = 0, step = 0, nextT = 0;
-  const STATIONS = ['NEON FM 20.77', 'PENDİK ARABESK-WAVE', 'RADYO KAPALI'];
-  const SC = [[0, 3, 5, 7, 10], [0, 1, 4, 5, 7, 8, 11]];
+  // ---------- ANA MÜZİK: kullanıcının 8 parçası, sahneye göre döngü ----------
+  // game/audio/music/m1..m8.ogg (ses seviyesi eşitlenmiş). Ruh hâli → parça havuzu (tempo/enerji/tını analizine göre):
+  //   kesif  : 5 (sakin, düşük enerji), 8 (yavaş yükselen, parlak), 1 (dalgalı orta tempo), 6 (koyu, dramatik)
+  //   gorev  : 4 (117 bpm, sabit sürüş), 3 (operasyon, gergin), 1
+  //   catisma: 7 (144 bpm, kovalamaca), 2 (yüksek, koyu, ağır), 3
+  //   huzun  : 6, 5        hastane: 5, 8 (kısık)
+  // İki çalar arasında 3 sn geçiş; ruh hâli kısa dalgalanmalarda hemen değişmez (çatışmaya giriş hızlı, çıkış yavaş).
+  const MOODS = { kesif: [5, 8, 1, 6], gorev: [4, 3, 1], catisma: [7, 2, 3], huzun: [6, 5], hastane: [5, 8] };
+  const STATIONS = ['PENDİK SOUNDTRACK', 'MÜZİK KAPALI'];
+  let station = 0, mood = null, wantMood = 'kesif', wantT = 0, lastTrack = 0, retryT = 0;
+  const decks = [], played = {};
+  function mkDeck() {
+    const el = new Audio(); el.preload = 'auto'; el.crossOrigin = 'anonymous';
+    const src = ctx.createMediaElementSource(el), g = ctx.createGain(); g.gain.value = 0; src.connect(g); g.connect(music);
+    const d = { el, g, track: 0, live: false };
+    el.addEventListener('ended', () => { if (d.live) playMood(mood, true); });
+    return d;
+  }
+  function pickTrack(m) {
+    const pool = MOODS[m], seen = played[m] || (played[m] = []);
+    let c = pool.filter((t) => t !== lastTrack && !seen.includes(t)); if (!c.length) { seen.length = 0; c = pool.filter((t) => t !== lastTrack); }
+    const t = c[(Math.random() * c.length) | 0]; seen.push(t); return t;
+  }
+  function playMood(m, sameMood = false) {
+    if (!ctx || decks.length < 2) return;
+    const cur = decks.find((d) => d.live), nxt = decks.find((d) => d !== cur);
+    // aynı havuzda olan parça zaten çalıyorsa ruh hâli değişse de kesme (ör. 3 hem görev hem çatışma)
+    if (!sameMood && cur && MOODS[m].includes(cur.track) && !cur.el.ended) { mood = m; return; }
+    const t = pickTrack(m); lastTrack = t; mood = m;
+    nxt.el.src = 'game/audio/music/m' + t + '.ogg'; nxt.track = t;
+    // kaldığı yerden değil baştan; uzun parçalarda girişi atlamamak için 0
+    nxt.el.currentTime = 0; nxt.el.play().catch(() => {});
+    const now = ctx.currentTime;
+    nxt.g.gain.cancelScheduledValues(now); nxt.g.gain.setValueAtTime(0.0001, now); nxt.g.gain.linearRampToValueAtTime(1, now + (sameMood ? 1.5 : 3));
+    nxt.live = true;
+    if (cur) { cur.live = false; cur.g.gain.cancelScheduledValues(now); cur.g.gain.setValueAtTime(cur.g.gain.value, now); cur.g.gain.linearRampToValueAtTime(0.0001, now + 3); const el = cur.el; setTimeout(() => { if (!decks.find((d) => d.el === el).live) el.pause(); }, 3300); }
+  }
+  function sceneMood() {
+    const P = G.player; if (!P) return 'kesif';
+    if ((G.epilog && G.epilog.on) || (G.toren && G.toren.funeral && G.toren.yard && P.pos.distanceTo(G.toren.yard) < 80) || P.dead) return 'huzun';
+    const fight = G.wanted >= 2 || (G.t - (G.gangFightT ?? -99) < 18) || (G.heliSees);
+    if (fight) return 'catisma';
+    if (G.inHospital) return 'hastane';
+    if (G.missions && G.missions.active) return 'gorev';
+    return 'kesif';
+  }
   function startRadio() {
+    decks.push(mkDeck(), mkDeck());
     setInterval(() => {
       if (!ok()) return;
-      const inCar = G.player && G.player.vehicle;
-      const vol = station >= 2 ? 0 : inCar ? 0.3 : G.started ? 0.05 : 0.22;
-      music.gain.setTargetAtTime(vol, ctx.currentTime, 0.5);
-      if (vol === 0) return;
-      while (nextT < ctx.currentTime + 0.25) {
-        if (nextT < ctx.currentTime) nextT = ctx.currentTime + 0.05;
-        const bpm = station === 0 ? 104 : 92, st = 60 / bpm / 4, s = step % 64;
-        const root = station === 0 ? [45, 41, 43, 40][Math.floor(s / 16)] : [50, 50, 48, 46][Math.floor(s / 16)];
-        const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-        const at = nextT - ctx.currentTime;
-        if (s % 4 === 0) tone(55, 0.25, 0.9, 'sine', 0.5, music, at);
-        if (s % 8 === 4) noise(0.15, 1800, 0.7, 0.35, 'bandpass', music, 0.15, at);
-        if (s % 2 === 1) noise(0.04, 8000, 1, 0.08, 'highpass', music, 0.04, at);
-        if (s % 2 === 0) tone(hz(root - 12), st * 1.8, 0.35, 'sawtooth', 0, music, at);
-        const sc = SC[station], deg = [0, 2, 4, 2, 3, 1, 4, 2][(s >> 1) % 8];
-        if (station === 0 ? s % 2 === 1 : (s % 3 === 0)) tone(hz(root + 12 + sc[deg % sc.length] + (s % 16 > 11 ? 12 : 0)), st * 1.5, 0.12, station === 0 ? 'square' : 'triangle', 0, music, at);
-        if (s % 16 === 0) for (const k of [0, 3, 7]) tone(hz(root + 12 + k), st * 14, 0.05, 'sawtooth', 0, music, at);
-        step++; nextT += st;
-      }
+      const P = G.player, inCar = P && P.vehicle;
+      // düğünde davul-zurna çalarken müzik kısılır
+      const wed = G.toren && G.toren.wedding && P && Math.hypot(P.pos.x + 180, P.pos.z - 60) < 60;
+      const vol = station >= 1 ? 0 : !G.started ? 0.5 : wed ? 0.04 : G.modal ? 0.2 : mood === 'hastane' ? 0.18 : inCar ? 0.42 : mood === 'catisma' ? 0.4 : 0.3;
+      music.gain.setTargetAtTime(vol * 0.9, ctx.currentTime, 0.6);
+      if (station >= 1) { for (const d of decks) if (!d.el.paused) d.el.pause(); mood = null; return; }
+      const w = G.started ? sceneMood() : 'kesif';
+      if (w !== wantMood) { wantMood = w; wantT = 0; } else wantT += 0.1;
+      const need = w === 'catisma' ? 1.2 : mood === 'catisma' ? 9 : 5;   // çatışmaya hızlı gir, yavaş çık
+      if (mood == null || (w !== mood && wantT >= need)) playMood(w);
+      else if (!decks.some((d) => d.live && !d.el.paused) && (retryT -= 0.1) <= 0) { retryT = 3; const d = decks.find((x) => x.live); if (d && d.el.src) d.el.play().catch(() => {}); else playMood(mood); }
     }, 100);
   }
 
@@ -240,9 +275,98 @@ export function createAudio(G) {
       if (ringIv) { clearInterval(ringIv); ringIv = null; }
       if (ringBus && ctx) { const b = ringBus; ringBus = null; b.gain.setTargetAtTime(0, ctx.currentTime, 0.015); setTimeout(() => b.disconnect(), 300); }
     },
-    radio() { station = (station + 1) % 3; G.hud.radio(STATIONS[station]); },
+    radio() { station = (station + 1) % STATIONS.length; G.hud.radio(STATIONS[station]); if (station === 0) { mood = null; for (const d of decks) d.live = false; } },
+    get musicMood() { return mood; }, get musicTrack() { const d = decks.find((x) => x.live); return d ? d.track : 0; }, get musicTime() { const d = decks.find((x) => x.live); return d ? [d.el.currentTime, d.el.paused, d.el.error && d.el.error.code] : null; },
     rainVol: 1,
     setMaster(v) { if (master) master.gain.value = v; },
   };
+  // ---------- ÖRNEK SESLER (Sonniss GDC 2026, telifsiz) ----------
+  // game/audio/sfx/manifest.json → { ad: { files:[...], loop } }. Dosya yüklenene kadar sentez ses çalar.
+  const SFX = 'game/audio/sfx/', BUF = {}; let MAN = null, loading = false;
+  fetch(SFX + 'manifest.json').then((r) => r.json()).then((m) => { MAN = m; }).catch(() => { MAN = {}; });
+  function loadAll() {
+    if (loading || !MAN || !ctx) return; loading = true;
+    for (const [k, v] of Object.entries(MAN)) {
+      BUF[k] = [];
+      for (const f of v.files) fetch(SFX + f).then((r) => r.arrayBuffer()).then((ab) => ctx.decodeAudioData(ab)).then((b) => BUF[k].push(b)).catch(() => {});
+    }
+  }
+  const has = (k) => { loadAll(); return !!(BUF[k] && BUF[k].length); };
+  let lastPick = {};
+  // p: dünya konumu (null = kulakta), v: ses, rate: perde, range: duyulma mesafesi
+  function sample(k, p = null, v = 1, rate = 1, range = 110, dest = null) {
+    if (!ok() || !has(k)) return null;
+    const L = BUF[k]; let i = (Math.random() * L.length) | 0; if (L.length > 1 && i === lastPick[k]) i = (i + 1) % L.length; lastPick[k] = i;
+    const l = listener(), d = p && l ? Math.max(0, 1 - l.distanceTo(p) / range) ** 1.4 : 1; if (d * v < 0.005) return null;
+    const s = ctx.createBufferSource(); s.buffer = L[i]; s.playbackRate.value = rate * (0.94 + Math.random() * 0.12);
+    const g = ctx.createGain(); g.gain.value = v * d;
+    let out = g;
+    if (p && l) { const pn = ctx.createStereoPanner ? ctx.createStereoPanner() : null; if (pn) { const cam = G.camera, rx = new (cam.position.constructor)().subVectors(p, cam.position); const right = new (cam.position.constructor)(1, 0, 0).applyQuaternion(cam.quaternion); pn.pan.value = Math.max(-0.85, Math.min(0.85, rx.normalize().dot(right))); g.connect(pn); out = pn; } }
+    s.connect(g); out.connect(dest || sfx); s.start(); return { s, g };
+  }
+  // döngü: { set(v, p) } — her karede ses/konum güncellenir
+  function loopSample(k, range = 60) {
+    let src = null, g = null;
+    return {
+      set(v, p = null) {
+        if (!ok() || !has(k)) return;
+        const l = listener(), d = p && l ? Math.max(0, 1 - l.distanceTo(p) / range) ** 1.2 : 1, want = v * d;
+        if (!src && want > 0.004) { src = ctx.createBufferSource(); src.buffer = BUF[k][0]; src.loop = true; g = ctx.createGain(); g.gain.value = 0; src.connect(g); g.connect(amb); src.start(); }
+        if (g) g.gain.setTargetAtTime(want, ctx.currentTime, 0.25);
+        if (src && want <= 0.004 && g.gain.value < 0.003) { try { src.stop(); } catch (e) {} src.disconnect(); src = null; g = null; }
+      },
+    };
+  }
+  A.sample = sample; A.loopSample = loopSample; A.hasSample = has;
+  // ambiyans katmanları: gerçek kayıtlar sentezin üstüne; kayıt varken sentez yağmur/uğultu kısılır
+  {
+    const u0 = A.update.bind(A), L = {}; let thT = 40, cafeN = null, cafeT = 0;
+    const lp = (k) => L[k] || (L[k] = loopSample(k, 1e9));
+    A.update = (dt) => {
+      u0(dt); if (!ok()) return;
+      const t = ctx.currentTime, P = G.player; if (!P) return;
+      const v = P.vehicle, inside = G.inside || G.inHospital, wk = G.wetK == null ? 1 : G.wetK, pp = listener();
+      const hr = ((23 * 60 + (G.clock || 0)) % 1440) / 60, night = hr >= 21 || hr < 6;
+      lp('hum_fluor').set(G.inHospital ? 0.06 : 0);
+      // yağmur
+      if (has('rain_loop')) { rainG.gain.setTargetAtTime(rainG.gain.value * 0.35, t, 0.4); G._rainB.gain.setTargetAtTime(G._rainB.gain.value * 0.35, t, 0.4); }
+      lp('rain_loop').set(!G.started ? 0 : (inside ? 0.04 : v ? 0.1 : 0.42) * wk * A.rainVol);
+      lp('rain_window').set(v && G.started ? 0.28 * wk * A.rainVol : 0);
+      // şehir: gündüz merkez / banliyö avlusu / gece sokağı
+      const sub = pp && Math.abs(pp.x) > 450, k = !G.started ? 0 : inside ? 0.035 : v ? 0.06 : 0.2;
+      if (has('amb_day')) humG.gain.setTargetAtTime(humG.gain.value * 0.5, t, 0.4);
+      lp('amb_day').set(!night && !sub ? k : 0); lp('amb_court').set(!night && sub ? k * 0.9 : 0); lp('amb_night').set(night ? k * 0.8 : 0);
+      // sahil dalgaları
+      const dz = pp ? 384 - pp.z : 999; lp('waves').set(G.started && dz < 90 && !G.inHospital ? 0.45 * Math.max(0, 1 - Math.max(0, dz) / 90) ** 1.3 * (v ? 0.5 : 1) : 0);
+      // çay ocağı / kahve uğultusu (en yakın açık çay ocağı)
+      if ((cafeT -= dt) <= 0) { cafeT = 0.5; cafeN = null; let bd = 30; for (const s of ((G.tr && G.tr.shops) || [])) { if (s.kind !== 'cay') continue; const d = pp ? Math.hypot(s.x - pp.x, s.z - pp.z) : 1e9; if (d < bd) { bd = d; cafeN = d; } } if (G.esnaf && (hr < 7 || hr >= 23)) cafeN = null; }
+      lp('walla_cafe').set(cafeN != null && !v && !inside ? 0.3 * (1 - cafeN / 30) : 0);
+      // araç içi
+      lp('car_interior').set(v && Math.abs(v.vf || 0) > 2 && v.kind !== 'moto' ? Math.min(0.14, Math.abs(v.vf) * 0.006) : 0);
+      lp('radio_static').set(v && (v.kind === 'police' || v.siren) && v.kind !== 'ambulance' ? 0.035 : 0);
+      // yanından hızla geçen motosiklet
+      if (pp && (A._mpT = (A._mpT || 0) - dt) <= 0) { A._mpT = 0.4; for (const c of G.vehicles) if (c.kind === 'moto' && c !== v && c.driver && Math.abs(c.vf || 0) > 9 && c.pos.distanceTo(pp) < 18) { if (!c._passSnd || t - c._passSnd > 14) { c._passSnd = t; sample('moto_pass', c.pos, 0.55, 1, 60); } } }
+      // uzun koşu sonrası nefes nefese
+      const sp = !v && P.vel ? Math.hypot(P.vel.x, P.vel.z) : 0; A._run = Math.max(0, Math.min(14, (A._run || 0) + (sp > 4.5 ? dt : -dt * 1.5)));
+      lp('panting').set(G.started && A._run > 8 && !P.dead ? 0.22 * Math.min(1, (A._run - 8) / 4) : 0);
+      lp('wind_rattle').set(G.started && wk > 0.85 && !inside && !v ? 0.12 : 0);
+      // gök gürültüsü: sağanakta ara sıra
+      if (G.started && wk > 0.75 && (thT -= dt) <= 0) { thT = 45 + Math.random() * 70; sample(inside || v ? 'thunder_in' : 'thunder', null, (inside ? 0.5 : 0.7) * (0.6 + Math.random() * 0.4)); }
+    };
+  }
+  { const s0 = A.splat; A.splat = (p) => { s0(p); if (has('splat')) sample('splat', p, 0.7, 1, 40); }; }
+  { const f0 = A.flesh; A.flesh = (p) => (has('splat') ? (sample('splat', p, 0.55, 1.15, 50), f0(p)) : f0(p)); }
+  A.gore = (p) => sample('gore_smash', p, 0.8, 1, 60);
+  { const d0 = A.doorClose; A.doorClose = () => { if (has('latch')) { sample('latch', null, 0.6, 0.8); sample('metal_bang', null, 0.12, 1.4); } else d0(); }; }
+  A.medBeep = () => sample('beep_med', null, 0.5);
+  { const o0 = A.doorOpen, c0 = A.doorClose; A.doorOpen = () => (has('car_door') ? sample('car_door', null, 0.5, 1.05) : o0()); A.doorClose = () => (has('car_door') ? sample('car_door', null, 0.65, 0.95) : c0()); }
+  { const c0 = A.crash; A.crash = (k = 1, p) => { c0(k, p); if (has('metal_bang')) sample('metal_bang', p, Math.min(1, 0.45 * k)); }; }
+  // sentez sesleri örnekle değiştir (dosya varsa)
+  { const p0 = A.punch; A.punch = (p, v = 1) => (has('punch') ? sample('punch', p, 0.9 * v) : p0(p, v)); }
+  A.bark = (p, v = 1) => sample('dog_bark', p, 0.7 * v, 1, 90);
+  A.baton = (p, v = 1) => (has('baton') ? sample('baton', p, 0.9 * v) : A.punch(p, v));
+  A.metal = (p, v = 1) => sample('metal_bang', p, 0.8 * v);
+  A.shutter = (p) => sample('shutter', p, 0.55, 1, 45);
+  A.barber = (p) => { sample('barber_snip', p, 0.6, 1, 20); setTimeout(() => sample('spray', p, 0.4, 1, 20), 2300); };
   return A;
 }

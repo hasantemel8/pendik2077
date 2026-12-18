@@ -410,11 +410,11 @@ export function createStory(G) {
   }
   function* goTo(pos, text, r = 4.5, color = '#ff9a1a') {
     if (G.snapWide) G.snapWide(pos);   // hedef dar ara sokaktaysa en yakın ana cadde kaldırımına
-    const m = A().marker(pos, color, 3); A().setObj(m); G.target = pos;
+    const R2 = Math.max(3.2, Math.min(r, 6));   // beklenen alan = çizilen sarı alan
+    const m = A().marker(pos, color, R2); A().setObj(m); G.target = pos;
     const hd = () => Math.hypot(ppos().x - pos.x, ppos().z - pos.z);   // yatay mesafe (motor/köprü yüksekliği karışmasın)
-    while (hd() > r || (P().vehicle && P().vehicle.speed > 4)) { A().text(`${text} · ${Math.round(hd())} m`); yield; }
-    // görev yerine/konuşmaya araç içinden katılınmaz: in, sonra devam
-    yield* onFoot();
+    // araçtan in, sarı işaretin içinde 2.5 sn bekle (araç içinden görev başlamaz)
+    for (;;) { const w = G.dwell(pos, R2); if (w.ok) break; A().text(w.inside ? (w.ride ? 'Araçtan in ve sarı alanda bekle' : `${text} · bekle…`) : `${text} · ${Math.round(hd())} m`); yield; }
     A().setObj(null); G.target = null; G.audio.pickup();
   }
   // gerçekten koltukta mı: araç sürücüsü oyuncuysa ya da taşıtın üstündeyse (artık kalmış bayrak sayılmaz)
@@ -424,7 +424,18 @@ export function createStory(G) {
     if (c && !c.rider) p.craft = null;
     return false; };
   function* onFoot(msg = 'Araçtan in') {
+    const was = inRide();
     while (inRide()) { A().text(P().craft ? msg.replace('Araçtan', 'Motordan / taşıttan') : msg); yield; }
+    if (was) yield* settle(msg);
+  }
+  // araçtan indikten sonra 2.5 sn yaya bekle (tam iniş anında sahne başlamaz); tekrar binersen sayaç sıfırlanır
+  function* settle(msg = 'Araçtan in', need = 2.5) {
+    let t = 0;
+    while (t < need) {
+      if (inRide()) { t = 0; A().text(msg); yield; continue; }
+      if (!G.modal) { t += G.dt || 0.016; G.dwellRing && G.dwellRing(Math.min(1, t / need), 'Bekle…'); }
+      yield;
+    }
   }
   function* walkCase(key, intro) {
     // ACİL yeşil alan (ayaktan) hastası olarak hikâye vakası
@@ -566,6 +577,7 @@ export function createStory(G) {
         if (waitT > 240) { A().finish(false, 0, 'Nuri ortadan kayboldu.'); return; }
         yield;
       }
+      yield* onFoot('Araçtan in, Nuri\'nin yanına git');
       if (nuri && nuri.dead) how = 'dead';
       else if (nuri) hold();
     }
@@ -807,7 +819,7 @@ export function createStory(G) {
     { const t0 = G.t; while (P().vehicle && !G.crew.boarded(P().vehicle) && G.t - t0 < 9) { A().text('Ekip arabaya biniyor… bekle'); yield; } }
     while (ppos().distanceTo(from) < minDist) { A().text(`Olay yerinden uzaklaş · ${Math.round(minDist - ppos().distanceTo(from))} m`); yield; }
     while (P().vehicle) { A().text('Sakin bir yerde dur ve arabadan in'); yield; }
-    yield* waitS(1.2);
+    yield* settle('Sakin bir yerde dur ve arabadan in');
   }
   // ekip konuşmada oyuncuyu ortasına alır (halka), konuşma bitince serbest
   function* huddle(lines, only = null) {
@@ -1348,7 +1360,7 @@ export function createStory(G) {
   showDebt();
   return {
     onCase, startShift, openJump, get shift() { return S.shift; }, get flashbackOpen() { return past.classList.contains('on'); }, skipFlashback: () => pastFinish && pastFinish(),
-    S, talk, get dialog() { return D.open; }, get choice() { return D.choice; }, get aylin() { return ay; }, _sayTest: (l, c) => say(l, c),
+    S, talk, WHO, get dialog() { return D.open; }, get choice() { return D.choice; }, get aylin() { return ay; }, _sayTest: (l, c) => say(l, c),
     update(dt) {
       ayTick(dt || G.dt || 0.016);
       questLog();
@@ -1377,7 +1389,7 @@ export function createStory(G) {
         if (!retryM) retryM = makeMarker(G, spot, '#ff9a1a', 2.2, `BÖLÜM ${S.ch + 1}`);
         G.target = retryM.pos;
         G.hud.mission(`BÖLÜM ${S.ch + 1}: ${c.title}`, 'Görev yarım kaldı. Haritadaki turuncu işarete git ya da J ile hemen yeniden başla.', null);
-        if (G.input.pressed('KeyJ') || G.player.pos.distanceTo(retryM.pos) < 2.6) startChapter(true);
+        if (G.input.pressed('KeyJ') || G.dwell(retryM.pos, 2.6).ok) startChapter(true);
         return;
       }
       if (shiftTick(dt)) return;

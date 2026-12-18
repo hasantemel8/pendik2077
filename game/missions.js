@@ -72,6 +72,31 @@ function ecgSinus(t) { return ecgWave(t, 78) * 1.2; }
 
 /* ---------------- görev yöneticisi ---------------- */
 export function createMissions(G) {
+  // ---- görev noktası: araçtan in, sarı alanın içinde 2.5 sn bekle (ilerleme halkası) ----
+  const DW = { key: null, t: 0, seen: 0 };
+  const dwEl = document.createElement('div');
+  dwEl.style.cssText = 'position:fixed;left:50%;bottom:22%;transform:translateX(-50%);display:none;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:30px;background:rgba(10,12,16,.72);color:#fff;font:600 14px system-ui,sans-serif;z-index:40;pointer-events:none;text-shadow:0 1px 2px #000';
+  dwEl.innerHTML = '<div class="dwr" style="width:34px;height:34px;border-radius:50%"></div><span class="dwt"></span>';
+  document.body.appendChild(dwEl);
+  const dwShow = (k, txt, col = '#ffd84a') => { dwEl.style.display = 'flex'; dwEl.querySelector('.dwr').style.background = `conic-gradient(${col} ${Math.round(k * 360)}deg, rgba(255,255,255,.18) 0)`; dwEl.querySelector('.dwt').textContent = txt; DW.seen = 2; };
+  setInterval(() => { if (DW.seen > 0 && --DW.seen === 0) dwEl.style.display = 'none'; }, 120);
+  // pos: hedef, r: yarıçap (yatay). Döner: { ok, inside, ride, d }
+  function dwell(pos, r = 3, need = 2.5, key = pos) {
+    const P = G.player, ride = !!(P.vehicle || P.craft);
+    const pp = P.vehicle ? P.vehicle.pos : P.pos, d = Math.hypot(pp.x - pos.x, pp.z - pos.z);
+    const inside = d < r;
+    if (!inside || ride || P.dead || G.modal) {
+      if (DW.key === key) { DW.key = null; DW.t = 0; }
+      if (inside && ride && !G.modal) dwShow(0, 'Araçtan in (F) ve sarı alanda bekle');
+      return { ok: false, inside, ride, d };
+    }
+    if (DW.key !== key) { DW.key = key; DW.t = 0; }
+    DW.t += G.dt || 0.016;
+    dwShow(Math.min(1, DW.t / need), 'Bekle…');
+    if (DW.t >= need) { DW.key = null; DW.t = 0; dwEl.style.display = 'none'; DW.seen = 0; return { ok: true, inside, ride, d }; }
+    return { ok: false, inside, ride, d };
+  }
+  G.dwell = dwell; G.dwellRing = dwShow;
   const W = G.world, Hs = W.H;
   let active = null;
   const def = [
@@ -123,7 +148,7 @@ export function createMissions(G) {
     callT -= dt;
     if (callT <= 0) offerCall();
   }
-  const M = { get text() { return mText; }, get active() { return active; }, get callT() { return callT; }, get call() { return call; }, forceCall(id) { callT = 0; offerCall(id ? def.find((d) => d.id === id) : null); } };
+  const M = { dwell, get text() { return mText; }, get active() { return active; }, get callT() { return callT; }, get call() { return call; }, forceCall(id) { callT = 0; offerCall(id ? def.find((d) => d.id === id) : null); } };
   let timer = null, obj = null, mText = '';
   const hudUpdate = () => G.hud.mission(active ? active.title : null, mText, timer);
   function begin(d) {
@@ -161,8 +186,10 @@ export function createMissions(G) {
       while (true) {
         timer -= G.dt;
         const v = G.player.vehicle;
-        if (!v || v.kind !== 'ambulance') { outT += G.dt; mText = `Ambulansa geri dön! ${Math.ceil(10 - outT)} sn`; if (outT > 10) { if (pt) pt.dispose(), G.removePed(pt); finish(false, 0, 'Ambulansı terk ettin.'); return; } }
-        else { outT = 0; if (v.pos.distanceTo(spot) < 5 && v.speed < 3) break; mText = `Yaralıya ulaş: ${Math.round(v.pos.distanceTo(spot))} m`; }
+        const w = dwell(spot, 4.5);
+        if (w.ok) break;
+        if (!v || v.kind !== 'ambulance') { if (w.d < 9) { outT = 0; mText = 'Sarı alanda bekle: yaralıyı sedyeye alıyorsun…'; } else { outT += G.dt; mText = `Ambulansa geri dön! ${Math.ceil(10 - outT)} sn`; if (outT > 10) { if (pt) pt.dispose(), G.removePed(pt); finish(false, 0, 'Ambulansı terk ettin.'); return; } } }
+        else { outT = 0; mText = w.inside ? 'Ambulanstan in (F), sarı alanda bekle' : `Yaralıya ulaş: ${Math.round(w.d)} m`; }
         if (timer <= 0) { if (pt) G.removePed(pt); finish(false, 0, 'Hasta kaybedildi… Zaman doldu.'); return; }
         yield;
       }
@@ -174,8 +201,10 @@ export function createMissions(G) {
       while (true) {
         timer -= G.dt;
         const v = G.player.vehicle;
-        if (!v || v.kind !== 'ambulance') { outT += G.dt; mText = `Hasta ambulansta! Geri dön: ${Math.ceil(10 - outT)} sn`; if (outT > 10) { finish(false, 0, 'Hastayı yolda bıraktın.'); return; } }
-        else { outT = 0; mText = `Hastayı ACİL'e getir: ${Math.round(v.pos.distanceTo(Hs.acilMarker))} m · Sert sürüş hastayı sarsar!`; if (v.pos.distanceTo(Hs.acilMarker) < 5 && v.speed < 3) break; }
+        const w = dwell(Hs.acilMarker, 4.5);
+        if (w.ok) break;
+        if (!v || v.kind !== 'ambulance') { if (w.d < 9) { outT = 0; mText = 'Sarı alanda bekle: hastayı ACİL ekibine teslim ediyorsun…'; } else { outT += G.dt; mText = `Hasta ambulansta! Geri dön: ${Math.ceil(10 - outT)} sn`; if (outT > 10) { finish(false, 0, 'Hastayı yolda bıraktın.'); return; } } }
+        else { outT = 0; mText = w.inside ? 'Ambulanstan in (F), sarı alanda bekle' : `Hastayı ACİL'e getir: ${Math.round(w.d)} m · Sert sürüş hastayı sarsar!`; }
         if (timer <= 0) { finish(false, 0, 'Hasta yolda kaybedildi.'); return; }
         yield;
       }
@@ -265,10 +294,10 @@ export function createMissions(G) {
     G.hud.toast('MİNİBÜS DURDU', 'Organ çantası yerde! Al ve ACİL\'e götür.', 'good');
     const bag = van.pos.clone().add(new THREE.Vector3(3, 0, 0));
     obj = makeMarker(G, bag, '#ff2bd6', 2); G.target = bag;
-    while ((G.player.vehicle ? G.player.vehicle.pos : G.player.pos).distanceTo(bag) > 3.5) { timer -= G.dt; mText = 'Organ çantasını al.'; if (timer <= 0) { finish(false, 0, 'Organlar bozuldu.'); return; } yield; }
+    while (!dwell(bag, 3.5).ok) { timer -= G.dt; mText = 'Organ çantasını al (araçtan in, işarette bekle).'; if (timer <= 0) { finish(false, 0, 'Organlar bozuldu.'); return; } yield; }
     obj.remove(); G.audio.pickup(); timer += 60;
     obj = makeMarker(G, Hs.acilMarker, '#ff3355', 4); G.target = Hs.acilMarker;
-    while ((G.player.vehicle ? G.player.vehicle.pos : G.player.pos).distanceTo(Hs.acilMarker) > 5) { timer -= G.dt; mText = 'Organları ACİL\'e yetiştir — nakil ekibi bekliyor!'; if (timer <= 0) { finish(false, 0, 'Nakil penceresi kapandı.'); return; } yield; }
+    while (!dwell(Hs.acilMarker, 4.5).ok) { timer -= G.dt; mText = 'Organları ACİL\'e yetiştir — nakil ekibi bekliyor!'; if (timer <= 0) { finish(false, 0, 'Nakil penceresi kapandı.'); return; } yield; }
     G.stats.saved += 2;
     finish(true, 3000, 'İki nakil hastası yaşayacak!');
   }
