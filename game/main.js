@@ -56,6 +56,7 @@ canvas.addEventListener('webglcontextlost', (e) => {
   try { if (window.G && G.story && G.story.save) G.story.save(); } catch (er) {}
   setTimeout(() => location.reload(), 600);
 }, false);
+renderer.debug.checkShaderErrors = /[?&]debug/.test(location.search);   // FPS: gölgelendirici günlüğünü eşzamanlı okumak derlemede takılma yapıyordu
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false;   // gölge haritası iki karede bir yenilenir (kare döngüsünde): gölge maliyeti yarıya iner

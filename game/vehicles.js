@@ -539,6 +539,9 @@ export class Vehicle {
     const lx = this.pos.x, lz = this.pos.z, ly = this.yaw;
     this.physics(dt, ctrl);
     if (lock) { this.pos.x = lx; this.pos.z = lz; this.yaw = ly; this.vx = this.vz = this.r = 0; this.pedal = 0; this.steerV *= 0.9; }
+    // oyuncu senaryolu araca (112 ambulansı) binerse araç artık onundur: senaryo bırakılır. Yoksa inince araç (ve iniş
+    // animasyonundaki oyuncu) senaryonun noktasına (hastane rampası) ışınlanıyordu.
+    if (this.kineFn && this.driver === 'player' && this.onTaken) { const f = this.onTaken; this.onTaken = null; f(this); }
     if (this.kineFn && this.hp > 0 && this.driver !== 'player') this.kineFn(dt);   // senaryolu hareket (acile yanaşan ambulans)
     // fren izi
     if (this.slip > 0.22 && this.speed > 5) {

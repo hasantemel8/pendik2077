@@ -51,7 +51,7 @@ for fn in ('simitci.js', 'surprises.js'):
         call = block(src, m.end() - 1)
         if '+' in re.sub(LIT, "''", call) and "'\"' +" in call: continue
         head = call[1:call.find(',')] if ',' in call else ''
-        grp = 'kid' if re.search(r'\bkid\b|\bkp\b', head) else 'f' if re.search(r'mom|lady', head) else 'm'
+        grp = 'simit' if fn == 'simitci.js' else 'kid' if re.search(r'\bkid\b|\bkp\b', head) else 'f' if re.search(r'mom|lady', head) else 'm'
         lits = [unesc(t) for t in LIT.findall(call)]
         for name in re.findall(r"pick\(([A-Z_]+)\)", call):
             lits += [unesc(t) for t in LIT.findall(A.get(name, ''))]
@@ -59,9 +59,10 @@ for fn in ('simitci.js', 'surprises.js'):
             if t in KINDS or len(key(t)) < 3 or '${' in t: continue
             texts.append((t, grp))
 
-VOICES = {   # grup → ses havuzu (metnin karmasıyla seçilir: aynı metin hep aynı sesle)
-    'm': [('emre', 1.08), ('hakan', 1.0), ('murat', 1.04), ('tolga', 1.02), ('selim', 1.04), ('deniz', 1.06)],
-    'cop': [('tolga', 1.05), ('murat', 1.05)],
+VOICES = {   # grup → ses havuzu (metnin karmasıyla seçilir: aynı metin hep aynı sesle). "murat" = ana karakter Deniz: sokakta kullanılmaz
+    'm': [('emre', 1.08), ('hakan', 1.0), ('tolga', 1.02), ('selim', 1.04), ('deniz', 1.06)],
+    'cop': [('tolga', 1.05), ('hakan', 1.08)],
+    'simit': [('selim', 1.12)],   # simitçi: hep aynı, olgun esnaf sesi
     'f': [('leyla', 1.05), ('zeynep', 1.04)],
     'kid': [('asli', 1.12)],
 }
@@ -82,11 +83,15 @@ def post(path, body):
 
 force = '-f' in sys.argv
 man = {}
+VF = ROOT / 'tools' / 'bark_voices.json'
+VMAP = json.loads(VF.read_text(encoding='utf-8')) if VF.exists() else None
 for k, g in todo:
     h = hashlib.md5(k.encode('utf-8')).hexdigest()[:8]
     vid, sp = VOICES[g][int(h, 16) % len(VOICES[g])]
     f = 'bark_%s.mp3' % h
     dst = OUT / f
+    if dst.exists() and VMAP.get(f) != vid: dst.unlink()   # ses değişti: yeniden üret
+    VMAP[f] = vid
     if not (dst.exists() and not force):
         job = post('/api/tts', dict(voice_id=vid, speed=sp, seed=int(h[:4], 16) % 97, text=k, allow_fallback=True))
         while True:
@@ -100,5 +105,6 @@ for k, g in todo:
         tmp.unlink(missing_ok=True)
         print('ok', g, vid, j['result']['engine'], j['result']['duration'], k[:50])
     man[k] = f
+VF.write_text(json.dumps(VMAP, indent=0), encoding='utf-8')
 (OUT / 'barks.json').write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding='utf-8')
 print(len(man), 'balon repliği')

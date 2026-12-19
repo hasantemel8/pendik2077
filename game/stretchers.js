@@ -47,6 +47,10 @@ export function createStretchers(G) {
     v.kineFn = (dt) => { if (amb.state === 'in' && ambDrive(dt, IN)) { amb.state = 'wait'; v.sirenOn = false; amb.onArrive && amb.onArrive(); }
       else if (amb.state === 'out' && ambDrive(dt, OUT)) { amb.state = 'none'; G.scene.remove(v.root); const i = G.vehicles.indexOf(v); if (i >= 0) G.vehicles.splice(i, 1); amb.v = null; }
       else if (amb.state === 'wait') { v.vx = v.vz = 0; v.pos.x = RAMP.x; v.pos.z = RAMP.z; v.yaw = 0; } };
+    v.onTaken = () => {   // oyuncu ambulansı aldı: senaryodan çık, hasta (yoldaysa) yine de gelsin, sıradaki çağrıya yeni ambulans
+      v.kineFn = null; v.amb112 = false; v.keep = false; v.locked = false;
+      if (amb.v === v) { const st = amb.state, cb = amb.onArrive; Object.assign(amb, { v: null, state: 'none', onArrive: null }); if (st === 'in' && cb) cb(); }
+    };
     Object.assign(amb, { v, state: 'in', seg: 0, t: 0, onArrive });
     return true;
   }

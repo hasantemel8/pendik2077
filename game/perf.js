@@ -2,6 +2,7 @@
 // Not: ışıkları asla gizleme — ışık sayısı değişirse three.js bütün materyalleri yeniden derler (takılma yapar).
 import * as THREE from 'three';
 import { HOSP } from './interior.js';
+import { HUMANS } from './assets.js';
 
 const PRESETS = {
   cokdusuk: { name: 'Çok Düşük (zayıf bilgisayar)', dpr: 0.5, shadow: 0, bloom: false, rain: 0.15, veh: 75, ped: 45, props: 60, lite: true, far: 650, dens: 0.55 },
@@ -80,13 +81,27 @@ export function createPerf(G, { renderer, bloom, moon, setDPR }) {
   function restore(L) { for (const o of L.small) if (o.userData.lodHid) { o.visible = true; o.userData.lodHid = false; } for (const o of L.mid) if (o.userData.lodHid) { o.visible = true; o.userData.lodHid = false; } for (const o of L.cast) o.castShadow = true; L.tier = 0; }
   G.vehLodReset = (v) => { if (v && v._lod) { restore(v._lod); v._lod = null; } };
 
+  // insan iskeletleri (~13 bin kemik) her karede yeniden hesaplanıyordu: 40 m içi her kare, 90 m'ye kadar 2 karede bir,
+  // ötesi 4, görünmeyenler 8 karede bir (kademeli; animasyon zamanı birikir, kayma olmaz)
+  let hf = 0;
+  function thinHumans(cam) {
+    hf++;
+    for (const h of HUMANS) {
+      let vis = h.visible, q = h.parent; while (q && q.parent) { if (!q.visible) vis = false; q = q.parent; }
+      if (q !== G.scene) { h.matrixWorldAutoUpdate = true; h.userData.frz = false; h.userData.off = (h.userData.off || 0) + 1; if (h.userData.off > 900) HUMANS.delete(h); continue; }
+      h.userData.off = 0;
+      const e = h.matrixWorld.elements, dx = e[12] - cam.x, dz = e[14] - cam.z, d2 = dx * dx + dz * dz;
+      const k = !vis ? 8 : d2 < 1600 ? 1 : d2 < 8100 ? 2 : 4, on = k === 1 || (hf + h.id) % k === 0;
+      h.matrixWorldAutoUpdate = on; h.userData.frz = !on;
+    }
+  }
   apply(key, true);
   let t = 0, fpsT = 0, fpsN = 0, slow = 0;
   const c = new THREE.Vector3();
   return {
     get key() { return key; }, get dpr() { return Math.min(devicePixelRatio, q.dpr); }, apply, toggle,
     update(dt, cam) {
-      fpsT += dt; fpsN++;
+      fpsT += dt; fpsN++; thinHumans(cam);
       if (fpsT > 3) {
         const fps = fpsN / fpsT; fpsT = 0; fpsN = 0;
         const f = el.querySelector('[data-fps]'); if (f) f.textContent = Math.round(fps);

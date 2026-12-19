@@ -6,6 +6,8 @@ import { buildCar, CAR_SPECS } from './carbuild.js';
 
 const loader = new GLTFLoader();
 const A = {};
+// FPS: kahraman dışındaki tüm insan modelleri (perf.js uzaktakilerin kemik güncellemesini seyreltir)
+export const HUMANS = new Set();
 const FILES = {
   car: 'models/gta/car.glb', car_lux: 'models/gta/car_lux.glb', car_coupe: 'models/gta/car_coupe.glb', car_panel: 'models/gta/car_panel.glb', car_klasik: 'models/gta/car_klasik.glb', car_ruzgar: 'models/gta/car_ruzgar.glb', car_bozkurt: 'models/gta/car_bozkurt.glb', car_sedan: 'models/gta/car_sedan.glb', car_sedan2: 'models/gta/car_sedan2.glb', car_hatch: 'models/gta/car_hatch.glb', car_turbo: 'models/gta/car_turbo.glb', car_gt: 'models/gta/car_gt.glb', car_pikap: 'models/gta/car_pikap.glb', car_wagon: 'models/gta/car_wagon.glb', car_suv: 'models/gta/car_suv.glb', taxi: 'models/gta/taxi.glb', police: 'models/gta/police.glb', dolmus: 'models/gta/dolmus.glb',
   ped: 'models/gta/ped.glb', ped_f: 'models/gta/ped_f.glb', doctor: 'models/gta/doctor.glb', hero: 'models/gta/hero.glb', simit: 'models/gta/simit_cart.glb', sp_cop: 'models/gta/sp_cop_konteyner.glb', sp_bufe: 'models/gta/sp_bufe2.glb', sp_durak: 'models/gta/sp_durak.glb', sp_saksi: 'models/gta/sp_saksi.glb', sp_pano: 'models/gta/sp_pano.glb', sp_kestane: 'models/gta/sp_kestane.glb', sp_misir: 'models/gta/sp_misir.glb', sp_dondurma: 'models/gta/sp_dondurma.glb', sp_narsuyu: 'models/gta/sp_narsuyu.glb', sp_pazar: 'models/gta/sp_pazar.glb', sp_cekcek: 'models/gta/sp_cekcek.glb', sp_kedievi: 'models/gta/sp_kedievi.glb', sp_cesme: 'models/gta/sp_cesme.glb', sp_bank: 'models/gta/sp_bank.glb', sp_hidrant: 'models/gta/sp_hidrant.glb', sp_trafo: 'models/gta/sp_trafo.glb', sp_koni: 'models/gta/sp_koni.glb', sp_damacana: 'models/gta/sp_damacana.glb', sp_tabure: 'models/gta/sp_tabure.glb', sp_bisiklet: 'models/gta/sp_bisiklet.glb', sp_kilim: 'models/gta/sp_kilim.glb', hp_sandalye: 'models/gta/sp_sandalye.glb', hp_oksijen: 'models/gta/sp_oksijen.glb', hp_ilac: 'models/gta/sp_ilac.glb', sp_tekne: 'models/gta/sp_tekne.glb', hp_ultrason: 'models/gta/sp_ultrason.glb', hp_ventilator: 'models/gta/sp_ventilator.glb', hp_otomat: 'models/gta/sp_otomat.glb', ambulance: 'models/gta/ambulance.glb', ambulance_old: 'models/ambulance.glb',
@@ -376,23 +378,37 @@ export function humanModel(kind = 'ped', colors = null) {
     const root = SkeletonUtils.clone(src.scene);
     root.traverse((o) => {
       if (o.isMesh) {
-        o.castShadow = true; o.frustumCulled = false;
+        o.castShadow = true;
+        // FPS: insanlar kamera dışındayken de çiziliyordu (her biri ~9 çizim çağrısı, hastanede 77 kişi). Bağ pozundaki sınır küresi
+        // 2 kat büyütülerek kullanılır (oturan/yatan/yürüyen pozları da kapsar); kahraman hep çizilir.
+        if (kind === 'hero') o.frustumCulled = false;
+        else if (o.isSkinnedMesh) { const gg = o.geometry; if (!gg.boundingSphere) gg.computeBoundingSphere(); o.boundingSphere = gg.boundingSphere.clone(); o.boundingSphere.radius *= 2; }
         const ms = Array.isArray(o.material) ? o.material : [o.material];
         const out = ms.map((m) => { const n = (m.name || '').toLowerCase(); if (col[n] != null) { const c = m.clone(); c.color.set(col[n]); return c; } return m; });
         o.material = Array.isArray(o.material) ? out : out[0];
         if (kind === 'hero') {   // gerçekçi kahraman: birden çok malzeme (ten, ceket, kirpik/saç saydam); karanlık sahnede okunsun diye hafif öz ışık
           const fix = (m0) => { const m = m0.clone(); if (m.map && !m.transparent && m.alphaTest === 0) { m.emissiveMap = m.map; m.emissive = new THREE.Color(1, 0.95, 0.9); m.emissiveIntensity = 0.16; } if (m.transparent || m.alphaTest > 0) { m.depthWrite = m.alphaTest > 0; m.side = THREE.DoubleSide; } o.castShadow = !m.transparent; return m; };
           o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material);
+          const mn = ((o.material && o.material.name) || '').toLowerCase();
+          if (/short0|hair/.test(mn) && !o.userData.hairCore) {   // saç: saydam kartlar sırasız çizilince kafa derisi görünüyordu (açılma gibi) → katı çekirdek + yumuşak kenar
+            const core = o.clone(); core.userData.hairCore = true; core.material = o.material.clone(); Object.assign(core.material, { transparent: false, alphaTest: 0.3, depthWrite: true }); core.material.needsUpdate = true; core.castShadow = true;
+            o.material.depthWrite = false; o.renderOrder = 2; o.parent.add(core);
+          } else if (/high-poly|eye(?!lash|brow)/.test(mn)) Object.assign(o.material, { transparent: false, alphaTest: 0.5, side: THREE.FrontSide, depthWrite: true });   // göz küresi
         }
       }
     });
     const holder = new THREE.Group(); holder.add(root);
+    if (kind !== 'hero') HUMANS.add(holder);
     const mixer = new THREE.AnimationMixer(root);
     const actions = {};
     for (const clip of src.animations) actions[clip.name] = mixer.clipAction(clip);
     if (actions.Punch) { actions.Punch.setLoop(THREE.LoopOnce); actions.Punch.clampWhenFinished = false; }
     for (const n of ['CarEnter', 'CarExit', 'Fall', 'Jump', 'Dead']) if (actions[n]) { actions[n].setLoop(THREE.LoopOnce); actions[n].clampWhenFinished = true; }
-    let cur = null;
+    let cur = null, headFix = null;
+    { let hb = null; root.traverse((o) => { if (!hb && o.isBone && /^head$/i.test(o.name)) hb = o; });
+      const it = actions.Idle && actions.Idle.getClip().tracks.find((t) => t.name === (hb && hb.name) + '.quaternion');
+      for (const k in actions) actions[k]._head = !!(hb && actions[k].getClip().tracks.some((t) => t.name === hb.name + '.quaternion'));
+      if (hb && it) headFix = { b: hb, q: new THREE.Quaternion().fromArray(it.values, 0) }; }
     const h = {
       root: holder, model: root, mixer, col, post: null, _b: {},
       bone(n) { if (n in h._b) return h._b[n]; let b = null; const n2 = n.replace(/\./g, ''); root.traverse((o) => { if (!b && o.isBone && (o.name === n || o.name === n2)) b = o; }); return (h._b[n] = b); },
@@ -404,7 +420,9 @@ export function humanModel(kind = 'ped', colors = null) {
         cur = a; h.anim = name;
       },
       oneShot(name) { const a = actions[name]; if (!a) return; a.reset().setEffectiveWeight(1).play(); a.fadeOut(0.45); },
-      update(dt) { mixer.update(dt); if (h.fingers) h.fingers(dt); if (h.react) h.react(dt); if (h.post) h.post(dt); },
+      // Walk/Run kliplerinde kafa izi yok: kafa son pozda (ör. panoya eğik) kalıp her karede eklenen eğilmelerle kayıyordu → dik duruşa al
+      update(dt) { if (holder.userData.frz) { h._acc = (h._acc || 0) + dt; return; } if (h._acc) { dt += Math.min(h._acc, 0.5); h._acc = 0; }
+        if (headFix && cur && !cur._head) headFix.b.quaternion.copy(headFix.q); mixer.update(dt); if (h.fingers) h.fingers(dt); if (h.react) h.react(dt); if (h.post) h.post(dt); },
       has(n) { return !!actions[n]; },
       duration(n) { return actions[n] ? actions[n].getClip().duration : 0; },
       force(name, fade = 0.12) { const a = actions[name]; if (!a) return; a.reset().play(); a.timeScale = 1; if (fade <= 0) { mixer.stopAllAction(); a.reset().play(); a.setEffectiveWeight(1); } else if (cur && cur !== a) a.crossFadeFrom(cur, fade, false); cur = a; h.anim = name; },

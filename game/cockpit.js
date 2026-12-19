@@ -3,6 +3,21 @@
 // Aracın gövde düğümüne bağlanır; konumlar modeldeki direksiyon noktasına göre kurulur. Markalar hayal ürünüdür.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+// Hareketsiz kokpit parçalarını malzemeye göre tek mesh'te birleştir: kokpit başına ~150 çizim çağrısı → ~15 (FPS)
+function mergeStatic(g) {
+  const by = new Map();
+  for (const o of [...g.children]) { if (!o.isMesh || o.userData.live) continue; const k = o.material; if (!by.has(k)) by.set(k, []); by.get(k).push(o); }
+  for (const [mat, list] of by) {
+    if (list.length < 2) continue;
+    const geos = list.map((o) => { o.updateMatrix(); const ge = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrix); if (!ge.attributes.uv) ge.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(ge.attributes.position.count * 2), 2)); for (const n of Object.keys(ge.attributes)) if (!['position', 'normal', 'uv'].includes(n)) ge.deleteAttribute(n); return ge; });
+    let mg = null; try { mg = mergeGeometries(geos, false); } catch (e) { mg = null; }
+    if (!mg) continue;
+    for (const o of list) { g.remove(o); o.geometry.dispose(); }
+    const m = new THREE.Mesh(mg, mat); m.castShadow = false; m.receiveShadow = false; g.add(m);
+  }
+}
 
 const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.75, metalness: 0.05, ...o });
 
@@ -177,6 +192,27 @@ export function createCockpit(G) {
     const badgeC = document.createElement('canvas'); badgeC.width = badgeC.height = 64; const bgc = badgeC.getContext('2d'); bgc.fillStyle = '#9da3aa'; bgc.beginPath(); bgc.arc(32, 32, 30, 0, 7); bgc.fill(); bgc.fillStyle = '#16181b'; bgc.font = 'bold 30px Arial'; bgc.textAlign = 'center'; bgc.fillText(v.brandMark || 'D', 32, 43);
     const badge = new THREE.Mesh(new THREE.CircleGeometry(R * 0.15, 20), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(badgeC) })); badge.position.z = -0.006; badge.rotation.y = Math.PI; wheel.add(badge);
     const col = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.3, 12), shared.plastic); col.rotation.x = Math.PI / 2 + 0.42; col.position.set(E.x, top - 0.08, ez + 0.66); g.add(col);
+    // gerçekçilik: pedallar, sinyal/silecek kolları, kontak anahtarı, torpido kolu, hoparlörler, tavan lambası, emniyet kemerleri, A direği kaplamaları
+    { const fy = top - 0.8, pz = ez + 0.92;
+      for (const [dx, w, h] of [[-0.13, 0.05, 0.08], [0, 0.07, 0.07], [0.12, 0.09, 0.05]]) { const pd = box(w, h, 0.018, shared.leather, E.x + dx, fy + 0.2, pz, 0.006); pd.rotation.x = -0.55;
+        const arm = box(0.014, 0.2, 0.014, shared.plastic, E.x + dx, fy + 0.32, pz + 0.07, 0.004); arm.rotation.x = 0.35; }
+      for (const sd of [1, -1]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.01, 0.16, 8), shared.plastic); st.rotation.set(Math.PI / 2 + 0.42, 0, sd * 1.25); st.position.set(E.x + sd * 0.1, top - 0.1, ez + 0.6); g.add(st);
+        const tip = new THREE.Mesh(new THREE.SphereGeometry(0.012, 10, 8), shared.gloss); tip.position.set(E.x + sd * 0.175, top - 0.08, ez + 0.58); g.add(tip); }
+      const key = box(0.012, 0.035, 0.008, shared.alu, E.x - 0.13, top - 0.19, ez + 0.6, 0.003); key.rotation.z = 0.3;
+      const fob = box(0.03, 0.045, 0.014, shared.gloss, E.x - 0.15, top - 0.22, ez + 0.6, 0.006); fob.rotation.z = 0.3;
+      box(0.1, 0.018, 0.012, shared.alu, -iw * 0.55, top - 0.2, ez + 0.645, 0.005);                          // torpido kolu
+      for (const sd of [1, -1]) { const sp2 = new THREE.Mesh(new THREE.CircleGeometry(0.06, 20), shared.gloss); sp2.position.set(sd * (iw - 0.005), top - 0.5, ez + 0.4); sp2.rotation.y = -sd * Math.PI / 2; g.add(sp2);
+        for (let i = 0; i < 3; i++) { const ring = new THREE.Mesh(new THREE.RingGeometry(0.018 + i * 0.014, 0.021 + i * 0.014, 20), shared.alu); ring.position.set(sd * (iw - 0.008), top - 0.5, ez + 0.4); ring.rotation.y = -sd * Math.PI / 2; g.add(ring); } }
+      const dome = box(0.16, 0.016, 0.08, M(0xf3efe2, { emissive: 0x3a3428, roughness: 0.4 }), 0, roof - 0.008, ez + 0.05, 0.006);
+      const belt = M(0x1a1b1e, { roughness: 0.8 });
+      for (const sd of [1, -1]) { const bx = sd * (iw - 0.04), x2 = sd > 0 ? E.x : -E.x;
+        const s1 = box(0.045, 0.62, 0.006, belt, (bx + x2) / 2, top - 0.12, ez - 0.3, 0.002); s1.rotation.z = sd * 0.55;   // omuz kemeri
+        box(0.03, 0.05, 0.02, shared.alu, bx, top + 0.18, ez - 0.44, 0.005); }                                 // kemer makarası
+      for (const sd of [1, -1]) { const ap = box(0.07, 0.62, 0.05, shared.plastic, sd * (iw - 0.04), top + 0.24, ez + 0.5, 0.02); ap.rotation.x = -0.62; ap.rotation.z = -sd * 0.1; }   // A direği kaplaması
+    }
+    // canlı (hareketli ya da kanvas dokulu) parçalar birleştirilmez
+    for (const o of [cluster, scr, mir]) o.userData.live = true;
+    mergeStatic(g);
     g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
     g.visible = false;
     if (v.steering) hideList.push(v.steering);
@@ -199,9 +235,34 @@ export function createCockpit(G) {
     box(W2, ry - fy, 0.06, shared.plastic, 0, (fy + ry) / 2, zR);   // kabin arka bölmesi
     return { g, hideList: [], shell: true };
   }
+  // büyük gövde (ör. Bozkurt pikap) küçük temel aracın üstüne giydirilmiş: POV gözü temel aracın tavanının üstünde kalıyor ve
+  // altta onun boyalı tavanı görünüyordu → temel gövde tamamen gizlenir, yeni yüksekliğe göre kabin kurulur
+  function bigCab(v, g) {
+    const parent = v.bodyNode || v.root, sp = v.spec, iw = sp.wid / 2 - 0.13; parent.updateMatrixWorld(true);
+    const lx = sp.wid * 0.22, ly = sp.hgt * 0.935, lz = -0.22, cy = Math.cos(v.yaw), sy0 = Math.sin(v.yaw), vy = v.pos.y || 0;
+    const W = (x, y, z) => parent.worldToLocal(new THREE.Vector3(v.pos.x + x * cy + z * sy0, vy + y, v.pos.z - x * sy0 + z * cy));
+    const E = W(lx, ly, lz), ez = E.z, fy = E.y - 1.12, belt = E.y - 0.42, ry = E.y + 0.2, ex = E.x;
+    const carpet = M(0x1b1c1f, { map: grainTex('#1d1e21', 60), roughness: 1 }), paint = (v.paintMats && v.paintMats[0]) || shared.gloss;
+    const box = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, Math.min(0.03, w / 2 - 1e-3, h / 2 - 1e-3, d / 2 - 1e-3)), mat); m.position.set(x, y, z); g.add(m); return m; };
+    const zF = ez + 1.0, zR = ez - 0.7, L = zF - zR, W2 = iw * 2 + 0.1;
+    box(W2, 0.05, L, carpet, 0, fy, (zF + zR) / 2);                                   // taban
+    box(W2, 0.05, L + 0.15, shared.headliner, 0, ry, (zF + zR) / 2);                  // tavan döşemesi
+    for (const sd of [1, -1]) {                                                       // kapı panelleri: kolçak + cep
+      box(0.06, belt - fy, L, shared.plastic, sd * (iw + 0.03), (fy + belt) / 2, (zF + zR) / 2);
+      box(0.1, 0.05, 0.55, shared.pad, sd * (iw - 0.02), fy + 0.62, ez + 0.1);
+    }
+    box(W2, ry - fy, 0.06, shared.plastic, 0, (fy + ry) / 2, zR - 0.15);             // kabin arka duvarı (pikap)
+    for (const x of [ex, -ex]) { box(0.5, 0.12, 0.52, shared.fabric, x, fy + 0.42, ez - 0.05); const bk = box(0.5, 0.66, 0.11, shared.fabric, x, fy + 0.8, ez - 0.36); bk.rotation.x = -0.18;
+      box(0.26, 0.17, 0.09, shared.fabric, x, fy + 1.2, ez - 0.44); }                  // koltuk + sırt + baş desteği
+    box(0.2, 0.22, 0.6, shared.plastic, 0, fy + 0.2, ez + 0.2);                        // orta konsol
+    const hood = box(W2 - 0.04, 0.06, 1.5, paint, 0, belt - 0.04, zF + 0.8); hood.rotation.x = 0.06;   // kaput (aracın rengi)
+    for (const sd of [1, -1]) { const ap = box(0.09, 0.75, 0.07, paint, sd * (iw + 0.02), (belt + ry) / 2 + 0.02, zF - 0.05, 0.02); ap.rotation.x = -0.5;   // A direkleri
+      box(0.08, ry - belt, 0.12, shared.plastic, sd * (iw + 0.02), (belt + ry) / 2, zR + 0.05, 0.02); }   // B direkleri
+    mergeStatic(g);
+  }
   // fotoğraftan üretilmiş gövdeli araçlarda POV'da gövde gizlenir, iskelet aracın gerçek iç/kaput parçaları açılır
   const setShown = (c, on) => { c.g.visible = on; const v = c.v;
-    if (v && v.skin) { v.skin.visible = !on; for (const o of v.skinOrig) o.visible = on; }
+    if (v && v.skin) { v.skin.visible = !on; for (const o of v.skinOrig) o.visible = on && !c.big; }
     // gövde giydirilmiş araçta eski modelin direksiyonu (skinOrig) dışarıdayken gizli kalmalı: tavanın üstünde görünüyordu
     for (const o of c.hideList) o.visible = !on && !(v && v.skin && v.skinOrig && hasHidden(o, v)); };
   const hasHidden = (o, v) => { let h = false; o.traverse((q) => { if (q.isMesh && v.skinOrig.includes(q)) h = true; }); return h; };
@@ -211,7 +272,7 @@ export function createCockpit(G) {
       if (cur && cur.v !== v) { setShown(cur.c, false); cur = null; }
       if (!v || !v.spec) return;
       if (v.spec.hgt > 2.2) { let c = built.get(v); if (!c) { c = buildShell(v); c.v = v; built.set(v, c); } if (!cur) setShown(c, true); cur = { v, c }; return; }   // ambulans/minibüs: kendi kabini + kapalı kabuk
-      let c = built.get(v); if (!c) { c = build(v); c.v = v; built.set(v, c); }
+      let c = built.get(v); if (!c) { c = build(v); c.v = v; if (v.spec0 && v.spec.hgt - v.spec0.hgt > 0.25) { bigCab(v, c.g); c.big = true; } built.set(v, c); }
       if (!cur) setShown(c, true); cur = { v, c };
       c.wheel.rotation.z = -(v.steerV || 0) * 7;
       if (c.stick) {   // H düzeni: 1-2 sol, 3-4 orta, 5 sağ, R en sağ geri; tekler ileri, çiftler geri

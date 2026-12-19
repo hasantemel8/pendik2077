@@ -306,7 +306,7 @@ export function buildInterior(G) {
     seatHuman(h, sx, 0.5, sz, Math.PI); seatedArms(h);
     sitters.push({ h, world: new THREE.Vector3(sx, 0, sz - 1.1) });
   }
-  const walkers = [];
+  const walkers = []; G.__walkers = walkers;   // hata ayıklama
   const SCRUB = [{ skin: 0xe0ac86, shirt: 0x2a6fb0, pants: 0x2a6fb0, shoes: 0xffffff, hair: 0x1a1a1a }, { skin: 0xf1c7a5, shirt: 0x7a3db8, pants: 0x7a3db8, shoes: 0xffffff, hair: 0x5a3a1a },
     { skin: 0xc58c62, shirt: 0x8fb7d8, pants: 0x8fb7d8, shoes: 0xdddddd, hair: 0x222222 }, { skin: 0xe0ac86, shirt: 0x1d2430, pants: 0x1d2430, shoes: 0x111111, hair: 0x111111 }];
   for (const [ax, az, bx, bz, kind, col] of [[-20, -50, 30, -50, 'doctor'], [44, -45, 86, -45, 'ped', 0], [-50, -36, 30, -36, 'ped'], [48, -48, 84, -48, 'ped', 1], [40, -60, 90, -60, 'doctor'],

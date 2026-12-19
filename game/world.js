@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng, canvasTex, place, Kit, noiseTex, radialTex, signAtlas, wideSign } from './util.js';
 import { plantTrees } from './trees.js';
 import { buildMosque } from './mosque.js';
+import { mergeByParent } from './meshmerge.js';
 
 export const XS = [-360, -240, -120, 0, 120, 240, 360];
 export const ZS = [-360, -240, -120, 0, 120, 240, 360];
@@ -611,6 +612,7 @@ export function buildWorld(scene) {
     // klasik üslup cami (mosque.js): kesme taş, pencereler, kasnak, revak, taç kapı, iki şerefeli minareler
     const m = new THREE.Group(); m.position.set(cx, 0, cz); group.add(m);
     const MQ = buildMosque(m, cx, cz, U, addBox);
+    mergeByParent(m);   // FPS: ~220 parçalı cami → malzeme başına tek mesh
     for (const dx of [-17, 17]) for (const y of MQ.serefeY) kit.add('neonstrip', place(cx + dx, y + 1.3, cz + 15, 0, 4.0, 0.08, 4.0), new THREE.Color(1.0, 0.82, 0.55));   // şerefe ışıkları
     addBox(cx - 15, cx + 15, cz - 15, cz + 15, 26, 0, 'mosque');
     // avlu ışığı

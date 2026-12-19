@@ -312,13 +312,17 @@ export function createClinic(G) {
           <div class="big">${perfect ? 'MÜKEMMEL' : okD ? 'İYİ İŞ' : 'TEKRAR'}</div>
           <div class="story">${correct}/${n} soru doğru${auto ? '' : ' · karar ' + (okD ? 'doğru' : 'yanlış — doğrusu: ' + (want === 'taburcu' ? 'acilden taburcu' : want.slice(5) + ' konsültasyonu'))}</div>${auto ? `<div class="story" style="color:#8fd8ee;margin-top:6px">${esc(AUTO_NOTE[auto](c))}</div>` : ''}
           <div class="story" style="opacity:.8;margin-top:8px">${perfect ? 'Hasta ve yakınları teşekkür ederek ayrıldı. Hipokrat-9 notunu yükseltti.' : okD ? 'Hasta doğru yere gitti; kaçırdığın adımlara göz at.' : 'Başhekim dosyayı inceleyecek. Bir dahakine.'}</div>
-          <div class="nav" style="justify-content:center;gap:24px"><span style="font:800 22px Orbitron;color:#ffc233">+₺${money}</span>${pk ? `<button class="proc3d" style="margin-left:8px;background:#0f3d2a;border:1px solid #1f7a50">3D GİRİŞİM: ${G.proc.NAMES[pk]}</button>` : ''}<button class="go">KAPAT</button></div>
+          <div class="nav" style="justify-content:center;gap:24px"><span style="font:800 22px Orbitron;color:#ffc233">+₺${money}</span>${pk ? `<button class="go proc3d" style="margin-left:8px;background:#0f3d2a;border:1px solid #1f7a50">3D GİRİŞİME GEÇ ▸ ${G.proc.NAMES[pk]} <span class="cnt" style="opacity:.7"></span></button>` : '<button class="go">KAPAT</button>'}</div>
         </div>`,
-      (e) => { if (e.code === 'Enter' || e.code === 'Space') done(); });
-      card.querySelector('button.go').onclick = () => armed() && done();
-      const pb = card.querySelector('button.proc3d');
-      if (pb) pb.onclick = () => { if (!armed()) return; const rt = card.closest('#clinic') || card; rt.style.visibility = 'hidden';
+      (e) => { if (e.code === 'Enter' || e.code === 'Space') { if (pk) startProc(true); else done(); } });
+      // 3D girişimi olan vakada girişim zorunlu: sonuç kısa görünür, ardından girişim kendiliğinden açılır (Enter ile hemen)
+      let started = false;
+      const startProc = (now) => { if (started || (now && !armed())) return; started = true; clearInterval(cdIv); const rt = card.closest('#clinic') || card; rt.style.visibility = 'hidden';
         G.proc.run(pk, c).then((res) => { rt.style.visibility = ''; const bonus = Math.round(res.score * 2); G.money += bonus; if (bonus) G.audio.money(); G.hud && G.hud.toast && G.hud.toast(`3D girişim: ${res.score}/100 · +₺${bonus}`); done(); }); };
+      let cdIv = null;
+      if (pk) { const pb = card.querySelector('button.proc3d'), cn = pb.querySelector('.cnt'); let left = 3; cn.textContent = `(${left})`; pb.onclick = () => startProc(true);
+        cdIv = setInterval(() => { if (root.classList.contains('hidden') || !card.isConnected) { clearInterval(cdIv); return; } left--; if (left <= 0) startProc(false); else cn.textContent = `(${left})`; }, 900); }
+      else card.querySelector('button.go').onclick = () => armed() && done();
       function done() { G.caseLog && G.caseLog.mark(p.c, correct === n && okD); close(); G.repAdd && G.repAdd('hosp', okD ? 3 : -4); G.story && G.story.onCase && G.story.onCase(okD); const cb = p.onDone; if (cb) { p.onDone = null; p.c = p.prevC || nextCase(p.kind); p.prevC = null; cb({ correct, n, okD, perfect }); return; } p.away = p.managed ? Infinity : 25 + Math.random() * 30; p.c = nextCase(p.kind); leave(p, !auto && d === 'taburcu'); G.acilFlow && G.acilFlow.done(p); G.hud.toast('HASTA', auto ? (auto === 'ameliyat' ? 'Ameliyathaneye alındı.' : 'Acil girişime alındı.') : d === 'yatis' ? 'Servise çıkarıldı.' : 'Taburcu oldu, geçmiş olsun.', okD ? 'good' : 'bad'); }
     };
     intro();

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { SEA } from './world.js';
 import { solveArm as solveArmFn } from './weapons.js';
 import { seatHuman } from './interior.js';
+import { mergeByParent, collectRefs } from './meshmerge.js';
 
 const g = 9.81, RHO = 1.225, WATER = -1.1;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -338,6 +339,7 @@ export function createCrafts(G) {
   function make(type, x, z, yaw, opts = {}) {
     const d = DEF[type];
     const m = opts.model ? Object.assign({ ab: new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 })), gear: new THREE.Group() }, opts.model) : type === 'moto' ? motoModel(opts.paint ?? [0xc0141c, 0x1d4fd8, 0x101010, 0xf2c200, 0x2f8f3a][list.length % 5]) : type === 'boat' ? boatModel(opts.paint ?? 0x1d4fd8) : type === 'ferry' ? ferryModel() : type === 'heli' ? heliModel(opts.kind) : jetModel();
+    if (!opts.model && m.root) mergeByParent(m.root, collectRefs(m));   // FPS: ~90 parçalı motosiklet → ~25 çizim
     const c = { type, d: opts.def ? Object.assign({}, d, opts.def) : d, ...m, name: opts.name || d.name, spawn: { x, z, yaw, y: opts.y || 0 }, hp: 100, dead: 0 };
     reset(c); scene.add(c.root); list.push(c); return c;
   }
@@ -394,6 +396,7 @@ export function createCrafts(G) {
     const ropeM = new THREE.LineBasicMaterial({ color: 0xc8b48a }), ropes = [];
     for (const [bz, lf] of [[SEA + 44, -20], [SEA + 80, 10]]) { const g2 = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 9 }, () => new THREE.Vector3())); const ln = new THREE.Line(g2, ropeM); ln.frustumCulled = false; scene.add(ln); ropes.push({ ln, b: new THREE.Vector3(gx, 0.55, bz), lf }); }
     dockRopes = ropes;
+    mergeByParent(dk);   // FPS: iskele babaları/usturmaçaları tek çizimde
   }
   /* ---- feribot güvertesi: yürünür, iskeleden atlanır/rampadan çıkılır, feribotla birlikte taşınır ---- */
   const FD = { y: 1.95, hx: 5.05, f0: -22.5, f1: -10.6, g0: -16.25, g1: -14.75 };

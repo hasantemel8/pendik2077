@@ -613,7 +613,7 @@ export function createStory(G) {
       ['nuri', 'Doktor bey! Sen misin? Benim kızımın apandisitini sen almıştın… Dükkân battı, vallahi param yok!'],
       ['nuri', 'Şu zarfta 8 bin var, bütün param bu…'],
     ], ['Zarfı al, Sedat\'a götür', 'Zarfı geri ver; borcunu kendi cebinden öde (−₺4.000)']);
-    if (k === 0) { G.money += 8000; S.flags.cruel = true; yield* say([['sedat', 'İşte böyle doktor. Paranın 8 binini al, baba 40 bin daha düştü.']]); pay(40000); }
+    if (k === 0) { S.flags.cruel = true; yield* say([['sedat', 'İşte böyle doktor. Zarf babaya gidiyor: 8 bini Nuri\'nin borcu, 32 bini de senin tahsilat payın. Borcundan toplam 40 bin düştü.']]); pay(40000); }   // zarf Kartal\'a: cebe para girmez
     else { G.money -= 4000; S.flags.kind = true; S.flags.aylin = (S.flags.aylin || 0) + 1; yield* say([['nuri', 'Allah senden razı olsun doktor… Bir şey diyeceğim: Kartal\'ın adamları eski oto sanayide rakı kaynatıyor. Millet zehirleniyor.']]); }
     if (nuri) A().cleanup.push(() => { if (G.peds.includes(nuri)) { nuri.state = 'flee'; nuri.mission = false; } });
     save(); A().finish(true, 1000, 'Nuri meselesi kapandı.');
