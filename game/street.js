@@ -54,11 +54,11 @@ export function createStreet(G) {
   .bub{position:absolute;transform:translate(-50%,-100%);background:rgba(8,10,18,.82);color:#f2f6ff;font:600 13px/1.25 Rajdhani,system-ui,sans-serif;padding:5px 9px;border-radius:10px;border:1px solid rgba(25,240,255,.45);white-space:nowrap;transition:opacity .3s}
   .bub::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:rgba(8,10,18,.82);border-bottom:0}
   .bub.angry{border-color:#ff3355;color:#ffd0d6}.bub.scared{border-color:#ffd84a}.bub.call{border-color:#3a8cff}
-  #chaos{position:fixed;right:18px;top:92px;font:700 12px Orbitron,system-ui;letter-spacing:.12em;color:#ffd84a;text-shadow:0 0 8px #000;opacity:0;transition:opacity .4s;z-index:5}
-  #chaos i{display:block;height:4px;margin-top:4px;background:linear-gradient(90deg,#ffd84a,#ff3355);border-radius:2px;width:0}`;
+  #chaos{position:static;text-align:right;margin-top:3px;display:none;font:700 12px Orbitron,system-ui;letter-spacing:.12em;color:#ffd84a;text-shadow:0 0 8px #000;opacity:0;transition:opacity .4s;z-index:5}
+  #chaos i{display:block;height:4px;margin:4px 0 2px auto;max-width:150px;background:linear-gradient(90deg,#ffd84a,#ff3355);border-radius:2px;width:0}`;
   document.head.appendChild(css);
   const layer = document.createElement('div'); layer.id = 'bubbles'; document.body.appendChild(layer);
-  const meter = document.createElement('div'); meter.id = 'chaos'; meter.innerHTML = 'SOKAK: SAKİN<i></i>'; document.body.appendChild(meter);
+  const meter = document.createElement('div'); meter.id = 'chaos'; meter.innerHTML = 'SOKAK: SAKİN<i></i>'; (document.getElementById('topright') || document.body).appendChild(meter);   // sağ üst sütunun akışında: silah/borç satırlarının üstüne binmesin
   const bubbles = [];
   const v3 = new THREE.Vector3();
   function say(p, kind, force = false, text = null) {
@@ -72,6 +72,7 @@ export function createStreet(G) {
     if (!b) { if (bubbles.length >= 6) { const o = bubbles.shift(); o.el.remove(); } b = { p, el: document.createElement('div') }; layer.appendChild(b.el); bubbles.push(b); }
     b.el.className = 'bub ' + (kind === 'angry' || kind === 'road' || kind === 'fightP' ? 'angry' : kind === 'scared' || kind === 'hurt' ? 'scared' : kind === 'call' || kind === 'cop' ? 'call' : '');
     b.el.textContent = text || pick(LINES[kind] || LINES.watch); b.t = 2.6; b.el.style.opacity = 1;
+    if (G.vo) G.vo.bark(b.el.textContent, p.vehOf ? p.vehOf.pos : p.pos);
   }
   function bubblesUpdate(dt) {
     const W = innerWidth, H = innerHeight;
@@ -519,7 +520,7 @@ export function createStreet(G) {
       { const pl = G.player; if (pl && !pl.dead && pl.hp > 0 && pl.hp < 65 && performance.now() / 1000 - (pl._hurtT || 0) > 5) pl.hp = Math.min(65, pl.hp + 4 * dt); }
       G.chaos = Math.max(0, G.chaos - dt * (G.chaos > 60 ? 2 : 1.1));
       const lvl = G.chaos;
-      meter.style.opacity = lvl > 4 ? 1 : 0;
+      meter.style.opacity = lvl > 4 ? 1 : 0; meter.style.display = lvl > 4 ? 'block' : 'none';
       meter.firstChild.textContent = 'SOKAK: ' + (lvl > 70 ? 'KAOS' : lvl > 40 ? 'PANİK' : lvl > 15 ? 'GERGİN' : 'TEDİRGİN');
       meter.lastChild.style.width = lvl.toFixed(0) + '%';
       bubblesUpdate(dt);

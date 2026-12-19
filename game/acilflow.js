@@ -67,7 +67,7 @@ export function createAcilFlow(G) {
     else G.hud.toast('112', `Ambulans kapıda, paramedik hastayı ${I.beds.indexOf(p.bed) + 1} numaralı yatağa getiriyor.`);
   }
 
-  let next = 22, briefQ = [];
+  let next = 6, briefQ = [];   // ilk hasta çabuk gelsin: nöbetin başında acil bomboş beklenmesin
   function arrive() {
     const r = Math.random();
     const freeBed = freeBeds();

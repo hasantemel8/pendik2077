@@ -14,7 +14,7 @@ class Particles {
       transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
       uniforms: { uScale: { value: innerHeight / 2 } },
       vertexShader: `attribute vec4 aCol; attribute float aSize; uniform float uScale; varying vec4 vC;
-        void main(){ vC = aCol; vec4 mv = modelViewMatrix*vec4(position,1.0); gl_PointSize = aSize*uScale/-mv.z; gl_Position = projectionMatrix*mv; }`,
+        void main(){ vC = aCol; vec4 mv = modelViewMatrix*vec4(position,1.0); vC.a *= smoothstep(1.2, 4.5, -mv.z); gl_PointSize = min(aSize*uScale/-mv.z, 160.0); gl_Position = projectionMatrix*mv; }   // kameraya çok yakın parçacık: ekranı kaplayan beyaz leke olmasın`,
       fragmentShader: `varying vec4 vC; void main(){ vec2 d = gl_PointCoord-0.5; float r = length(d); if(r>0.5) discard;
         float a = smoothstep(0.5, 0.0, r); gl_FragColor = vec4(vC.rgb, vC.a*a); }`,
     });

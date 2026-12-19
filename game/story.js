@@ -142,7 +142,7 @@ export function createStory(G) {
   document.head.appendChild(css);
   const dlg = document.createElement('div'); dlg.id = 'dlg'; document.body.appendChild(dlg);
   const phone = document.createElement('div'); phone.id = 'phone'; document.body.appendChild(phone);
-  const debtEl = document.createElement('div'); debtEl.id = 'debt'; document.body.appendChild(debtEl);
+  const debtEl = document.createElement('div'); debtEl.id = 'debt'; (document.getElementById('topright') || document.body).appendChild(debtEl);
   const chap = document.createElement('div'); chap.id = 'chap'; document.body.appendChild(chap);
   const chapTxt = document.createElement('div'); chapTxt.className = 'ct'; chap.appendChild(chapTxt);
   const chapBG = createSceneBG(chap);

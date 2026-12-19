@@ -119,10 +119,16 @@ function optionsFor(s, hard) {
   const wrong = hard && hard.length === 3 ? hard : s.o.filter((_, i) => i !== s.c);
   return shuffle([{ t: right, ok: true }, ...wrong.map((t) => ({ t, ok: false }))]);
 }
-function triage(v) {
+// triyaj: yaşam bulguları + yüksek risk durumu (ESI 2 mantığı: bulgular normal olsa da GKS düşüklüğü, antikoagülanla kafa travması,
+// acil ameliyat/girişim gereken tablo kırmızı; yatış/sevk gerektiren ya da riskli yakınma en az sarı)
+function triage(v, c) {
   const [hr, bp, sp] = v || []; const sys = parseInt(bp) || 120;
+  const tx = c ? `${c.cc || ''} ${c.story || ''}`.toLocaleLowerCase('tr') : '';
+  const gks = /(gks|gcs)\s*(\d{1,2})/.exec(tx), lowGks = gks && +gks[2] < 15;
   if (sp < 90 || sys < 90 || hr > 130 || hr < 45) return ['tri-r', 'KIRMIZI'];
+  if (c && (c.dispo === 'ameliyat' || c.dispo === 'girisim' || lowGks || /arrest|şok tablosu|entübe|bilinci kapalı|aktif kanama|inme|felç|konuşma bozuk|yırtıl|gök gürültüsü/.test(tx))) return ['tri-r', 'KIRMIZI'];
   if (sp < 94 || sys > 180 || hr > 110 || hr < 55) return ['tri-y', 'SARI'];
+  if (c && (c.ok === 'yatis' || c.ok === 'sevk' || /göğüs ağrısı|varfarin|kan sulandırıcı|antikoag|senkop|bayıl|nöbet|kanama|nefes darlığı/.test(tx))) return ['tri-y', 'SARI'];
   return ['tri-g', 'YEŞİL'];
 }
 
@@ -226,7 +232,7 @@ export function createClinic(G) {
   function startCase(p) {
     if (G.acilFlow && G.acilFlow.seen) G.acilFlow.seen(p);
     const c = p.c, steps = c.steps || [], hard = HARD && HARD[c.id];
-    const [tc, tl] = triage(c.vit);
+    const [tc, tl] = triage(c.vit, c);
     const ecg = c.ecgImg ? `<div class="ecg"><span>12 DERİVASYON EKG</span><img src="img/med/${c.ecgImg}.jpg" alt="EKG"><em>Büyütmek için tıkla</em></div>` : '';
     const ct = c.img && FAM2CT[c.img.fam];
     // görüntü, eski oyundaki gibi ilgili adımda gösterilir (tanıyı öyküde ele vermesin)

@@ -14,7 +14,7 @@ export function createSimitci(G, list) {
   bubble.style.cssText = 'position:fixed;z-index:22;pointer-events:none;padding:4px 9px;border-radius:9px;background:rgba(10,14,22,.8);color:#ffe9c2;font:600 13px Rajdhani,Arial;display:none;transform:translate(-50%,-100%);white-space:nowrap';
   document.body.appendChild(bubble);
   let bub = null;
-  const say = (s, text, t = 3) => { bub = { s, text, t }; };
+  const say = (s, text, t = 3) => { bub = { s, text, t }; if (G.vo) G.vo.bark(text, s.pos); };
   const vs = list.map(({ h, x, z, ry }) => {
     const front = new THREE.Vector3(x + Math.sin(ry) * 1.4, 0, z + Math.cos(ry) * 1.4);
     const home = h.root.position.clone();

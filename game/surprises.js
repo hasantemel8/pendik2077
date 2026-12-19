@@ -156,7 +156,7 @@ export function initSurprises(G, scene) {
   const cardEl = document.createElement('div'); cardEl.id = 'spCard'; document.body.appendChild(cardEl);
   const nazEl = document.createElement('div'); nazEl.id = 'spNazar'; document.body.appendChild(nazEl);
   let bub = null;    // { at: Vector3, y, t }
-  function say(at, text, t = 3, y = 2.05) { bub = { at, y, t }; bubEl.textContent = text; }
+  function say(at, text, t = 3, y = 2.05) { bub = { at, y, t }; bubEl.textContent = text; if (G.vo) G.vo.bark(text, at); }
   function bubUpdate(dt) {
     if (!bub) return; bub.t -= dt;
     _v.copy(bub.at); _v.y += bub.y; _v.project(G.camera);

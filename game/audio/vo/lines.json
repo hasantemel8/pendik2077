@@ -639,16 +639,72 @@
   "f": "tunc_2f8ed7fa.mp3",
   "who": "tunc"
  },
+ "O çanta bizim mahallede, bizim limanda duruyordu doktor. Bırak ve yürü.": {
+  "f": "kaptan_5311b367.mp3",
+  "who": "kaptan"
+ },
+ "O zaman kurye gibi öl.": {
+  "f": "kaptan_df0e2741.mp3",
+  "who": "kaptan"
+ },
+ "Doktor, kızımın hayatı sende. Köprü altında Kartal'ın altı adamı var, iki tanesini benim çocuklar oyaladı. Arda konteynerin arkasında.": {
+  "f": "kaptan_6b0379d2.mp3",
+  "who": "kaptan"
+ },
+ "Doktor. Aramızda ne olduysa olsun. Kızıma bak. Ne istersen veririm.": {
+  "f": "kaptan_521b8624.mp3",
+  "who": "kaptan"
+ },
+ "Elif gözlerini açtı, \"baba\" dedi… Doktor, ben sana borçluyum.": {
+  "f": "kaptan_4dd824dd.mp3",
+  "who": "kaptan"
+ },
+ "Yoğun bakıma aldılar… Yaşayacak mı doktor?": {
+  "f": "kaptan_a902be5d.mp3",
+  "who": "kaptan"
+ },
+ "Kartal sana bir gün tuzak kurarsa, Liman'ın çocukları senin tarafında olur. Söz.": {
+  "f": "kaptan_8810656b.mp3",
+  "who": "kaptan"
+ },
+ "Yani o sinüzit ilacı yüzündenmiş… Sağ ol abi. Hep sen kurtarıyorsun beni.": {
+  "f": "arda_c69102f0.mp3",
+  "who": "arda"
+ },
+ "Abi, emin misin? Hâlâ titriyorum…": {
+  "f": "arda_e6b54b28.mp3",
+  "who": "arda"
+ },
+ "Bir şey diyeceğim. Kapıda takım elbiseli bir adam vardı. Bana \"Deniz Bey'e selam söyle, vadeyi unutmasın\" dedi. Kim bunlar abi?": {
+  "f": "arda_308e8ada.mp3",
+  "who": "arda"
+ },
+ "Abi! Geleceğini biliyordum… Bana senetleri gösterdiler. İki milyon. Benim için mi?": {
+  "f": "arda_75319259.mp3",
+  "who": "arda"
+ },
+ "Artık tek başına taşımayacaksın abi. Komiser Aylin'e her şeyi anlatırsak…": {
+  "f": "arda_255674f7.mp3",
+  "who": "arda"
+ },
+ "Git abi, ben iyiyim. Komiserle gidiyorum. Kendine dikkat et.": {
+  "f": "arda_bf06e6ef.mp3",
+  "who": "arda"
+ },
+ "Doktor bey! Sen misin? Benim kızımın apandisitini sen almıştın… Dükkân battı, vallahi param yok!": {
+  "f": "nuri_853daaf0.mp3",
+  "who": "nuri"
+ },
+ "Şu zarfta 8 bin var, bütün param bu…": {
+  "f": "nuri_369b2874.mp3",
+  "who": "nuri"
+ },
+ "Allah senden razı olsun doktor… Bir şey diyeceğim: Kartal'ın adamları eski oto sanayide rakı kaynatıyor. Millet zehirleniyor.": {
+  "f": "nuri_a8758b4d.mp3",
+  "who": "nuri"
+ },
  "Doktor, kırmızı alana göğsünden vurulmuş bir genç getirdiler. Yanında takım elbiseli iki adam var, kimseyi yaklaştırmıyorlar!": {
   "f": "ece_21e01b3d.mp3",
-  "who": "ece"
- },
- "Doktor… kardeşin Arda yeşil alanda. Nakil kontrolüne gelmiş ama elleri titriyor, başı ağrıyormuş. Seni sordu.": {
-  "f": "ece_9a5aaab7.mp3",
-  "who": "ece"
- },
- "Doktor! E-5'te otobüs devrildi, beş yaralı aynı anda kapıda. Triyajı sen yap, kimi önce alıyoruz?": {
-  "f": "ece_7361048e.mp3",
   "who": "ece"
  },
  "Doktor, düğünden gelen üçüncü hasta bu! Gözlerinin önünde kar yağıyormuş. Diğer ikisi yoğun bakımda.": {
@@ -659,12 +715,40 @@
   "f": "ece_643a9d8b.mp3",
   "who": "ece"
  },
+ "Doktor… kardeşin Arda yeşil alanda. Nakil kontrolüne gelmiş ama elleri titriyor, başı ağrıyormuş. Seni sordu.": {
+  "f": "ece_9a5aaab7.mp3",
+  "who": "ece"
+ },
+ "Doktor! E-5'te otobüs devrildi, beş yaralı aynı anda kapıda. Triyajı sen yap, kimi önce alıyoruz?": {
+  "f": "ece_7361048e.mp3",
+  "who": "ece"
+ },
  "Doktor, Liman çetesinin adamları dokuz yaşında bir kız getirdi. Kusuyor, derin derin soluyor. Babası… Kaptan.": {
   "f": "ece_3dbd6700.mp3",
   "who": "ece"
  },
+ "Hocam, şeker yavaş yavaş düşüyor. Potasyumu iki saatte bir bakıyoruz.": {
+  "f": "ece_8d1f4b57.mp3",
+  "who": "ece"
+ },
  "Doktor! Kartal Cemil'i getirdiler, kasığından vurulmuş, çok kan kaybediyor. Yanında beş adam var, koridoru tuttular, kimseyi yaklaştırmıyorlar.": {
   "f": "ece_2f3d645d.mp3",
+  "who": "ece"
+ },
+ "Hocam, kanamayı durdurdunuz ama… yoğun bakımda kalbi durdu. Yirmi dakika çalıştık. Olmadı.": {
+  "f": "ece_d783e3f6.mp3",
+  "who": "ece"
+ },
+ "Hocam, kan basıncı alınamıyor… monitör düz çizgi. Yirmi dakika çalıştık. Olmadı.": {
+  "f": "ece_42b1e567.mp3",
+  "who": "ece"
+ },
+ "Bekleme salonu dolu doktor. Hoş geldin.": {
+  "f": "ece_ef91bc55.mp3",
+  "who": "ece"
+ },
+ "Doktor, dalmışsın! Hastalar bekliyor. Bu arada telefonun susmuyor, \"Sakal\" yazıyor.": {
+  "f": "ece_1da05df1.mp3",
   "who": "ece"
  }
 }

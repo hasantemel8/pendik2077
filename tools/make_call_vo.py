@@ -1,5 +1,5 @@
 # Telefon/karakter repliklerini yerel "Ses Atölyesi" API'siyle seslendirir.
-# Satırlar doğrudan game/story.js'ten okunur: Sedat ve Kartal'ın bütün sabit replikleri, Ece'nin bölüm açılış çağrıları.
+# Satırlar doğrudan game/story.js'ten okunur: konuşan bütün karakterlerin sabit replikleri (Deniz'in parantezli iç sesi hariç).
 # Kullanım: python tools/make_call_vo.py [-f] [sedat|kartal|ece ...]   → game/audio/vo/lines.json + <kim>_<hash>.mp3
 import json, sys, time, subprocess, urllib.request, re, hashlib, os
 from pathlib import Path
@@ -19,6 +19,9 @@ VOICES = {  # karakter: ses (hepsi yazgı-tts-1, Apache-2.0; anlatıcı "kerem"d
     'ozan': {'voice_id': 'selim', 'speed': 1.08, 'seed': 53},    # çaylak, genç
     'burak': {'voice_id': 'hakan', 'speed': 0.85, 'seed': 54},   # sessiz, ağır
     'tunc': {'voice_id': 'kerem', 'speed': 0.95, 'seed': 55},    # karizmatik, ölçülü
+    'kaptan': {'voice_id': 'deniz', 'speed': 0.9, 'seed': 61},   # liman reisi: dramatik, ağır
+    'arda': {'voice_id': 'emre', 'speed': 1.05, 'seed': 62},     # küçük kardeş: genç
+    'nuri': {'voice_id': 'selim', 'speed': 1.02, 'seed': 63},    # esnaf amca: 50'ler, içten
 }
 ECE_CALLS = ['ch2', 'chArda', 'chBus', 'ch4', 'ch6', 'chBlood', 'ch8']
 LIT = r"'((?:[^'\\]|\\.)*)'"
@@ -37,7 +40,7 @@ def element(start):  # ['kim', ...] öğesinin sonunu bul (string içindeki ] ka
         i += 1
 
 lines = []
-for who in ('sedat', 'kartal', 'aylin', 'deniz', 'serkan', 'mert', 'ozan', 'burak', 'tunc'):
+for who in ('sedat', 'kartal', 'aylin', 'deniz', 'serkan', 'mert', 'ozan', 'burak', 'tunc', 'kaptan', 'arda', 'nuri', 'ece'):
     for m in re.finditer(r"\['%s', " % who, SRC):
         el = element(m.start())
         if '+' in el: continue  # birleştirilmiş/dinamik metin

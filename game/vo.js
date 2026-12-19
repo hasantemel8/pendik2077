@@ -9,6 +9,7 @@ export function createVO(G) {
   fetch(BASE + 'manifest.json').then((r) => r.json()).then((m) => { man = m; }).catch(() => { man = {}; });
   fetch(BASE + 'nurse.json').then((r) => r.json()).then((m) => { nurseMan = m; }).catch(() => { nurseMan = {}; });
   fetch(BASE + 'lines.json').then((r) => r.json()).then((m) => { lines = m; }).catch(() => { lines = {}; });
+  let barks = null, barkA = null; fetch(BASE + 'barks.json').then((r) => r.json()).then((m) => { barks = m; }).catch(() => { barks = {}; });
   const on = () => !G.settings || G.settings.vo !== false;
   const vol = () => Math.max(0, Math.min(1, 0.95 * (G.settings ? G.settings.vol : 1)));
 
@@ -80,9 +81,19 @@ export function createVO(G) {
     lastNurse = now;
     return start(nurseMan[key], 'nurse', false);
   }
+  // sokak/esnaf balonları (tools/make_bark_vo.py): konuşanın uzaklığına göre kısılır; hikâye sesi konuşurken susar, üst üste binmez
+  function bark(text, pos) {
+    if (!on() || !barks || !text) return null;
+    const f = barks[String(text).replace(/["“”]/g, '').trim()];
+    if (!f || (cur && !cur.paused) || (barkA && !barkA.paused && !barkA.ended)) return null;
+    const cp = G.camera && G.camera.position, d = pos && cp ? Math.hypot(pos.x - cp.x, (pos.y || 0) - cp.y, pos.z - cp.z) : 6;
+    if (d > 34) return null;
+    const a = new Audio(BASE + f); a.volume = vol() * 0.85 * Math.max(0.12, Math.min(1, 1.15 - d / 30)); a.play().catch(() => {}); barkA = a;
+    return a;
+  }
   function stopLine() { pending = null; if (cur && cur.vkind === 'line') stop(0.12); }
   return {
-    play, stop, line, stopLine, nurse,
+    play, stop, line, stopLine, nurse, bark,
     has: (text) => !!(lines && lines[text]),
     get playing() { return !!cur && !cur.paused; },
     get kind() { return cur ? cur.vkind : null; },

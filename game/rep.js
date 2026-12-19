@@ -14,7 +14,7 @@ export function createRep(G) {
   const el = document.createElement('div');
   el.id = 'rep';
   el.style.cssText = 'position:fixed;right:18px;top:158px;z-index:6;font:700 11px Orbitron,sans-serif;letter-spacing:.08em;color:#cfe;text-align:right;pointer-events:none;text-shadow:1px 1px 0 #000';
-  document.body.appendChild(el);
+  (document.getElementById('topright') || document.body).appendChild(el);
   const bar = (v, c) => `<span style="display:inline-block;width:70px;height:6px;background:#0008;border:1px solid ${c}66;vertical-align:middle;margin-left:6px"><i style="display:block;height:100%;width:${v}%;background:${c};box-shadow:0 0 6px ${c}"></i></span>`;
   let lastT = '';
   const render = () => {

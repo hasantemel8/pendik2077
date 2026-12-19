@@ -1,5 +1,5 @@
 // Ek vaka havuzu 2 (x_ önekli): 3D girişimli vakalar (proc) ve yeni klasik acil vakaları. Tüm kişiler kurgusaldır.
-// proc: suture | needle | lp | tube | usg | appy  → vaka sonunda "3D girişim" düğmesi bu girişimi açar.
+// proc: suture | needle | lp | tube | usg | efast | aorta | gb | intub | appy  → vaka sonunda "3D girişim" düğmesi bu girişimi açar.
 export const EXTRA = [
 {
   id: "x_cam_kesi", proc: "suture", age: 29, sex: "Erkek", cc: "Önkolda kanayan kesi",
@@ -195,6 +195,90 @@ export const EXTRA = [
   steps: [
     { q: "QRS genişlemesi olan hiperkalemide ilk ilaç ve amacı?", o: ["Furosemid: potasyumu atmak", "IV kalsiyum (glukonat ya da klorür): miyokard membranını stabilize etmek", "Oral sodyum polistiren sülfonat", "Sodyum bikarbonat tek başına"], c: 1, f: "EKG değişikliği olan hiperkalemide ilk adım IV kalsiyumdur. Potasyumu düşürmez ama dakikalar içinde membranı stabilize eder ve gerekirse tekrarlanır." },
     { q: "Potasyumu hücre içine almak ve kesin tedavi?", o: ["İnsülin + dekstroz ve inhale salbutamol; kesin tedavi acil hemodiyaliz", "Yalnız sıvı", "Yalnız kalsiyum tekrarı", "Diyetle kısıtlama"], c: 0, f: "Kısa etkili insülin (dekstrozla birlikte) ve beta-2 agonist potasyumu geçici olarak hücre içine alır. Diyaliz hastasında vücuttan atmanın kesin yolu acil hemodiyalizdir." }
+  ], ecgImg: null
+},
+{
+  id: "x_intub_sepsis", proc: "intub", age: 68, sex: "Kadın", cc: "Pnömoni, septik şok, solunum yetmezliği",
+  quote: "“Üç gündür öksürüyordu, bugün nefesi kesildi, konuşamıyor artık…” (kızı)",
+  vit: [124, "84/50", 86, 39.1], look: "yasli", ok: "yatis", k: "Solunum",
+  story: "Nadide Hanım, 68 yaşında, diyabetik. Sağ alt lobda konsolidasyon var. Rezervuarlı maskeyle SpO₂ %86, solunum sayısı 36, yardımcı solunum kaslarını kullanıyor ve uykuya meyilli. İki litre kristaloide rağmen tansiyonu 84/50; noradrenalin başlandı. Laktat 5,1. Hızlı ardışık entübasyon kararı verildi. Şant nedeniyle preoksijenasyon zor, hipotansiyon nedeniyle ilaç seçimi kritik.",
+  abx: [
+    ["Entübasyondan önce hastaya “derin nefes al, geçecek” de", "Nadide Hanım derin nefes almaya çalıştı. SpO₂ bu çabadan etkilenmedi, solunum kasları yoruldu."],
+    ["Hipotansiyonu düzeltmek için tam doz propofol ver, “uyuyunca tansiyon toparlar” de", "Uyudu, ama tansiyon toparlanmadı: 52/30. Propofol vazodilatasyon ve miyokard depresyonu yapar."]
+  ],
+  steps: [
+    { q: "Şoktaki hastada RSI için en uygun indüksiyon ajanı?", o: ["Propofol 2 mg/kg", "Ketamin 1–2 mg/kg (ya da azaltılmış dozda etomidat)", "Midazolam 0,3 mg/kg", "İndüksiyon ajanı vermeden yalnız kas gevşetici"], c: 1, f: "Ketamin sempatomimetik etkisiyle hemodinamiyi korur; şokta dozu azaltılır. Etomidat da hemodinamik açıdan nötrdür. Propofol ve yüksek doz benzodiazepin hipotansiyonu derinleştirir. Uyanık hastaya yalnız paralitik vermek kabul edilemez." },
+    { q: "Şantlı hipoksemik hastada preoksijenasyonu en iyi ne iyileştirir?", o: ["Oda havasında beklemek", "PEEP’li balon-maske ya da NIV ile 3 dakika, apneik oksijenasyon için nazal kanül 15 L/dk", "Yalnız nazal kanül 2 L/dk", "Preoksijenasyon şantta işe yaramaz, atlanır"], c: 1, f: "Şantta rezervuarlı maske yetersiz kalır; PEEP alveolleri açarak oksijen rezervini artırır. Apnede yüksek akımlı nazal kanül desatürasyonu geciktirir. Kardiyovasküler kollapsa hazırlıklı olunur (vazopresör hazır)." }
+  ], ecgImg: null
+},
+{
+  id: "x_intub_kafa", proc: "intub", age: 24, sex: "Erkek", cc: "Motosiklet kazası, kafa travması, GKS 7",
+  quote: "“Kask kafasından çıkmış, yolda yatıyordu; ağzından kan geliyordu.” (112 ekibi)",
+  vit: [112, "148/90", 92, 36.4], look: "ogrenci", ok: "yatis", k: "Travma",
+  story: "Barış, 24 yaşında kurye. Kafa travması var; GKS 7 (G1 V2 M4). Burun ve ağızda kanlı sekresyon var, horlama tarzı soluyor. Servikal boyunluk takılı; omurga hasarı dışlanmadı. Pupiller izokorik. Havayolunu korumak, hipoksi ve hipotansiyondan kaçınmak (ikincil beyin hasarı) için entübasyon yapılacak.",
+  abx: [
+    ["Boyunluğu çıkarıp başı iyice geriye at, “glottis böyle daha iyi görünür” de", "Glottis gerçekten daha iyi göründü. Omurilik ise bu açıdan hoşlanmadı."],
+    ["Kanı aspire etmeden kör tüp it, “nasılsa bir yere girer” de", "Girdi: özofagusa. Kapnografi düz çizgi çizdi, SpO₂ de ona uydu."]
+  ],
+  steps: [
+    { q: "Servikal yaralanma şüphesinde laringoskopi nasıl yapılır?", o: ["Boyunluk takılıyken ağız açılmadan", "Boyunluğun önü açılır, asistan manuel hat stabilizasyonu (MILS) uygular; baş nötral, buji/video laringoskop hazır", "Baş tam ekstansiyonda", "Entübasyon yerine her zaman krikotirotomi"], c: 1, f: "MILS servikal omurgayı nötral tutar ama glottis görüşünü bozar (Cormack-Lehane derecesi kötüleşir). Bu yüzden buji ve mümkünse video laringoskop ilk denemeden hazır olmalıdır. Kanlı havayolunda geniş uçlu aspirasyon şarttır." },
+    { q: "Ağır kafa travmasında entübasyon sonrası hedefler?", o: ["Hiperventilasyonla PaCO₂ 25 mmHg", "SpO₂ ≥ %94, sistolik ≥ 100–110 mmHg, normokapni (PaCO₂ 35–40 mmHg), baş 30° yukarı", "Sıvı kısıtlaması ve hipotansiyon", "Yalnız sedasyonsuz izlem"], c: 1, f: "Tek bir hipoksi ya da hipotansiyon atağı bile mortaliteyi belirgin artırır. Profilaktik hiperventilasyon serebral iskemi yapar; yalnız herniasyon bulgusunda kısa süreli köprü olarak kullanılır." }
+  ], ecgImg: null
+},
+{
+  id: "x_intub_obez", proc: "intub", age: 52, sex: "Erkek", cc: "Diyaliz hastası, akciğer ödemi, bilinç bulanık",
+  quote: "“Bu hafta iki seansı kaçırdı, dün gece oturarak uyudu, şimdi bize cevap vermiyor.” (eşi)",
+  vit: [104, "196/112", 84, 36.6], look: "yasli", ok: "yatis", k: "Metabolik ve Endokrin",
+  story: "Hayri Bey, 52 yaşında, 132 kg, obez, son dönem böbrek yetmezliği nedeniyle hemodiyalize giriyor. İki seansı kaçırmış. Yaygın raller var, akciğer ödemi tablosu. NIV’yi tolere edemedi, bilinci bulanıklaştı. Potasyum 6,9 mmol/L, EKG’de sivri T dalgaları. Kısa, kalın boyun; çene–tiroid mesafesi kısa. Obezite, şant ve hiperkalemi bir arada.",
+  abx: [
+    ["Hastayı düz yatırıp başına ince bir yastık koy, “her hasta aynıdır” de", "Kulak sternal çentiğin çok altında kaldı; glottis görüşü Cormack-Lehane IV. Obez hasta rampa ister."],
+    ["Süksinilkolin ver, “en hızlı o çalışır” de", "Gerçekten hızlı çalıştı: önce fasikülasyon, sonra geniş QRS. Hiperkalemide süksinilkolin potasyumu daha da yükseltir."]
+  ],
+  steps: [
+    { q: "Obez hastada laringoskopi pozisyonu ve oksijenasyon?", o: ["Tam düz sırtüstü", "Rampa pozisyonu (kulak yolu sternal çentik hizasında), 20–30° baş yukarı, PEEP’li preoksijenasyon ve apneik nazal kanül", "Trendelenburg", "Yan yatış"], c: 1, f: "Obezde fonksiyonel rezidüel kapasite azaldığı için güvenli apne süresi kısadır, desatürasyon dakikalar değil saniyeler içinde gelir. Rampa ve baş yukarı pozisyon hem glottis görüşünü hem oksijen rezervini iyileştirir." },
+    { q: "Potasyum 6,9 olan bu hastada kas gevşetici?", o: ["Süksinilkolin 1,5 mg/kg", "Roküronyum 1,2 mg/kg (gerekirse sugammadeks ile geri döndürülür)", "Kas gevşetici gerekmez", "Vekuronyum 0,01 mg/kg"], c: 1, f: "Süksinilkolin serum potasyumunu yaklaşık 0,5 mmol/L artırır; hiperkalemide aritmi ve arreste yol açabilir. RSI dozunda roküronyum güvenli alternatiftir. Entübasyondan sonra kesin tedavi acil hemodiyalizdir." }
+  ], ecgImg: null
+},
+{
+  id: "x_efast_pnx", proc: "efast", ptx: -1, fluid: false, age: 33, sex: "Erkek", cc: "İskeleden düşme, sağ göğüs ağrısı",
+  quote: "“Dört metreden düştüm, sağ tarafımın üstüne… nefes alınca bıçak gibi saplanıyor.”",
+  vit: [118, "112/72", 90, 36.6], look: "isci", ok: "yatis", k: "Travma",
+  story: "Mesut Usta, 33 yaşında boya ustası. İskeleden sağ yanının üzerine düşmüş. Sağ hemitoraksta hassasiyet ve krepitasyon var, solunum sesi hafif azalmış ama trakea orta hatta. Tansiyonu korunuyor. Grafi beklenirken yatak başı genişletilmiş FAST (eFAST) yapılacak: karında serbest sıvı ve iki tarafta plevral kayma değerlendirilecek.",
+  abx: [
+    ["Grafi gelene kadar “akciğer kendiliğinden yapışır” deyip çay söyle", "Çay geldi, akciğer yapışmadı. Pnömotoraks büyüdü, SpO₂ çaydan önce soğudu."],
+    ["Ağrı kesici verip hastayı yürüyerek tomografiye yolla", "Tomografi masasına kadar yürüdü, masada nefesi tıkandı. Travmalı hasta yürüyerek değil, sedyeyle gider."]
+  ],
+  steps: [
+    { q: "USG’de pnömotoraksı düşündüren bulgu hangisi?", o: ["B çizgilerinin varlığı", "Plevral kaymanın olmaması, yalnız A çizgileri; M-modda “barkod” ve akciğer noktası (kesin tanı)", "Plevral efüzyon", "Diyafram hareketinin artması"], c: 1, f: "Plevral kayma ya da B çizgisi görülmesi o noktada pnömotoraksı dışlar. Kaymanın olmaması tek başına özgül değildir (entübasyon, bül, yapışıklık). Akciğer noktası, kayan ve kaymayan plevranın buluştuğu yerdir ve pnömotoraks için %100’e yakın özgüllüğe sahiptir." },
+    { q: "Hemodinamisi stabil travmatik pnömotoraksta yaklaşım?", o: ["Hiçbir şey yapma", "Göğüs tüpü (pozitif basınçlı ventilasyon ya da sevk gerekecekse mutlaka), oksijen ve analjezi", "İğne dekompresyonu yeterlidir", "Yalnız antibiyotik"], c: 1, f: "Travmatik pnömotoraks genellikle tüp torakostomiyle tedavi edilir. Küçük, okült pnömotorakslar seçilmiş stabil hastalarda izlenebilir; ancak entübasyon ya da hava yolu nakli planlanıyorsa tüp takılır. İğne dekompresyonu yalnız tansiyon pnömotoraksta geçici köprüdür." }
+  ], ecgImg: null
+},
+{
+  id: "x_aaa", proc: "aorta", aaa: true, age: 74, sex: "Erkek", cc: "Ani bel ağrısı, bayılma",
+  quote: "“Belimden kasığıma bir yırtılma gibi ağrı girdi, sonra gözüm karardı.”",
+  vit: [116, "86/52", 96, 36.3], look: "yasli", ok: "yatis", k: "Kardiyoloji",
+  story: "Cemal Amca, 74 yaşında, 50 paket-yıl sigara içmiş, hipertansif. Bir saat önce başlayan, sol yan ve bele yayılan şiddetli ağrı ve bir kez senkop var. Göbek çevresinde pulsatil kitle ele geliyor. Femoral nabızları zayıf. Önceki tetkiklerinde “böbrek taşı” denmiş. Yatak başı aort USG yapılacak.",
+  abx: [
+    ["“Böbrek taşı” deyip idrar söktürücü ver, bol su içir", "Cemal Amca su içti. Aort ise taş değil, yırtığını büyüttü."],
+    ["Hemen kontrastlı BT için 40 dakikalık sıraya yaz, ağrı kesici ver", "Sıra gelmeden tansiyon 60’a düştü. İnstabil rüptüre AAA’da tanı yatak başı USG’dir, yeri ameliyathanedir."]
+  ],
+  steps: [
+    { q: "Hipotansif, pulsatil kitleli ve USG’de aortu 6 cm olan hastada doğru yaklaşım?", o: ["BT anjiyo tamamlanmadan cerrahiye haber verilmez", "Damar cerrahisini hemen çağır, doğrudan ameliyathane/EVAR; masif transfüzyon, permisif hipotansiyon (sistolik ~70–90, bilinç korunuyorsa)", "Agresif kristaloidle tansiyonu 140’a çıkar", "Antikoagülan başla"], c: 1, f: "Klasik üçlü: ağrı, hipotansiyon ve pulsatil kitle. Yatak başı USG’de aortun 3 cm’den geniş olması yeterlidir. Agresif sıvı yüklemesi pıhtıyı yerinden oynatıp kanamayı artırabilir. Kan ürünleriyle düşük normal tansiyon hedeflenir." },
+    { q: "USG’de abdominal aort çapı nasıl ölçülür, anevrizma sınırı nedir?", o: ["İç lümen, yanlamasına; 5 cm", "Dış duvardan dış duvara, transvers kesitte ön-arka; ≥ 3 cm anevrizma", "Yalnız longitudinal kesitte trombüs dahil edilmez", "Çap ölçülmez, yalnız akım bakılır"], c: 1, f: "Aort transvers kesitte omurga gövdesinin önünde yuvarlak bir yapı olarak izlenir; çap dış duvardan dış duvara ölçülür. Duvardaki trombüs ölçüme dahildir: yalnız lümeni ölçmek anevrizmayı gözden kaçırır. Proksimal, orta ve distal seviyeler ile bifurkasyon değerlendirilir." }
+  ], ecgImg: null
+},
+{
+  id: "x_kolesistit", proc: "gb", gb: "kolesistit", age: 46, sex: "Kadın", cc: "Sağ üst karın ağrısı, ateş",
+  quote: "“Düğün yemeğinden sonra başladı, sağ kaburgamın altında; bu sefer geçmedi, titriyorum.”",
+  vit: [104, "128/80", 98, 38.4], look: "ofis", ok: "yatis", k: "GİS ve Cerrahi",
+  story: "Sevgi Hanım, 46 yaşında. Daha önce yağlı yemekten sonra kısa süren sancıları olmuş. Bu kez ağrı 18 saattir sürüyor, sağ omzuna yayılıyor, bir kez kusmuş. Murphy bulgusu pozitif. Lökosit 14.200, CRP yüksek, bilirubin normal. Yatak başı safra kesesi USG yapılacak.",
+  abx: [
+    ["“Gaz yapmıştır” deyip soda ve limon öner", "Soda köpürdü, safra kesesi de. Ateş 39’a çıktı."],
+    ["Ağrı kesiciyle taburcu et, “bir dahaki düğünde az ye” de", "Bir sonraki düğün beklenmedi: hasta iki gün sonra sarılık ve ateşle geri geldi."]
+  ],
+  steps: [
+    { q: "Akut kolesistiti destekleyen USG bulguları?", o: ["Yalnız taş görülmesi yeterlidir", "Taş (gölge yapan, hareketli) + duvar kalınlığı > 3 mm + perikolesistik sıvı + sonografik Murphy", "Safra kesesinin küçük ve kontrakte olması", "Koledok çapının 4 mm olması"], c: 1, f: "Taş ve sonografik Murphy birlikteliği akut kolesistit için yüksek pozitif prediktif değere sahiptir. Duvar kalınlaşması (> 3 mm) ve perikolesistik sıvı destekler. Taş tek başına semptomatik ya da asemptomatik kolelitiazis de olabilir. Koledok genişlemesi (> 6 mm) koledok taşı ve kolanjiti düşündürür." },
+    { q: "Tedavi?", o: ["Yalnız oral analjezik", "IV sıvı, analjezi, antibiyotik; erken (ilk 72 saat, tercihen aynı yatışta) laparoskopik kolesistektomi", "6 hafta antibiyotik, sonra karar", "ERCP ilk tercihtir"], c: 1, f: "Erken laparoskopik kolesistektomi gecikmiş cerrahiye göre daha kısa yatış ve daha az tekrar atakla ilişkilidir. Cerrahi için çok yüksek riskli hastada perkütan kolesistostomi bir seçenektir. ERCP koledok taşı ya da kolanjit varlığında endikedir." }
   ], ecgImg: null
 }
 ];

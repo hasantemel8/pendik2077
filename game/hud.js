@@ -29,9 +29,24 @@ export function createHUD(G) {
   const MS = 2048 / 2400, MO = 1220;          // dünya [-1220,1180] -> [0,2048]: kuzeydeki tepeler (hills.js) ve güneydeki pist de görünsün
   // büyük harita görünümü (waypoint.js tekerlekle yakınlaştırır); G.mapLayer: sonradan kurulan modüller statik haritaya çizer
   G.mapCfg = { MS, MO, BIG: { size: 900, cx: 80, cz: -250, scale: 0.55 } };
-  G.mapLayer = (fn) => fn(MAP.getContext('2d'), MS, MO);
+  // MAPN: yazısız kopya (küçük harita oyuncuyla döner; basılı yazılar ters okunmasın diye yazılar MAPT listesine alınıp her karede düz çizilir)
+  const MAPN = document.createElement('canvas'); MAPN.width = MAPN.height = 2048; const MAPT = [];
+  const mctxA = MAP.getContext('2d'), mctxN = MAPN.getContext('2d');
+  const mapCtx = new Proxy(mctxA, {
+    get(t, k) {
+      const v = t[k]; if (typeof v !== 'function') return v;
+      if (k === 'fillText' || k === 'strokeText') return (txt, x, y, mw) => {
+        const m = t.getTransform(), p = m.transformPoint(new DOMPoint(x, y));
+        MAPT.push({ k, txt, x: p.x, y: p.y, a: Math.atan2(m.b, m.a), s: Math.hypot(m.a, m.b), font: t.font, fs: t.fillStyle, ss: t.strokeStyle, lw: t.lineWidth, al: t.textAlign, bl: t.textBaseline });
+        return mw === undefined ? t[k](txt, x, y) : t[k](txt, x, y, mw); };
+      if (k === 'measureText' || k === 'getTransform' || k === 'getImageData' || k === 'isPointInPath') return v.bind(t);
+      return (...a) => { mctxN[k](...a); return v.apply(t, a); };
+    },
+    set(t, k, v) { t[k] = v; mctxN[k] = v; return true; },
+  });
+  G.mapLayer = (fn) => fn(mapCtx, MS, MO);
   {
-    const g = MAP.getContext('2d');
+    const g = mapCtx;
     g.fillStyle = '#2c302b'; g.fillRect(0, 0, 2048, 2048);   // zemin: tepelerin yeşiline yumuşak geçen sade gri-yeşil (desen yok)
     g.fillStyle = '#30332f'; g.fillRect((-372 + MO) * MS, (-372 + MO) * MS, 744 * MS, 760 * MS);   // şehir alanı hafif açık
     g.fillStyle = '#16303f'; g.fillRect(0, (SEA + MO) * MS, 2048, 2048);
@@ -83,7 +98,15 @@ export function createHUD(G) {
     if (!big) { g.beginPath(); g.arc(size / 2, size / 2, size / 2, 0, 7); g.clip(); }
     g.translate(size / 2, size / 2); if (!big) g.rotate(-rot);
     g.scale(scale, scale); g.translate(-(cx + MO) * MS, -(cz + MO) * MS);
-    g.drawImage(MAP, 0, 0);
+    g.drawImage(big ? MAP : MAPN, 0, 0);
+    if (!big) {   // yazılar: haritanın üstünde, okuma yönü hep ekrana göre düz
+      const R = size / 2 / scale + 60, ox = (cx + MO) * MS, oz = (cz + MO) * MS;
+      for (const T of MAPT) { if (Math.abs(T.x - ox) > R || Math.abs(T.y - oz) > R) continue;
+        g.save(); g.translate(T.x, T.y); let a = 0; if (Math.abs(T.a) > 0.05) { a = T.a - rot; a = Math.atan2(Math.sin(a), Math.cos(a)); if (a > Math.PI / 2 + 0.01 || a < -Math.PI / 2 - 0.01) a += Math.PI; }   // yatay yazılar ekranda hep yatay, cadde adları cadde yönünde
+        g.rotate(a + rot); g.scale(T.s * 0.72, T.s * 0.72);   // küçük haritada yazı biraz küçük: kenarda kesilmesin g.font = T.font; g.textAlign = T.al; g.textBaseline = T.bl;
+        if (T.k === 'strokeText') { g.strokeStyle = T.ss; g.lineWidth = T.lw; g.strokeText(T.txt, 0, 0); } else { g.fillStyle = T.fs; g.fillText(T.txt, 0, 0); }
+        g.restore(); }
+    }
     const W = (x) => (x + MO) * MS;
     const k = 1 / scale;
     // görev işaretleri
@@ -125,8 +148,11 @@ export function createHUD(G) {
   const H = {
     show() { el.hud.classList.remove('hidden'); },
     toast(title, text, cls = '') {
-      const d = document.createElement('div'); d.className = 'toast ' + cls; d.innerHTML = `<b>${title}</b>${text}`;
-      el.toasts.prepend(d); setTimeout(() => d.remove(), 6000);
+      const html = `<b>${title}</b>${text}`;
+      // aynı uyarı zaten ekrandaysa yenisini yığma: var olanın süresini uzat (ör. boş şarjörde her tetikte "Mermi bitti")
+      for (const o of el.toasts.children) if (o._html === html) { clearTimeout(o._tm); o._tm = setTimeout(() => o.remove(), 6000); if (o !== el.toasts.firstChild) el.toasts.prepend(o); return; }
+      const d = document.createElement('div'); d.className = 'toast ' + cls; d.innerHTML = html; d._html = html;
+      el.toasts.prepend(d); d._tm = setTimeout(() => d.remove(), 6000);
       while (el.toasts.children.length > 4) el.toasts.lastChild.remove();
     },
     prompt(html) { H._prompt = html || null; if (html) { el.prompt.innerHTML = html; el.prompt.classList.remove('hidden'); } else el.prompt.classList.add('hidden'); },

@@ -1,0 +1,64 @@
+{
+ "h": 0.002,
+ "x0": -0.2,
+ "y0": 0.0,
+ "z0": -0.36,
+ "nx": 200,
+ "ny": 120,
+ "nz": 400,
+ "labels": [
+  "bos",
+  "karaciger",
+  "safra",
+  "sagbobrek",
+  "sagbobrek_sinus",
+  "solbobrek",
+  "solbobrek_sinus",
+  "dalak",
+  "kalp",
+  "kalpboslugu",
+  "aort",
+  "vci",
+  "damar",
+  "omurga",
+  "kaburga",
+  "sternum",
+  "mesane",
+  "pelviskemik",
+  "pankreas",
+  "mide",
+  "morison",
+  "morison_ic",
+  "splenorenal",
+  "splenorenal_ic",
+  "douglas",
+  "perikard_ic",
+  "perikard_dis",
+  "safraduvar",
+  "safra_dis1",
+  "safra_dis2",
+  "perirenal"
+ ],
+ "landmarks": {
+  "gb_fundus": [
+   -0.07,
+   0.158,
+   -0.045
+  ],
+  "gb_neck": [
+   -0.045,
+   0.142,
+   -0.1
+  ],
+  "heart_base": [
+   -0.009999999776482582,
+   0.10000000149011612,
+   -0.29499998688697815
+  ],
+  "heart_apex": [
+   0.06499999761581421,
+   0.15000000596046448,
+   -0.22499999403953552
+  ]
+ }
+}

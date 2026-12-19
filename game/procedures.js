@@ -5,6 +5,18 @@
 //  suture: yara dikişi (hazırlık sırası + aralıklı dikiş yerleşimi) · needle: iğne dekompresyonu · lp: lomber ponksiyon
 // Kendi küçük three.js sahnesi ve renderer'ı vardır; açıkken oyun duraklar (G.modal).
 import * as THREE from 'three';
+import * as USGPU from './usgpu.js';
+import { intubSim } from './intub.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+// gerçekçi hasta (MakeHuman/MPFB, iskeletli): yüklenene kadar ilkel gövde kullanılır
+// MakeHuman "brown_eye" irisi ışıkta kırmızı duruyor: irisi koyu kahveye çek (sklera korunur)
+function browner(tex) { const im = tex && tex.image; if (!im || !im.width) return; const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), a = d.data;
+  for (let i = 0; i < a.length; i += 4) { const r = a[i], g = a[i + 1], b = a[i + 2]; if (r > g * 1.35 && r > 40) { const L = 0.3 * r + 0.59 * g + 0.11 * b; a[i] = L * 1.05; a[i + 1] = L * 0.72; a[i + 2] = L * 0.48; } }
+  x.putImageData(d, 0, 0); tex.image = c; tex.needsUpdate = true; }
+let ANATSRC = null; new GLTFLoader().load('models/anatomy.glb', (g) => { ANATSRC = g.scene; }, undefined, (e) => console.warn('anatomi modeli yüklenemedi', e));   // Blender'da kitap ölçüleriyle (tools/blender/anatomy.py), oyun koordinatında
+let HUMSRC = null; new GLTFLoader().load('models/gta/hasta_proc.glb', (g) => { g.scene.traverse((o) => { if (o.isMesh && o.material && /high-poly/i.test(o.material.name)) browner(o.material.map); }); HUMSRC = g.scene; }, undefined, (e) => console.warn('hasta modeli yüklenemedi', e));
+USGPU.loadAnatomy();   // Blender anatomi hacmi arka planda yüklensin
 
 const R = Math.random;
 const css = `
@@ -19,6 +31,9 @@ const css = `
 #proc .us{position:absolute;right:18px;top:18px;width:300px;height:240px;border:1px solid #24394b;background:#000;border-radius:4px}
 #proc .usl{position:absolute;right:18px;top:262px;width:300px;font:600 13px Rajdhani,sans-serif;letter-spacing:.12em;color:#9fb4c6;text-align:center}
 #proc .hint{position:absolute;left:18px;bottom:16px;font:600 14px Rajdhani,sans-serif;color:#9fb4c6;background:rgba(5,8,12,.7);padding:6px 10px;border-radius:3px}
+#proc canvas.us.big{width:540px;height:432px;cursor:crosshair}#proc .usl.big{width:540px;top:456px}
+#proc canvas.us.gpu{width:420px;height:626px;top:10px}#proc .usl.gpu{width:420px;top:640px}
+#proc canvas.gl.flip{transform:scaleX(-1)}
 #proc .score{font:800 40px Rajdhani,sans-serif;color:#ffd84a}`;
 
 export function createProcedures(G) {
@@ -35,13 +50,14 @@ export function createProcedures(G) {
     scene = new THREE.Scene(); scene.background = new THREE.Color(0x0a1016);
     cam = new THREE.PerspectiveCamera(38, 1, 0.01, 50);
     scene.add(new THREE.HemisphereLight(0xdfefff, 0x1a1410, 0.8));
-    const lamp = new THREE.SpotLight(0xfff4e0, 60, 12, 0.6, 0.5, 2); lamp.position.set(0.3, 3.2, 0.6); lamp.castShadow = true; scene.add(lamp); scene.add(lamp.target);
+    const lamp = new THREE.SpotLight(0xfff4e0, 60, 12, 0.6, 0.5, 2); lamp.position.set(0.3, 3.2, 0.6); lamp.castShadow = true; lamp.shadow.mapSize.set(2048, 2048); lamp.shadow.bias = -0.0004; lamp.shadow.normalBias = 0.03; scene.add(lamp); scene.add(lamp.target);
     const fill = new THREE.DirectionalLight(0x9fc4ff, 0.6); fill.position.set(-2, 1.5, -1); scene.add(fill);
     // ameliyat masası
-    const tbl = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.08, 2.1), new THREE.MeshStandardMaterial({ color: 0x2a3a48, roughness: 0.6, metalness: 0.3 })); tbl.position.y = -0.05; tbl.receiveShadow = true; scene.add(tbl);
-    const drape = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.02, 2.2), new THREE.MeshStandardMaterial({ color: 0x2f6f6a, roughness: 0.9 })); drape.position.y = 0.0; drape.receiveShadow = true; scene.add(drape);
+    const tbl = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.08, 2.6), new THREE.MeshStandardMaterial({ color: 0x2a3a48, roughness: 0.6, metalness: 0.3 })); tbl.position.set(0, -0.05, 0.25); tbl.receiveShadow = true; scene.add(tbl);
+    const drape = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.02, 2.7), new THREE.MeshStandardMaterial({ color: 0x2f6f6a, roughness: 0.9 })); drape.position.set(0, -0.004, 0.25); drape.receiveShadow = true; scene.add(drape);
   }
-  function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  let viewShift = 0;   // >0: sahne sola kayar (sağdaki büyük USG ekranı hastayı örtmesin)
+  function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(w, h, false); cam.aspect = w / h; if (viewShift) cam.setViewOffset(w, h, w * viewShift, 0, w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); }
   // sırtüstü hasta: gövde (elipsoid kesitli), baş, kollar, bacaklar — gövde x: sağ/sol, z: baş(-)/ayak(+)
   const SKIN = () => new THREE.MeshStandardMaterial({ color: 0xd9a888, roughness: 0.62, metalness: 0 });
   function patient({ armUp = false } = {}) {
@@ -62,14 +78,81 @@ export function createProcedures(G) {
     const dark = new THREE.MeshStandardMaterial({ color: 0x8a5a44, roughness: 0.8 });
     const umb = new THREE.Mesh(new THREE.SphereGeometry(0.008, 12, 8), dark); umb.position.set(0, 0.228, 0.14); g.add(umb);
     for (const s of [-1, 1]) { const n = new THREE.Mesh(new THREE.CircleGeometry(0.011, 16), dark); n.position.set(s * 0.1, 0.214, -0.16); n.lookAt(s * 0.25, 0.6, -0.2); g.add(n); }
+    const out = { g, torso, pelvis, hits: [torso, pelvis] };
+    if (HUMSRC) { try { Object.assign(out, humanBody(g, armUp)); } catch (e) { console.warn('hasta modeli kurulamadı', e); } }
     scene.add(g);
-    return { g, torso, pelvis, hits: [torso, pelvis] };
+    return out;
   }
-  const pickOn = (objs, e) => { scene.updateMatrixWorld(); cam.updateMatrixWorld(); const r = cv.getBoundingClientRect(); mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(mouse, cam); return ray.intersectObjects(objs, false)[0] || null; };
+  // İnsan modeli sırtüstü yatırılır ve görünmez yardımcı gövdeye (torso/pelvis elipsoidi: USG anatomisi, temas, iğne yerleri) oturtulur.
+  // İnsan uzayı: y yukarı, z ön. Sahne: x aynı, insan y → −z (baş), insan z → +y (tavan). S: gövdeyi elipsoide uyduran ölçek.
+  // iskeletli insanı kopyalar; rotH(kemik, eksen, açı): eksen/açı insanın bağ pozu uzayında (y yukarı, z ön, x insanın solu)
+  function rigHuman() {
+    const h = SkeletonUtils.clone(HUMSRC); h.updateMatrixWorld(true);
+    const B = {}; h.traverse((o) => { if (o.isBone) B[o.name.replace(/^mixamorig:?/, '')] = o; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+      const m = o.material; if (m && /high-poly|eye(?!lash|brow)/i.test(m.name)) { o.material = m.clone(); o.material.transparent = false; o.material.alphaTest = 0.5; o.material.side = THREE.FrontSide; o.material.depthWrite = true; o.castShadow = false; }   // göz küresi (kornea katmanı alfa ile atılır): saydam arka yüz kırmızı görünmesin
+      else if (m && /eyebrow|eyelash|short0|hair/i.test(m.name)) { o.material = m.clone(); o.material.alphaTest = 0.4; o.material.depthWrite = true; o.castShadow = false; } } });
+    const PQ = {}; for (const k in B) { const q = new THREE.Quaternion(); B[k].parent.getWorldQuaternion(q); PQ[k] = q; }   // ölçeksiz ebeveyn dönüşleri
+    const BASE = {}; for (const k in B) BASE[k] = B[k].quaternion.clone();
+    const rotH = (k, axis, ang, fromBase = true) => { const b = B[k]; if (!b) return; if (fromBase) b.quaternion.copy(BASE[k]); const pq = PQ[k], d = new THREE.Quaternion().setFromAxisAngle(axis, ang); b.quaternion.premultiply(pq.clone().invert().multiply(d).multiply(pq)); };
+    return { h, B, rotH };
+  }
+  function humanBody(g, armUp) {
+    const S = new THREE.Vector3(1.2, 1.32, 0.95);
+    const { h, B, rotH } = rigHuman();
+    const Z = new THREE.Vector3(0, 0, 1), X = new THREE.Vector3(1, 0, 0);
+    // kollar yanlarda (A-pozdan aşağı); göğüs tüpünde insanın SOL kolu (+x, bu sahnede hastanın sağı) başın üstünde
+    rotH('LeftArm', Z, armUp ? 2.15 : -0.68); rotH('RightArm', Z, 0.68);
+    rotH('LeftForeArm', Z, armUp ? 0.25 : -0.12); rotH('RightForeArm', Z, 0.12);
+    // uzunluk ölçeğini kol/bacak/başta geri al (gövde uzun ama uzuvlar ve baş doğal oranda kalsın)
+    for (const k of ['LeftArm', 'RightArm']) if (B[k]) B[k].scale.set(1, 0.8, 1);
+    for (const k of ['LeftUpLeg', 'RightUpLeg']) if (B[k]) B[k].scale.set(1, 0.8, 1);
+    if (B.Head) B.Head.scale.set(1.1 / S.x, 1.1 / S.y, 1.1 / S.z); if (B.Neck) B.Neck.scale.set(1.05 / S.x, 0.95, 1.05 / S.z);
+    const inner = new THREE.Group(); inner.scale.copy(S); inner.position.set(0, -1.524 * 1, 0.105); inner.add(h);
+    inner.position.set(0, -(S.y * 1.42 - 0.35), 0.105);
+    const outer = new THREE.Group(); outer.rotation.x = -Math.PI / 2; outer.add(inner); g.add(outer);
+    // ilkel gövde görünmez kalır (ışın testleri görünürlüğe bakmaz)
+    for (const o of [...g.children]) if (o !== outer) o.visible = false;
+    return { human: h, bones: B, rotH, axes: { X, Z } };
+  }
+  // görünür derinin üstüne oturtma: (x, y) noktasından −z yönünde (ya da yukarıdan) insan gövdesine ışın
+  const bodyMeshes = (h) => { const a = []; h.traverse((o) => { if (o.isSkinnedMesh && /body/i.test(o.name + (o.material && o.material.name))) a.push(o); }); return a; };
+  const rayHit = (meshes, from, dir) => { scene.updateMatrixWorld(true); const rc = new THREE.Raycaster(from, dir.clone().normalize(), 0, 3); return rc.intersectObjects(meshes, false)[0] || null; };
+  // LP: sol yan yatış, fetal pozisyon; sırt kameraya (+z), baş −x, omurga y=yS hattında. insan y → −x, insan x → −y (sol yan altta), insan z → −z
+  function humanSide(g, yS) {
+    const { h, B, rotH } = rigHuman(); const X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1);
+    rotH('LeftUpLeg', X, -1.35); rotH('RightUpLeg', X, -1.25); rotH('LeftLeg', X, 1.75); rotH('RightLeg', X, 1.7);   // kalça ve diz bükük
+    for (const k of ['Spine', 'Spine1', 'Spine2']) rotH(k, X, 0.2);   // sırt kamburlaşır: dikenler arası açılır
+    rotH('Neck', X, 0.35); rotH('Head', X, 0.3);   // çene göğse
+    rotH('LeftArm', Z, -0.68); rotH('LeftArm', X, -1.25, false); rotH('RightArm', Z, 0.68); rotH('RightArm', X, -1.1, false);
+    rotH('LeftForeArm', X, -0.9); rotH('RightForeArm', X, -0.9);
+    const o = new THREE.Group(); o.add(h);
+    o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, -1, 0), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, -1)));
+    o.position.set(0.054 + 1.06, yS, 0); g.add(o);   // insan y≈1.06 (L4; S2'de kalça yarığı başlar) → x 0.054
+    return { o, h, B, meshes: bodyMeshes(h) };
+  }
+  // dikiş: sırtüstü hasta, sağ kol yana açılmış (kol masası), ön kol +x boyunca; ön kolun üst yüzeyi ortası (0, top, 0)
+  function humanArm(top) {
+    const { h, B, rotH } = rigHuman(); const Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
+    rotH('RightArm', Z, -0.82);   // A-pozdan yataya (insanın sağı −x)
+    rotH('LeftArm', Z, -0.68);
+    const o = new THREE.Group(); o.add(h); o.rotation.x = -Math.PI / 2;   // sırtüstü: baş −z
+    const w = new THREE.Group(); w.add(o); w.rotation.y = 0; scene.add(w);
+    scene.updateMatrixWorld(true);
+    const a = new THREE.Vector3(), b = new THREE.Vector3(); B.RightForeArm.getWorldPosition(a); B.RightHand.getWorldPosition(b);
+    const mid = a.clone().lerp(b, 0.45), dir = b.clone().sub(a).setY(0).normalize();
+    w.rotation.y = Math.atan2(dir.z, dir.x);   // ön kol ekseni +x'e (el +x'te)
+    scene.updateMatrixWorld(true); B.RightForeArm.getWorldPosition(a); B.RightHand.getWorldPosition(b); mid.copy(a).lerp(b, 0.45);
+    const hit = rayHit(bodyMeshes(h), new THREE.Vector3(mid.x, mid.y + 0.5, mid.z), new THREE.Vector3(0, -1, 0));
+    const ty = hit ? hit.point.y : mid.y + 0.035;
+    w.position.set(-mid.x, top - ty, -mid.z);
+    return { w, h, B };
+  }
+  const NM3 = new THREE.Matrix3(), wNormal = (h, out = new THREE.Vector3()) => out.copy(h.face.normal).applyMatrix3(NM3.getNormalMatrix(h.object.matrixWorld)).normalize();   // ölçekli gövdede doğru yüzey normali
+  const pickOn = (objs, e) => { scene.updateMatrixWorld(); cam.updateMatrixWorld(); const r = cv.getBoundingClientRect(); mouse.set((((e.clientX - r.left) / r.width) * 2 - 1) * (cv.classList.contains('flip') ? -1 : 1), -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(mouse, cam); return ray.intersectObjects(objs, false)[0] || null; };
   function loop() { raf = requestAnimationFrame(loop); if (cur && cur.tick) cur.tick(); renderer.render(scene, cam); }
   function sidePanel(title, sub, task) { side.innerHTML = `<h2>${title}</h2><div class="sub">${sub}</div><div class="task">${task}</div><div class="ctl"></div><div class="log"></div>`; return { ctl: side.querySelector('.ctl'), log: side.querySelector('.log'), task: side.querySelector('.task') }; }
   const logLine = (el, ok, t) => { el.insertAdjacentHTML('beforeend', `<div class="${ok ? 'ok' : 'bad'}">${ok ? '✔' : '✖'} ${t}</div>`); };
-  let resolveFn = null;
+  let resolveFn = null, cleanupFn = null;
   function finish(score, msg) {
     const sc = Math.max(0, Math.min(100, Math.round(score)));
     cur = null;
@@ -77,69 +160,428 @@ export function createProcedures(G) {
     side.querySelector('.btn').onclick = () => close({ score: sc, ok: sc >= 60 });
   }
   function close(res) {
+    if (cleanupFn) { cleanupFn(); cleanupFn = null; } cv.classList.remove('flip');
     cancelAnimationFrame(raf); root.classList.remove('on'); us.style.display = 'none'; usl.style.display = 'none';
     cv.onmousemove = cv.onclick = cv.onmousedown = cv.onmouseup = null; removeEventListener('resize', resize);
     G.modal = false; const f = resolveFn; resolveFn = null; f && f(res || { score: 0, ok: false });
   }
-  function open() { setup(); root.classList.add('on'); G.modal = true; document.exitPointerLock && document.exitPointerLock(); resize(); addEventListener('resize', resize); cancelAnimationFrame(raf); loop(); }
+  function open() { viewShift = 0; setup(); root.classList.add('on'); G.modal = true; document.exitPointerLock && document.exitPointerLock(); resize(); addEventListener('resize', resize); cancelAnimationFrame(raf); loop(); }
 
-  /* ======================= FAST USG ======================= */
-  const WIN = [
-    { k: 'ruq', name: 'Sağ üst kadran (Morison)', p: new THREE.Vector3(-0.16, 0.17, -0.04) },
-    { k: 'luq', name: 'Sol üst kadran (splenorenal)', p: new THREE.Vector3(0.16, 0.17, -0.09) },
-    { k: 'sx', name: 'Subksifoid (perikard)', p: new THREE.Vector3(0, 0.22, -0.22) },
-    { k: 'pel', name: 'Pelvik (suprapubik)', p: new THREE.Vector3(0, 0.18, 0.4) },
-  ];
-  function usDraw(ctx, w, near, fluid, t) {
-    const W = 300, H = 240; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-    ctx.save(); ctx.beginPath(); ctx.moveTo(W / 2, 8); ctx.arc(W / 2, 8, 225, Math.PI / 2 - 0.62, Math.PI / 2 + 0.62); ctx.closePath(); ctx.clip();
-    const q = Math.max(0, 1 - near / 0.07);   // pencereye yakınlık: görüntü kalitesi
-    // benek (speckle) dokusu
-    const img = ctx.getImageData(0, 0, W, H), d = img.data;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const i = (y * W + x) * 4; let v = 20 + R() * 70 * (0.4 + 0.6 * (1 - y / H));
-      if (q < 0.25) v *= 0.35 + 0.3 * Math.sin(x * 0.08 + t);   // gaz gölgesi: bulanık
-      d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
-    }
-    ctx.putImageData(img, 0, 0);
-    ctx.globalAlpha = q;
-    const blob = (x, y, rx, ry, c, rot = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, 7); ctx.fill(); };
-    if (w && w.k === 'ruq') { blob(130, 105, 95, 60, 'rgba(150,150,150,.55)', 0.3); blob(190, 165, 48, 26, 'rgba(110,110,110,.7)', 0.4); blob(190, 165, 30, 12, 'rgba(200,200,200,.5)', 0.4); if (fluid) blob(168, 138, 50, 6, '#000', 0.42); }
-    if (w && w.k === 'luq') { blob(150, 100, 70, 42, 'rgba(150,150,150,.55)', -0.3); blob(120, 170, 46, 24, 'rgba(110,110,110,.7)', -0.4); if (fluid) blob(135, 136, 44, 7, '#000', -0.35); }
-    if (w && w.k === 'sx') { blob(150, 80, 80, 40, 'rgba(150,150,150,.5)'); blob(150, 160, 58, 44, 'rgba(70,70,70,.8)'); blob(132, 160, 16, 26, '#050505'); blob(168, 160, 16, 26, '#050505'); ctx.strokeStyle = 'rgba(230,230,230,.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(150, 160, 62 + Math.sin(t * 6) * 2, 48, 0, 0, 7); ctx.stroke(); }
-    if (w && w.k === 'pel') { blob(150, 120, 62, 46, '#060606'); ctx.strokeStyle = 'rgba(210,210,210,.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(150, 120, 64, 48, 0, 0, 7); ctx.stroke(); blob(150, 190, 70, 26, 'rgba(120,120,120,.6)'); if (fluid) blob(150, 178, 80, 9, '#000'); }
-    ctx.globalAlpha = 1; ctx.restore();
-    ctx.fillStyle = '#9fb4c6'; ctx.font = '12px Arial'; ctx.fillText('B-mod · 3.5 MHz · konveks', 8, 232); ctx.fillText(`Derinlik 16 cm`, 205, 232);
+  /* ======================= SERBEST USG (FAST · aort · safra kesesi) ======================= */
+  // Prob istediğin yere konur; zorunlu nokta yok. Görüntü her karede probun YERİNE, DÖNÜŞÜNE (Q/E · tekerlek),
+  // EĞİMİNE (W/S: yelpaze) ve SALLANMASINA (A/D) göre gerçek ölçekli iç anatomiden kesilir: kaburga/gaz gölgesi,
+  // sıvı arkasında güçlenme, doku beneği, arayüz parlaklığı. Koordinat: x<0 hastanın SAĞI (kamera ayak ucunda),
+  // y yukarı (masa 0), z baş(-)/ayak(+), metre.
+  const TOR = { c: [0, 0.11, 0], r: [0.2, 0.12, 0.36] }, PEL = { c: [0, 0.1, 0.3], r: [0.19, 0.1, 0.16] };
+  const ell = (x, y, z, c, r) => { const a = (x - c[0]) / r[0], b = (y - c[1]) / r[1], d = (z - c[2]) / r[2]; return a * a + b * b + d * d; };
+  const hash3 = (x, y, z) => { let h = Math.imul(x | 0, 73856093) ^ Math.imul(y | 0, 19349663) ^ Math.imul(z | 0, 83492791); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const vnoise = (x, y, z) => { const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi; let s = 0;
+    for (let k = 0; k < 8; k++) { const dx = k & 1, dy = (k >> 1) & 1, dz = k >> 2; s += hash3(xi + dx, yi + dy, zi + dz) * (dx ? xf : 1 - xf) * (dy ? yf : 1 - yf) * (dz ? zf : 1 - zf); } return s; };
+  const T = (k, e, type = 'soft') => ({ k, e, type });
+  const AIR = T('hava', 0, 'air'), RIB = T('kaburga', 1, 'bone'), LUNG = T('akciğer', 0.8, 'gas'), GAS = T('bağırsak gazı', 0.9, 'gas'), WALL = T('karın duvarı', 0.3), SOFT = T('yumuşak doku', 0.24);
+  // karın duvarı katmanları (atlas görüntülerindeki gibi): deri · cilt altı yağ · fasya · kas · periton
+  const U_SKIN = T('karın duvarı', 0.85), U_FAT = T('karın duvarı', 0.1), U_FASC = T('karın duvarı', 0.95), U_MUS = T('karın duvarı', 0.3), U_MUS2 = T('karın duvarı', 0.62), U_PERIT = T('karın duvarı', 0.9);
+  const U_MES = T('yumuşak doku', 0.42), U_MES2 = T('yumuşak doku', 0.22), U_BW = T('bağırsak duvarı', 0.1), U_BWM = T('bağırsak duvarı', 0.7), U_DIA = T('diyafram', 1.0), U_PORT = T('karaciğer damarı', 0.95), U_PRF = T('perirenal yağ', 0.75);
+  const BONE = T('kemik', 1, 'bone'), SPINE = T('omurga', 1, 'bone');
+  const NICE = { karaciger: 'karaciğer', sagbobrek: 'sağ böbrek', solbobrek: 'sol böbrek', dalak: 'dalak', mesane: 'mesane', kalp: 'kalp', kalpboslugu: 'kalp boşlukları', perikard: 'perikard', perikardsivi: 'PERİKARDİYAL SIVI', morison: 'Morison aralığı', splenorenal: 'splenorenal aralık', douglas: 'Douglas/rektovezikal cep', aort: 'aort', aortduvar: 'aort duvarı', vci: 'VCİ', safra: 'safra kesesi', safraduvar: 'safra kesesi duvarı', tas: 'TAŞ', perikolesistik: 'perikolesistik sıvı', mesaneduvar: 'mesane duvarı' };
+  function anatomy(cc) {
+    const L = [], fl = cc.fluidSites || {};
+    const add = (k, c, r, e, type = 'soft', o = {}) => L.push({ k, c, r, e, type, ...o });
+    // içten dışa sıralı: ilk eşleşen yapı kazanır
+    if (cc.gb === 'tas' || cc.gb === 'kolesistit') [[0.003, 0.012], [-0.003, 0.019], [0.002, 0.025]].forEach(([dx, dz]) => add('tas', [-0.06 + dx, 0.151, -0.055 + dz], [0.0045, 0.0045, 0.0045], 1, 'bone'));
+    add('safra', [-0.06, 0.16, -0.055], [0.014, 0.012, 0.034], 0.02, 'fluid');
+    add('safraduvar', [-0.06, 0.16, -0.055], cc.gb === 'kolesistit' ? [0.0195, 0.0175, 0.0395] : [0.0156, 0.0136, 0.0356], 0.72);
+    if (cc.gb === 'kolesistit') add('perikolesistik', [-0.06, 0.163, -0.055], [0.022, 0.0195, 0.042], 0.03, 'fluid');
+    add('kalpboslugu', [0.03, 0.11, -0.26], [0.027, 0.021, 0.029], 0.02, 'fluid', { beat: 1 });
+    add('kalpboslugu', [-0.006, 0.106, -0.265], [0.017, 0.019, 0.021], 0.02, 'fluid', { beat: 1 });
+    add('kalp', [0.015, 0.11, -0.26], [0.052, 0.04, 0.05], 0.5, 'soft', { beat: 0.5 });
+    if (fl.sx) add('perikardsivi', [0.015, 0.11, -0.26], [0.065, 0.051, 0.063], 0.02, 'fluid');
+    add('perikard', [0.015, 0.11, -0.26], fl.sx ? [0.069, 0.055, 0.067] : [0.056, 0.044, 0.054], 0.92);
+    // serbest sıvı cepleri: sıvı yoksa ince parlak yağ arayüzü (kesitin doğru düzlemden geçtiğini anlamak için adı var)
+    add('morison', [-0.1, 0.0965, -0.068], [0.042, fl.ruq ? 0.009 : 0.0035, 0.052], fl.ruq ? 0.01 : 0.62, fl.ruq ? 'fluid' : 'soft');
+    add('splenorenal', [0.104, 0.088, -0.105], [0.03, fl.luq ? 0.008 : 0.0035, 0.04], fl.luq ? 0.01 : 0.62, fl.luq ? 'fluid' : 'soft');
+    add('douglas', [0, 0.074, 0.34], [0.055, fl.pel ? 0.015 : 0.004, 0.032], fl.pel ? 0.01 : 0.5, fl.pel ? 'fluid' : 'soft');
+    for (const [k, c] of [['sagbobrek', [-0.11, 0.07, -0.065]], ['solbobrek', [0.106, 0.064, -0.09]]]) { add(k, c, [0.012, 0.011, 0.03], 0.78); add(k, c, [0.028, 0.024, 0.052], 0.3); }
+    add('mesane', [0, 0.125, 0.31], [0.05, 0.035, 0.045], 0.015, 'fluid');
+    add('mesaneduvar', [0, 0.125, 0.31], [0.053, 0.038, 0.048], 0.75);
+    add('karaciger', [-0.08, 0.14, -0.12], [0.11, 0.06, 0.09], 0.45); add('karaciger', [-0.01, 0.17, -0.175], [0.07, 0.03, 0.05], 0.45);
+    add('dalak', [0.11, 0.11, -0.14], [0.035, 0.05, 0.06], 0.5);
+    for (const o of L) o.rr = o.r.slice();
+    return L;
   }
+  function usSampler(cc) {
+    const L = anatomy(cc);
+    const AL = T('aort', 0.02, 'fluid'), AW = T('aortduvar', cc.aaa ? 0.42 : 0.85), VL = T('vci', 0.02, 'fluid'), VW = T('vci', 0.6);
+    let beat = 0, resp = 0;
+    const HV = T('karaciğer damarı', 0.02, 'fluid'), HVW = T('karaciğer damarı', 0.75);
+    // hepatik venler (VCİ'ye yelpaze gibi açılır) ve portal ven: [x0,y0,z0, x1,y1,z1, yarıçap]
+    const VES = [[-0.026, 0.1, -0.2, -0.1, 0.15, -0.14, 0.0045], [-0.026, 0.1, -0.2, -0.05, 0.17, -0.12, 0.004], [-0.026, 0.1, -0.2, 0.02, 0.165, -0.17, 0.0038], [-0.03, 0.105, -0.09, -0.11, 0.13, -0.1, 0.006]];
+    const inVes = (x, y, z) => { for (const v of VES) { const ax = v[3] - v[0], ay = v[4] - v[1], az = v[5] - v[2], l2 = ax * ax + ay * ay + az * az; let t = ((x - v[0]) * ax + (y - v[1]) * ay + (z - v[2]) * az) / l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const dx = x - v[0] - ax * t, dy = y - v[1] - ay * t, dz = z - v[2] - az * t, d2 = dx * dx + dy * dy + dz * dz, r = v[6] * (1 - 0.35 * t); if (d2 < r * r) return HV; if (d2 < (r * 1.25) ** 2 && v === VES[3]) return HVW; } return null; };
+    const f = (x, y, z) => {
+      const sT = ell(x, y, z, TOR.c, TOR.r), sP = ell(x, y, z, PEL.c, PEL.r), s2 = Math.min(sT, sP);
+      if (s2 > 1) return AIR;
+      const s = Math.sqrt(s2), ax = Math.abs(x);
+      // kaburgalar ve sternum (deri altında, üst karında): aralarından bakılır
+      if (s > 0.86 && s < 0.95) {
+        if (ax > 0.045 && z < -0.06 + ax * 0.45) { const q = (z + ax * 0.35) / 0.034; if (q - Math.floor(q) < 0.32) return RIB; }
+        if (ax < 0.028 && z < -0.215) return RIB;
+      }
+      if (s > 0.885) { const d = 1 - s, w = 0.115;   // 0 (deri) → 0.115 (periton)
+        if (d < 0.006) return U_SKIN; if (d < 0.04) return vnoise(x * 300, y * 90, z * 300) > 0.82 ? U_FASC : U_FAT;   // yağ içinde ince septalar
+        if (d < 0.047) return U_FASC; if (d < 0.108) return (Math.sin(d * 1400 + vnoise(x * 60, 0, z * 60) * 3) > 0.55) ? U_MUS2 : U_MUS;   // kas lifleri
+        return U_PERIT; }
+      // diyafram kubbesi: parlak kavis, üstü akciğer
+      const zD = -0.215 + 2.0 * (y - 0.14) * (y - 0.14) + 1.0 * (ax - 0.09) * (ax - 0.09);
+      if (ax > 0.035 && z < zD && z > zD - 0.0035 && y > 0.04) return U_DIA;
+      for (let i = 0; i < L.length; i++) { const o = L[i]; if (Math.abs(x - o.c[0]) > o.r[0] * 1.1 || Math.abs(z - o.c[2]) > o.r[2] * 1.1 || Math.abs(y - o.c[1]) > o.r[1] * 1.1) continue; let lim = 1; if (o.beat) { const k = 1 + 0.07 * o.beat * beat; lim = k * k; } if (ell(x, y, z, o.c, o.r) < lim) { if (o.k === 'karaciger') { const v = inVes(x, y, z); if (v) return v;
+            const cx = Math.floor(x / 0.009), cy = Math.floor(y / 0.009), cz = Math.floor(z / 0.009), hh = hash3(cx, cy, cz);
+            if (hh < 0.22) { const px = (cx + 0.2 + 0.6 * hash3(cx, cy, cz + 9)) * 0.009 - x, py = (cy + 0.5) * 0.009 - y, pz = (cz + 0.2 + 0.6 * hash3(cz, cx, cy)) * 0.009 - z; if (px * px + py * py * 4 + pz * pz < 0.0013 * 0.0013) return U_PORT; } }
+          return o; } }
+      if (ell(x, y, z, [-0.11, 0.07, -0.065], [0.034, 0.03, 0.058]) < 1 || ell(x, y, z, [0.106, 0.064, -0.09], [0.034, 0.03, 0.058]) < 1) return U_PRF;
+      // akciğer (diyafram üstü) — kalp hariç
+      if (z < zD - 0.0035 && ax > 0.05 && y > 0.04) return LUNG;
+      // aort (AAA: infrarenal segment geniş, duvarında trombüs), VCİ (solunumla çap değişir), omurga
+      if (z > -0.22 && z < 0.17) {
+        const big = cc.aaa && z > -0.02 && z < 0.12, ro = big ? 0.031 : 0.0115, rl = big ? 0.019 : 0.0095, dx = x - 0.012, dy = y - 0.1, d2 = dx * dx + dy * dy;
+        if (d2 < rl * rl) return AL; if (d2 < ro * ro) return AW;
+        const vr = 0.0105 * (0.75 + 0.25 * resp), ex = x + 0.026, ey = y - 0.098, e2 = ex * ex + ey * ey;
+        if (e2 < vr * vr) return VL; if (e2 < (vr + 0.0012) ** 2) return VW;
+        const sx = x, sy = y - 0.055; if (sx * sx + sy * sy < 0.026 * 0.026) return SPINE;
+      }
+      // pelvis kemikleri
+      if (ax > 0.11 && z > 0.22 && z < 0.36 && y < 0.12 && sP < 0.85) return BONE;
+      // bağırsak gazı: orta karında düzensiz kümeler (epigastrede daha az)
+      if (z > -0.07 && z < 0.27 && ax < 0.14 && y > 0.085) { const b = vnoise(x * 34 + 7, y * 34, z * 34), th = z < 0.02 ? 0.74 : 0.66;
+        if (b > th) return GAS; if (b > th - 0.025) return U_BWM; if (b > th - 0.06) return U_BW; }
+      const m = vnoise(x * 70 + 3, y * 70, z * 70);
+      return m > 0.62 ? U_MES : m < 0.36 ? U_MES2 : SOFT;
+    };
+    f.setT = (t) => { beat = Math.sin(t * 7.5); resp = 0.5 + 0.5 * Math.sin(t * 1.3); };
+    f.L = L;
+    return f;
+  }
+
   function usg(c) {
-    open(); const P = patient(); cam.position.set(0.12, 1.25, 0.78); cam.lookAt(0, 0.1, -0.05);
-    for (const w of WIN) { const ring = new THREE.Mesh(new THREE.RingGeometry(0.03, 0.036, 32), new THREE.MeshBasicMaterial({ color: 0x19f0ff, transparent: true, opacity: 0.35, depthTest: false })); ring.position.copy(w.p).add(new THREE.Vector3(0, 0.01, 0)); ring.lookAt(w.p.clone().add(new THREE.Vector3(w.p.x * 2, 0.3, 0))); ring.renderOrder = 5; scene.add(ring); }
-    const fluid = c.fluid;
-    const probe = new THREE.Group(); const pb = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.022, 0.11, 20), new THREE.MeshStandardMaterial({ color: 0xe8ecf0, roughness: 0.35 })); pb.position.y = 0.055; probe.add(pb);
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.012, 0.02), new THREE.MeshStandardMaterial({ color: 0x22262a })); probe.add(head); scene.add(probe);
-    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.15, 8), new THREE.MeshStandardMaterial({ color: 0x9aa4ae })); cable.position.y = 0.18; probe.add(cable);
-    us.style.display = 'block'; usl.style.display = 'block'; const ctx = us.getContext('2d');
-    const S = sidePanel('FAST USG', `${c.age} yaş · ${c.sex} · ${c.cc}`, 'Probu fareyle karın üzerinde gezdir. 4 FAST penceresini bul; görüntü netleşince <b>Sol tık</b> ile kaydet. Sonra serbest sıvı kararını ver.');
-    const got = {}; let near = 1, nearW = null, t = 0, frame = 0;
-    hint.textContent = 'Fare: probu gezdir · Sol tık: görüntüyü kaydet';
-    cv.onmousemove = (e) => { const h = pickOn(P.hits, e); if (!h) return; probe.position.copy(h.point); const n = h.face.normal.clone().transformDirection(h.object.matrixWorld); probe.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n); let b = 1, bw = null; for (const w of WIN) { const dd = w.p.distanceTo(h.point); if (dd < b) { b = dd; bw = w; } } near = b; nearW = bw; };
-    let lastMiss = 0; window.__procDbg = { cam, WIN, get near() { return near; } };
-    cv.onclick = () => { if (!nearW || near > 0.05) { if (performance.now() - lastMiss > 1500) { lastMiss = performance.now(); logLine(S.log, false, 'Görüntü yok: bu bölgede bağırsak gazı var. Mavi halkaları dene.'); } return; } if (got[nearW.k]) return; got[nearW.k] = true; logLine(S.log, true, nearW.name + ' kaydedildi'); if (Object.keys(got).length === 4) askFluid(); };
-    function askFluid() {
-      S.task.innerHTML = 'Dört pencere tamam. Karar?';
-      S.ctl.innerHTML = '<button class="btn" data-v="1">Serbest sıvı VAR (FAST pozitif)</button><button class="btn" data-v="0">Serbest sıvı YOK (FAST negatif)</button>';
-      S.ctl.querySelectorAll('.btn').forEach((b) => (b.onclick = () => { const v = b.dataset.v === '1'; const ok = v === fluid; finish((ok ? 80 : 25) + Math.min(20, 400 / (t / 60 + 10)), ok ? (fluid ? 'Doğru: Morison/splenorenal aralıkta anekoik sıvı. Hipotansif hastada → acil cerrahi.' : 'Doğru: FAST negatif. Klinik izlem, gerekirse BT ve tekrar FAST.') : (fluid ? 'Yanlış: siyah (anekoik) şerit serbest sıvıydı, kanama atlandı.' : 'Yanlış: görülen siyah alan mesane/kalp boşluğuydu, sıvı değil.')); }));
+    open(); const P = patient(); cam.position.set(0.05, 1.0, 0.72); cam.lookAt(0, 0.1, -0.02); viewShift = 0.27; resize();
+    const exam = c.exam || 'fast', EXN = { fast: 'FAST', efast: 'eFAST', aorta: 'AORT', gb: 'SAFRA' }[exam], isF = exam === 'fast' || exam === 'efast';
+    const S0 = usSampler(c);
+    // --- prob ve görüntü düzlemi (3D) ---
+    const probe = new THREE.Group(); scene.add(probe);
+    const pm = new THREE.MeshStandardMaterial({ color: 0xe8ecf0, roughness: 0.35 });
+    { const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.1, 0.022), pm); b.position.y = 0.055; probe.add(b);
+      const f2 = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.012, 0.024), new THREE.MeshStandardMaterial({ color: 0x22262a })); f2.position.y = 0.004; probe.add(f2);
+      const mk = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.02, 0.026), new THREE.MeshStandardMaterial({ color: 0xff8a1a, emissive: 0x552200 })); mk.position.set(0.026, 0.04, 0); probe.add(mk);   // işaret çentiği (+m tarafı = ekranın solu)
+      const cb = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.2, 8), new THREE.MeshStandardMaterial({ color: 0x9aa4ae })); cb.position.y = 0.2; probe.add(cb); }
+    const NR = 176, NS = 232, DEP = 0.16, TH = 0.62;
+    const fanG = new THREE.BufferGeometry(), fv = [0, 0, 0]; for (let i = 0; i <= 24; i++) { const th = TH - (2 * TH * i) / 24; fv.push(Math.sin(th) * DEP, -Math.cos(th) * DEP, 0); }
+    const fi = []; for (let i = 1; i <= 24; i++) fi.push(0, i, i + 1); fanG.setAttribute('position', new THREE.Float32BufferAttribute(fv, 3)); fanG.setIndex(fi);
+    const fan = new THREE.Mesh(fanG, new THREE.MeshBasicMaterial({ color: 0x19f0ff, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthTest: false, depthWrite: false })); fan.renderOrder = 9; scene.add(fan);
+    // anatomi görünümü (öğrenme): organlar yarı saydam; kullanılırsa puan düşer
+    const anat = new THREE.Group(); anat.visible = false; scene.add(anat);
+    const COL = { karaciger: 0x9a4a2a, dalak: 0x7a2a4a, sagbobrek: 0xb05a3a, solbobrek: 0xb05a3a, mesane: 0xe8d040, kalp: 0xd02030, kalpboslugu: 0xd02030, safra: 0x3aa040, perikardsivi: 0x3080ff, morison: 0x30a0ff, splenorenal: 0x30a0ff, douglas: 0x30a0ff };
+    const FLU = { morison: 1, splenorenal: 1, douglas: 1, perikardsivi: 1 };
+    if (ANATSRC) {   // gerçek organ biçimleri; sıvı cepleri elipsoid olarak kalır
+      const a3 = ANATSRC.clone(true); a3.traverse((o) => { if (!o.isMesh) return; const bone = /omurga|kaburga|sternum|pelvis/.test(o.name);
+        o.material = new THREE.MeshStandardMaterial({ color: o.material.color, roughness: 0.5, transparent: true, opacity: bone ? 0.5 : 0.8, depthWrite: !bone }); o.renderOrder = bone ? 6 : 5; });
+      if (c.aaa) { const ao = a3.getObjectByName('aort'); if (ao) ao.scale.set(2.6, 2.6, 1); }
+      anat.add(a3);
     }
-    cur = { tick() { t++; if (++frame % 3 === 0) { usDraw(ctx, nearW, near, fluid, t / 20); usl.textContent = near < 0.05 ? (nearW.name + ' · NET').toLocaleUpperCase('tr-TR') : 'PENCERE ARANIYOR…'; } } };
+    for (const o of S0.L) if (COL[o.k] && o.type !== 'bone' && (!ANATSRC || FLU[o.k])) { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: COL[o.k], transparent: true, opacity: 0.35, depthTest: false })); m.scale.set(...o.r); m.position.set(...o.c); m.renderOrder = 6; anat.add(m); }
+    if (!ANATSRC) { const a = new THREE.Mesh(new THREE.CylinderGeometry(c.aaa ? 0.031 : 0.0115, c.aaa ? 0.031 : 0.0115, 0.39, 16), new THREE.MeshBasicMaterial({ color: 0xff3030, transparent: true, opacity: 0.35, depthTest: false })); a.rotation.x = Math.PI / 2; a.position.set(0.012, 0.1, -0.025); a.renderOrder = 6; anat.add(a); }
+    const skinMats = []; P.g.traverse((o) => { if (o.material && !skinMats.includes(o.material)) skinMats.push(o.material); });
+    let usedAnat = false, mapOn = false, labOn = true, reveal = false;
+    const LAB = { karaciger: 'Karaciğer', dalak: 'Dalak', sagbobrek: 'Sağ böbrek', solbobrek: 'Sol böbrek', mesane: 'Mesane', kalp: 'Kalp', kalpboslugu: 'Boşluk', aort: 'Aort', vci: 'VCİ', safra: 'Safra kesesi', omurga: 'Omurga', 'karaciğer damarı': 'Ven', 'akciğer': 'Akciğer', kaburga: 'Kaburga' };
+    const mapCv = document.createElement('canvas'); mapCv.width = 400; mapCv.height = 320; mapCv.style.cssText = 'position:absolute;left:18px;bottom:52px;width:300px;height:240px;border:1px solid #24394b;border-radius:4px;background:#0b0f14;display:none';
+    view.appendChild(mapCv); const mctx = mapCv.getContext('2d'), mimg = mctx.createImageData(400, 320);
+    const MCOL = { 'karın duvarı': [150, 110, 90], 'yumuşak doku': [120, 90, 80], kaburga: [235, 230, 215], omurga: [235, 230, 215], kemik: [235, 230, 215], 'akciğer': [60, 70, 90], 'bağırsak gazı': [90, 80, 70], karaciger: [150, 60, 45], dalak: [120, 50, 80], sagbobrek: [170, 90, 60], solbobrek: [170, 90, 60], mesane: [220, 200, 80], mesaneduvar: [240, 230, 180], kalp: [170, 40, 50], kalpboslugu: [110, 10, 20], perikard: [230, 220, 200], perikardsivi: [60, 120, 230], morison: [200, 150, 110], splenorenal: [200, 150, 110], douglas: [200, 150, 110], aort: [200, 30, 30], aortduvar: [230, 200, 190], vci: [70, 60, 160], safra: [60, 150, 60], safraduvar: [200, 230, 180], tas: [255, 255, 255], perikolesistik: [60, 120, 230], 'karaciğer damarı': [80, 60, 170] };
+    function drawMap() {
+      const inv = new Map(); for (const [o, k] of OID) inv.set(k, (o.type === 'fluid' && /morison|splenorenal|douglas/.test(o.k)) ? [60, 120, 230] : MCOL[o.k] || [110, 110, 110]);
+      const d = mimg.data; for (let p = 0; p < W * H; p++) { const k = LI[p], q = p * 4; let c3 = [11, 15, 20]; if (k >= 0) { const id = ids[k + (LF[p * 2] > 0.5 ? NS : 0) + (LF[p * 2 + 1] > 0.5 ? 1 : 0)]; if (id) c3 = inv.get(id) || c3; } d[q] = c3[0]; d[q + 1] = c3[1]; d[q + 2] = c3[2]; d[q + 3] = 255; }
+      mctx.putImageData(mimg, 0, 0); mctx.fillStyle = '#9fb4c6'; mctx.font = 'bold 14px Arial'; mctx.fillText('KESİT HARİTASI (öğrenme)', 10, H - 10);
+    }
+    const skinX = (v) => { for (const m of skinMats) { m.transparent = v; m.opacity = v ? 0.22 : 1; m.depthWrite = !v; m.needsUpdate = true; } };
+    const setAnat = (v) => { anat.visible = v; reveal = v; if (GP) { if (v) usedAnat = true; skinX(v); if (frozen) render(); return; } mapOn = v; mapCv.style.display = v ? 'block' : 'none'; if (v) { usedAnat = true; drawMap(); } for (const m of skinMats) { m.transparent = v; m.opacity = v ? 0.35 : 1; m.depthWrite = !v; m.needsUpdate = true; } };
+
+    // --- prob durumu ---
+    const pose = { p: new THREE.Vector3(-0.15, 0.2, -0.05), n: new THREE.Vector3(-0.6, 0.8, 0).normalize(), phi: 0, alpha: 0, beta: 0, touch: false };
+    { const h = P.torso; ray.set(new THREE.Vector3(-0.13, 0.6, -0.06), new THREE.Vector3(0, -1, 0)); scene.updateMatrixWorld(); const hit = ray.intersectObject(h, false)[0]; if (hit) { pose.p.copy(hit.point); wNormal(hit, pose.n); pose.touch = true; } }
+    const M = new THREE.Vector3(), D = new THREE.Vector3(), PN = new THREE.Vector3(), tmp = new THREE.Vector3();
+    function frame() {
+      const n = pose.n; M.set(0, 0, -1).addScaledVector(n, n.z).normalize();          // φ=0: işaret başa doğru (sagittal)
+      M.applyAxisAngle(n, pose.phi);                                                    // φ=+90°: hastanın sağına (transvers)
+      D.copy(n).negate().applyAxisAngle(M, pose.alpha);                                 // yelpaze: düzlem M ekseni etrafında eğilir
+      PN.crossVectors(M, D).normalize();
+      D.applyAxisAngle(PN, pose.beta); M.applyAxisAngle(PN, pose.beta);                 // sallama: düzlem içinde topuk-burun
+      const B = new THREE.Matrix4().makeBasis(M, tmp.copy(D).negate(), PN); probe.quaternion.setFromRotationMatrix(B); probe.position.copy(pose.p);
+      fan.quaternion.copy(probe.quaternion); fan.position.copy(pose.p);
+    }
+
+    // --- görüntü üretimi ---
+    const W = 400, H = 320, AX = 200, AY = -30, RMIN = 36, RMAX = H - 8 - AY, AH = 240, ECGH = 36;
+    let GP = null;
+    if (USGPU.anatomyReady()) { try { GP = USGPU.createUSG({ cc: c, W, H, AW: W, AH, TH, DEP, AX, AY, RMIN, RMAX }); } catch (e) { console.warn('GPU USG açılamadı, CPU motoru', e); GP = null; } }
+    const OY = GP ? AH : 0;
+    us.width = 400; us.height = GP ? AH + H + ECGH : 320; us.classList.add('big'); if (GP) { us.classList.add('gpu'); usl.classList.add('gpu'); } us.style.display = 'block'; usl.style.display = 'block'; usl.classList.add('big');
+    const ctx = us.getContext('2d');
+    // piksel → (ışın, örnek) bilinear arama tablosu
+    const LI = new Int32Array(W * H).fill(-1), LF = new Float32Array(W * H * 2);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const dx = x - AX, dy = y - AY, rr = Math.hypot(dx, dy), th = Math.atan2(dx, dy);
+      if (rr >= RMIN && rr < RMAX && Math.abs(th) < TH) { const fi = ((TH + th) / (2 * TH)) * (NR - 1), fj = Math.min(NS - 1.001, ((rr - RMIN) / (RMAX - RMIN)) * (NS - 1)); const i = Math.min(NR - 2, Math.floor(fi)), j = Math.floor(fj); const p = y * W + x; LI[p] = i * NS + j; LF[p * 2] = fi - i; LF[p * 2 + 1] = fj - j; } }
+    const buf = new Float32Array(NR * NS), tmpB = new Float32Array(NR * NS), ids = new Uint8Array(NR * NS), img = ctx.createImageData(W, H);
+    const OID = new Map(); const oid = (o) => { let k = OID.get(o); if (k === undefined) { k = OID.size + 1; OID.set(o, k); } return k; };
+    const LOG = Math.log1p(5 * 1.25), cen = new Map();
+    const GU = 512, GV = 512, SPK = new Float32Array(GU * GV);
+    { const raw = new Float32Array(GU * GV); let sd = 1234567; const rnd = () => ((sd = Math.imul(sd ^ (sd >>> 15), 2246822519) + 0x9e3779b9 | 0) >>> 0) / 4294967296;
+      for (let k = 0; k < GU * GV; k++) { const a = rnd() * 2 - 1, b = rnd() * 2 - 1; raw[k] = a; SPK[k] = b; }
+      // karmaşık alanı yanal 5, eksenel 2 hücre bulanıklaştır → genlik = Rayleigh benek (yanal uzamış)
+      const blur = (A) => { const o = new Float32Array(GU * GV); for (let v = 0; v < GV; v++) for (let u = 0; u < GU; u++) { let s2 = 0; for (let du = -3; du <= 3; du++) { const w = 1 - Math.abs(du) / 4; s2 += w * (A[v * GU + ((u + du) & (GU - 1))]); } o[v * GU + u] = s2; }
+        const o2 = new Float32Array(GU * GV); for (let v = 0; v < GV; v++) for (let u = 0; u < GU; u++) o2[v * GU + u] = 0.25 * o[((v + GV - 1) % GV) * GU + u] + 0.5 * o[v * GU + u] + 0.25 * o[((v + 1) % GV) * GU + u]; return o2; };
+      const re = blur(raw), im = blur(SPK); let mean = 0; for (let k = 0; k < GU * GV; k++) { SPK[k] = Math.hypot(re[k], im[k]); mean += SPK[k]; } mean /= GU * GV; for (let k = 0; k < GU * GV; k++) SPK[k] /= mean; }
+    const PU = new Int32Array(W * H), PV = new Int32Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const dx = x - AX, dy = y - AY; PU[y * W + x] = Math.floor((Math.atan2(dx, dy) + TH) * 200); PV[y * W + x] = Math.floor(Math.hypot(dx, dy) * 1.6); }
+    let spO = 0, spLast = new THREE.Vector3(9, 9, 9), spPhi = 9;
+    let counts = {}, total = 0, t = 0, frameN = 0, gain = 1;
+    const DIRS = []; for (let i = 0; i < NR; i++) { const th = TH - (2 * TH * i) / (NR - 1); DIRS.push([Math.sin(th), Math.cos(th)]); }
+    const last = { p: new THREE.Vector3(), m: new THREE.Vector3(), d: new THREE.Vector3() };
+    function render() {
+      if (GP) {
+        last.p.copy(pose.p); last.m.copy(M); last.d.copy(D);
+        GP.render(pose, M, D, t / 60, { gain, reveal }); counts = GP.counts; total = GP.total;
+        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, us.width, us.height); ctx.drawImage(GP.canvas, 0, 0);
+        atlasOverlay(); ctx.save(); ctx.translate(0, OY); overlay(GP.cen, GP.NR, GP.NS); ctx.restore(); ecg(); return;
+      }
+      S0.setT(t / 60); counts = {}; total = 0; cen.clear(); const dr = DEP / NS;
+      last.p.copy(pose.p); last.m.copy(M); last.d.copy(D);
+      if (!pose.touch) buf.fill(0);
+      else for (let i = 0; i < NR; i++) {
+        const [sn, cs] = DIRS[i], rx = D.x * cs + M.x * sn, ry = D.y * cs + M.y * sn, rz = D.z * cs + M.z * sn;
+        let att = 1, prev = null, out = false;
+        for (let j = 0; j < NS; j++) {
+          const r = (j + 0.6) * dr, x = pose.p.x + rx * r, y = pose.p.y + ry * r, z = pose.p.z + rz * r;
+          let v = 0;
+          if (out) { buf[i * NS + j] = 0; ids[i * NS + j] = 0; continue; }
+          const o = S0(x, y, z);
+          if (o.type === 'air') { if (j > 4) out = true; buf[i * NS + j] = 0; ids[i * NS + j] = 0; prev = o; continue; }
+          const sp = 0.55 + 0.9 * vnoise(x * 260, y * 260, z * 260);   // organ içi kaba heterojenlik (2–4 mm)   // dokuya bağlı yumuşak benek (Rayleigh benzeri)
+          if (o.type === 'bone') { if (prev !== o) { v = att * 1.3; att *= 0.025; } else v = att * 0.25 * sp; }
+          else if (o.type === 'gas') { if (prev !== o) { v = att * 1.1; att *= 0.12; } else v = att * (0.35 + 0.4 * Math.abs(Math.sin(j * 0.9))) * sp; }   // kirli gölge + yansıma
+          else if (o.type === 'fluid') { v = att * (o.e + 0.03 * sp); att = Math.min(1.8, att * 1.016); }               // anekoik + arka güçlenme
+          else { v = att * o.e * sp; if (prev && prev.e !== o.e && prev.type !== 'air') v += 0.35 * att; }   // parankim + arayüz yansıması
+          if (j < 7) v += 0.18 * (1 - j / 7) * (0.6 + sp * 0.5);   // yakın alan yankılanma bandı
+          v *= 1 - 0.28 * (j / NS);
+          buf[i * NS + j] = v; ids[i * NS + j] = oid(o); prev = o;
+          if (att > 0.12 && LAB[o.k] && (o.type !== 'bone' || o.k === 'omurga')) { let a = cen.get(o.k); if (!a) cen.set(o.k, (a = [0, 0, 0])); a[0] += i; a[1] += j; a[2]++; }
+          if (att > 0.3) { counts[o.k] = (counts[o.k] || 0) + 1; total++; }
+        }
+      }
+      // kenar yumuşatma: eksenel [1 2 1], yanal [1 2 1] (gerçek cihazdaki nokta yayılım fonksiyonu)
+      for (let i = 0; i < NR; i++) { const o = i * NS; tmpB[o] = buf[o]; for (let j = 1; j < NS - 1; j++) tmpB[o + j] = (buf[o + j - 1] + 2 * buf[o + j] + buf[o + j + 1]) * 0.25; tmpB[o + NS - 1] = buf[o + NS - 1]; }
+      for (let i = 0; i < NR; i++) { const a = Math.max(0, i - 1) * NS, b = i * NS, c2 = Math.min(NR - 1, i + 1) * NS; for (let j = 0; j < NS; j++) buf[b + j] = (tmpB[a + j] + 2 * tmpB[b + j] + tmpB[c2 + j]) * 0.25; }
+      const d = img.data, nz = (t * 0.37) | 0;
+      if (spLast.distanceTo(pose.p) > 0.0015 || Math.abs(spPhi - pose.phi - pose.alpha) > 0.02) { spLast.copy(pose.p); spPhi = pose.phi + pose.alpha; spO = (Math.random() * GU * GV) | 0; }   // prob hareket edince benek değişir, durunca sabit
+      for (let p = 0; p < W * H; p++) { const k = LI[p], q = p * 4; let g = 0;
+        if (k >= 0) { const fi = LF[p * 2], fj = LF[p * 2 + 1], v = (buf[k] * (1 - fj) + buf[k + 1] * fj) * (1 - fi) + (buf[k + NS] * (1 - fj) + buf[k + NS + 1] * fj) * fi;
+          const th = Math.abs(fi), edge = 1;   // (yelpaze kenarı)
+          const sk = 0.45 + 0.55 * SPK[(((PV[p] & (GV - 1)) * GU + (PU[p] & (GU - 1))) + spO) % (GU * GV)];
+          g = (Math.log1p(5 * Math.max(0, v) * sk * 0.82 * gain) / LOG) * 250 + (hash3(p, nz, 1) - 0.5) * 4; }
+        d[q] = d[q + 1] = d[q + 2] = g < 0 ? 0 : g > 255 ? 255 : g; d[q + 3] = 255; }
+      ctx.putImageData(img, 0, 0);
+      if (mapOn) drawMap();
+      overlay(cen, NR, NS);
+    }
+    function overlay(cen, NR, NS) {
+      if (labOn && pose.touch) { ctx.font = 'bold 12px Arial'; ctx.textBaseline = 'middle';
+        for (const [k, a] of cen) { if (a[2] < 90 || !LAB[k]) continue; const fi = a[0] / a[2], fj = a[1] / a[2], th = (fi / (NR - 1)) * 2 * TH - TH, rr = RMIN + (fj / (NS - 1)) * (RMAX - RMIN), px = AX + rr * Math.sin(th), py = AY + rr * Math.cos(th), tx = LAB[k], w = ctx.measureText(tx).width;
+          ctx.fillStyle = '#19f0ff'; ctx.beginPath(); ctx.arc(px - w / 2 - 9, py, 3, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(10,14,18,.72)'; ctx.fillRect(px - w / 2 - 3, py - 9, w + 6, 18); ctx.fillStyle = '#e8eef4'; ctx.fillText(tx, px - w / 2, py); }
+        ctx.textBaseline = 'alphabetic'; }
+      // kaplama: işaret noktası (ekranın solu = prob çentiği), derinlik cetveli, kumpas
+      ctx.fillStyle = '#19f0ff'; ctx.beginPath(); ctx.arc(AX - Math.sin(TH) * RMIN - 14, 10, 4, 0, 7); ctx.fill();
+      ctx.fillStyle = '#9fb4c6'; ctx.font = '11px Arial';
+      for (let cm = 2; cm <= 16; cm += 2) { const y = AY + RMIN + ((RMAX - RMIN) * cm) / 16; ctx.fillRect(W - 14, y, 6, 1); if (cm % 4 === 0) ctx.fillText(cm, W - 30, y + 4); }
+      ctx.fillText(`${EXN} · konveks ${exam === 'gb' ? 4 : 3.5} MHz`, 6, H - 6);
+      if (!pose.touch) { ctx.fillStyle = '#ffd84a'; ctx.font = 'bold 15px Arial'; ctx.fillText('PROB TEMASTA DEĞİL', 84, 120); }
+      if (cal.length) { ctx.strokeStyle = '#ffd84a'; ctx.fillStyle = '#ffd84a'; ctx.lineWidth = 1.5; for (const q of cal) { ctx.beginPath(); ctx.moveTo(q.x - 5, q.y); ctx.lineTo(q.x + 5, q.y); ctx.moveTo(q.x, q.y - 5); ctx.lineTo(q.x, q.y + 5); ctx.stroke(); }
+        if (cal.length === 2) { ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(cal[0].x, cal[0].y); ctx.lineTo(cal[1].x, cal[1].y); ctx.stroke(); ctx.setLineDash([]); ctx.font = 'bold 14px Arial'; ctx.fillText(`${(meas * 100).toFixed(2)} cm`, Math.min(cal[0].x, cal[1].x) + 6, Math.max(cal[0].y, cal[1].y) + 16); } }
+      ctx.font = '11px Arial'; ctx.fillStyle = '#7f93a6'; ctx.fillText(`${EXN} · 16 cm · ${Math.round(72 + (c.fluid ? 40 : 0))}/dk`, 22, 14);
+      if (frozen) { ctx.fillStyle = '#ff6b6b'; ctx.font = 'bold 13px Arial'; ctx.fillText('❄ DONDURULDU', W - 118, 16); } else { ctx.fillStyle = '#7f93a6'; ctx.font = '11px Arial'; ctx.fillText('CANLI', W - 48, 14); }
+    }
+    // üst panel: kesit illüstrasyonu üzerine prob, rozetler
+    function atlasOverlay() {
+      const px = W / 2, py = AH * 0.2;
+      ctx.save();
+      // kablo + prob gövdesi (yelpazenin tepesinde, vücuttan dışarı)
+      ctx.strokeStyle = '#6b737c'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(px, py - 46); ctx.bezierCurveTo(px + 10, py - 80, px + 70, py - 70, px + 120, py - 95); ctx.stroke();
+      const g = ctx.createLinearGradient(px - 13, 0, px + 13, 0); g.addColorStop(0, '#8d959e'); g.addColorStop(0.5, '#e4e8ec'); g.addColorStop(1, '#7a828a');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(px - 9, py - 48); ctx.lineTo(px + 9, py - 48); ctx.lineTo(px + 15, py - 6); ctx.quadraticCurveTo(px, py + 2, px - 15, py - 6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ff8a1a'; ctx.beginPath(); ctx.arc(px - 11, py - 14, 3, 0, 7); ctx.fill();   // işaret çentiği: ekranın solu
+      ctx.fillStyle = 'rgba(255,240,200,.55)'; ctx.beginPath(); ctx.ellipse(px, py - 1, 15, 4, 0, 0, 7); ctx.fill();
+      // rozetler
+      ctx.font = 'bold 11px Arial'; const t1 = 'ÖĞRETİM MODELİ', w1 = ctx.measureText(t1).width; ctx.strokeStyle = '#e8c15a'; ctx.lineWidth = 1.2; ctx.fillStyle = 'rgba(10,14,18,.75)';
+      ctx.beginPath(); ctx.roundRect(8, 8, w1 + 16, 20, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e8c15a'; ctx.fillText(t1, 16, 22);
+      const f = {}; for (const k in counts) f[k] = counts[k] / Math.max(1, total); const cl = classify(f);
+      const t2 = cl.length ? cl[0][1] : ({ fast: 'FAST · pencere ara', efast: 'eFAST · pencere ara', aorta: 'Aort · pencere ara', gb: 'Safra kesesi · pencere ara' })[exam]; ctx.font = 'bold 12px Arial'; const w2 = ctx.measureText(t2).width;
+      ctx.fillStyle = cl.length ? '#4fc8f0' : 'rgba(79,200,240,.35)'; ctx.beginPath(); ctx.roundRect(W - w2 - 26, 8, w2 + 18, 22, 11); ctx.fill(); ctx.fillStyle = '#04121a'; ctx.fillText(t2, W - w2 - 17, 23);
+      ctx.fillStyle = 'rgba(159,180,198,.6)'; ctx.font = '10px Arial'; ctx.fillText('kesit = probun düzlemi · renkler temsilidir', 8, AH - 8);
+      if (reveal) { ctx.fillStyle = '#ff6b6b'; ctx.font = 'bold 11px Arial'; ctx.fillText('PATOLOJİ GÖSTERİLİYOR (−10)', W - 190, AH - 8); }
+      ctx.fillStyle = '#1d2a36'; ctx.fillRect(0, AH - 1, W, 1);
+      ctx.restore();
+    }
+    // EKG şeridi (kalp atımıyla eş zamanlı)
+    const ecgBuf = new Float32Array(W); let ecgX = 0, lastBeat = 0;
+    function ecg() {
+      const y0 = AH + H, hr = 72 + (c.fluid ? 40 : 0), ph = ((t / 60) * hr / 60) % 1;
+      for (let k = 0; k < 3; k++) { const q = (ph + k * 0.004) % 1; let v = 0; if (q < 0.08) v = 0.12 * Math.sin((q / 0.08) * Math.PI); else if (q > 0.16 && q < 0.18) v = -0.15; else if (q >= 0.18 && q < 0.21) v = 1; else if (q >= 0.21 && q < 0.23) v = -0.3; else if (q > 0.38 && q < 0.52) v = 0.25 * Math.sin(((q - 0.38) / 0.14) * Math.PI); ecgBuf[ecgX] = v; ecgX = (ecgX + 1) % W; }
+      ctx.fillStyle = '#05080b'; ctx.fillRect(0, y0, W, ECGH); ctx.strokeStyle = '#3ddc84'; ctx.lineWidth = 1.4; ctx.beginPath();
+      for (let x = 0; x < W; x++) { const v = ecgBuf[x], y = y0 + ECGH - 8 - v * 22; if (x === 0 || x === ecgX) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.stroke();
+      ctx.fillStyle = '#05080b'; ctx.fillRect(ecgX, y0, 8, ECGH); ctx.fillStyle = '#3ddc84'; ctx.font = '10px Arial'; ctx.fillText(`SR ${hr}/dk`, 6, y0 + 11);
+    }
+    // görüntü pikseli → 3D nokta (kumpas)
+    const pix3D = (px, py) => { const dx = px - AX, dy = py - AY, rr = Math.hypot(dx, dy), th = Math.atan2(dx, dy); if (rr < RMIN || rr > RMAX || Math.abs(th) > TH) return null;
+      const r = ((rr - RMIN) / (RMAX - RMIN)) * DEP, sn = Math.sin(-th), cs = Math.cos(th); return last.p.clone().addScaledVector(last.d, cs * r).addScaledVector(last.m, sn * r); };
+    let cal = [], meas = 0, calOn = false, frozen = false;
+    us.style.pointerEvents = 'auto';
+    us.onclick = (e) => {
+      if (!calOn) return; const r = us.getBoundingClientRect(), px = ((e.clientX - r.left) / r.width) * W, py = ((e.clientY - r.top) / r.height) * us.height - OY;
+      if (!pix3D(px, py)) return; if (cal.length >= 2) cal = []; cal.push({ x: px, y: py, p: pix3D(px, py) });
+      if (cal.length === 2) { meas = cal[0].p.distanceTo(cal[1].p); measures.push({ v: meas, k: dominant() }); logLine(S.log, true, `Ölçüm: ${(meas * 100).toFixed(2)} cm`); }
+      if (frozen) render();
+    };
+    const measures = [];
+    const dominant = () => Object.entries(counts).sort((a, b) => b[1] - a[1]).map((e) => e[0]);
+
+    // --- panel ---
+    const TASK = {
+      fast: 'Probu karında <b>serbestçe</b> gezdir. FAST için dört pencereyi kendin bul ve her birinde <b>Boşluk</b> ile görüntüyü kaydet: sağ üst kadran (Morison), sol üst kadran (splenorenal), subksifoid (kalp), suprapubik (mesane). Kaburgalar gölge yapar: probu kaburga aralığına çevir. Sonra karar ver.',
+      aorta: 'Epigastrden göbeğe kadar <b>transvers</b> kesitte (prob çentiği hastanın sağına) aortu izle: omurga gövdesinin önündeki yuvarlak siyah yapı. Proksimal, orta ve distal düzeyde kaydet; <b>C</b> ile kumpası açıp ön-arka çapı ölç.',
+      efast: 'Genişletilmiş FAST: dört karın penceresine ek olarak <b>iki ön göğüs</b> penceresi. Probu orta klavikular hatta, 2.–4. aralığa uzunlamasına koy: iki kaburga gölgesi arasında parlak <b>plevra çizgisi</b> görünür. Kayma (parıltı) varsa o tarafta pnömotoraks yoktur; kayma yok + yalnız A çizgileri = pnömotoraks. Her pencereyi <b>Boşluk</b> ile kaydet.',
+      gb: 'Sağ üst kadranda, kaburga kenarının altında safra kesesini bul (karaciğer içinde siyah armut). Uzun ekseni boyunca kaydet; duvar kalınlığını <b>C</b> kumpasla ölçebilirsin. Taş: parlak nokta + arkasında gölge.',
+    }[exam];
+    const S = sidePanel(exam === 'aorta' ? 'AORT USG' : exam === 'gb' ? 'SAFRA KESESİ USG' : EXN + ' USG', `${c.age} yaş · ${c.sex} · ${c.cc}`, TASK);
+    S.ctl.innerHTML = `<div style="font-size:13px;opacity:.8;margin-bottom:6px">Fare: kaydır · Tekerlek / Q-E: döndür · W-S: yelpaze · A-D: salla · Boşluk: dondur + kaydet · C: kumpas · H: anatomi (puan düşer)</div>
+      <label style="font-size:13px">Dönüş <input type="range" min="-180" max="180" value="0" data-k="phi" style="width:100%"></label>
+      <label style="font-size:13px">Yelpaze <input type="range" min="-70" max="70" value="0" data-k="alpha" style="width:100%"></label>
+      <label style="font-size:13px">Sallama <input type="range" min="-35" max="35" value="0" data-k="beta" style="width:100%"></label>
+      <button class="btn" data-a="cap">📷 Dondur + kaydet (Boşluk)</button><button class="btn" data-a="cal">📏 Kumpas (C)</button><button class="btn" data-a="lab">🏷 Etiketler: AÇIK (L)</button><button class="btn" data-a="anat">👁 Kesit haritası + anatomi (H · −10)</button><button class="btn go" data-a="dec">Karar ver ▸</button>
+      <div class="caps" style="display:flex;flex-wrap:wrap;gap:4px"></div>`;
+    const sliders = [...S.ctl.querySelectorAll('input[type=range]')], capsEl = S.ctl.querySelector('.caps');
+    const syncSl = () => { for (const s of sliders) s.value = Math.round((pose[s.dataset.k] * 180) / Math.PI); };
+    sliders.forEach((s) => (s.oninput = () => { pose[s.dataset.k] = (+s.value * Math.PI) / 180; frozen = false; }));
+    hint.textContent = 'Fareyi hastanın üstünde gezdir: prob onu takip eder · Tekerlek: döndür';
+
+    const caps = [];
+    const classify = (f) => {
+      const out = [];
+      if (isF) {
+        if (exam === 'efast' && GP && GP.lungRays > GP.NR * 0.3 && last.p.z < -0.15 && Math.abs(last.p.x) > 0.03) out.push([last.p.x < 0 ? 'lr' : 'll', `Akciğer · ${last.p.x < 0 ? 'sağ' : 'sol'} ön göğüs`, Math.min(1, GP.lungRays / (GP.NR * 0.6))]);
+        if ((f.karaciger || 0) > 0.08 && (f.sagbobrek || 0) > 0.02 && (f.morison || 0) > 0.0008) out.push(['ruq', 'Sağ üst kadran (Morison)', Math.min(1, (f.sagbobrek / 0.06 + f.karaciger / 0.25) / 2)]);
+        if ((f.dalak || 0) > 0.04 && (f.solbobrek || 0) > 0.015 && (f.splenorenal || 0) > 0.0006) out.push(['luq', 'Sol üst kadran (splenorenal)', Math.min(1, (f.solbobrek / 0.05 + f.dalak / 0.15) / 2)]);
+        if (((f.kalp || 0) + (f.kalpboslugu || 0)) > 0.04) out.push(['sx', last.p.z < -0.24 && Math.abs(last.p.x) > 0.02 ? 'Parasternal (kalp)' : 'Subksifoid (kalp)', Math.min(1, ((f.kalp || 0) + (f.kalpboslugu || 0)) / 0.12)]);
+        if ((f.mesane || 0) > 0.03) out.push(['pel', 'Suprapubik (mesane)', Math.min(1, f.mesane / 0.1)]);
+      } else if (exam === 'aorta') {
+        const tr = Math.abs(last.m.z) < 0.45;
+        if ((f.aort || 0) + (f.aortduvar || 0) > 0.003 && tr) out.push([last.p.z < -0.07 ? 'prox' : last.p.z < 0.03 ? 'mid' : 'dist', `Aort transvers · ${last.p.z < -0.07 ? 'proksimal' : last.p.z < 0.03 ? 'orta' : 'distal'}`, 1]);
+        else if ((f.aort || 0) > 0.003) out.push(['long', 'Aort uzun eksen', 0.6]);
+      } else {
+        if ((f.safra || 0) > 0.006) out.push(['gb', `Safra kesesi${Math.abs(last.m.z) > 0.6 ? ' · uzun eksen' : ' · kısa eksen'}`, Math.min(1, f.safra / 0.03)]);
+      }
+      return out;
+    };
+    function capture() {
+      if (!pose.touch) return; const lo = labOn; labOn = false; render(); labOn = lo; frozen = true;
+      const f = {}; for (const k in counts) f[k] = counts[k] / Math.max(1, total);
+      const cls = classify(f), seen = Object.entries(f).filter(([k, v]) => v > 0.02 && NICE[k]).sort((a, b) => b[1] - a[1]).map(([k]) => NICE[k]);
+      const flS = c.fluidSites || {}, FLK = { morison: flS.ruq, splenorenal: flS.luq, douglas: flS.pel, perikardsivi: flS.sx, perikolesistik: c.gb === 'kolesistit' };
+      const fluidSeen = Object.keys(FLK).filter((k) => (GP ? FLK[k] : S0.L.some((o) => o.k === k && o.type === 'fluid')) && (f[k] || 0) > 0.0015);
+      const stoneSeen = (f.tas || 0) > 0.0004;
+      caps.push({ cls, f, fluidSeen, stoneSeen, z: last.p.z });
+      const th = document.createElement('canvas'); th.width = 80; th.height = 64; th.getContext('2d').drawImage(us, 0, OY, W, H, 0, 0, 80, 64); if (labOn) render(); th.style.cssText = 'border:1px solid #24394b;border-radius:2px'; th.title = seen.join(', '); capsEl.appendChild(th);
+      logLine(S.log, cls.length > 0, `Kayıt ${caps.length}: ${cls.length ? cls.map((x) => x[1] + (x[2] < 0.5 ? ' (kısmi)' : '')).join(' · ') : 'standart pencere değil'}${seen.length ? ' — görülen: ' + seen.slice(0, 4).join(', ') : ''}`);
+    }
+    S.ctl.querySelector('[data-a=cap]').onclick = capture;
+    S.ctl.querySelector('[data-a=cal]').onclick = () => { calOn = !calOn; cal = []; S.ctl.querySelector('[data-a=cal]').style.borderColor = calOn ? '#ffd84a' : ''; hint.textContent = calOn ? 'Kumpas açık: görüntü üzerinde iki noktaya tıkla (önce Boşluk ile dondur)' : 'Fareyi hastanın üstünde gezdir'; };
+    const togLab = () => { labOn = !labOn; S.ctl.querySelector('[data-a=lab]').textContent = `🏷 Etiketler: ${labOn ? 'AÇIK' : 'KAPALI'} (L)`; if (frozen) render(); };
+    S.ctl.querySelector('[data-a=lab]').onclick = togLab;
+    S.ctl.querySelector('[data-a=anat]').onclick = () => setAnat(!anat.visible);
+    S.ctl.querySelector('[data-a=dec]').onclick = decide;
+
+    function decide() {
+      const got = {}; for (const cp of caps) for (const [k, , q] of cp.cls) got[k] = Math.max(got[k] || 0, q);
+      const opts = exam === 'efast' ? [['00', 'Sıvı YOK · iki akciğerde kayma VAR'], ['10', 'Serbest sıvı VAR · iki akciğerde kayma VAR'], ['0R', 'Sıvı yok · SAĞ pnömotoraks'], ['0L', 'Sıvı yok · SOL pnömotoraks'], ['1R', 'Serbest sıvı VAR + SAĞ pnömotoraks'], ['1L', 'Serbest sıvı VAR + SOL pnömotoraks']]
+        : exam === 'fast' ? [['1', 'Serbest sıvı VAR (FAST pozitif)'], ['0', 'Serbest sıvı YOK (FAST negatif)']]
+        : exam === 'aorta' ? [['1', 'Abdominal aort anevrizması (çap ≥ 3 cm) → acil damar cerrahisi'], ['0', 'Aort çapı normal']]
+        : [['normal', 'Normal safra kesesi'], ['tas', 'Kolelitiazis: taş var, duvar normal'], ['kolesistit', 'Akut kolesistit: taş + kalın duvar + perikolesistik sıvı']];
+      S.task.innerHTML = 'Kayıtlarına göre kararın?'; const keep = S.ctl.querySelector('.caps'); S.ctl.innerHTML = opts.map(([v, tx]) => `<button class="btn" data-v="${v}">${tx}</button>`).join(''); S.ctl.appendChild(keep);
+      S.ctl.querySelectorAll('.btn').forEach((b) => (b.onclick = () => grade(b.dataset.v, got)));
+    }
+    function grade(v, got) {
+      let sc = 0; const msg = [];
+      if (exam === 'efast') {
+        const fluid = !!c.fluid, px = c.ptx ? (c.ptx < 0 ? 'R' : 'L') : '0', okF = (v[0] === '1') === fluid, okP = v[1] === px;
+        for (const [k, n] of [['ruq', 'Morison'], ['luq', 'splenorenal'], ['sx', 'kalp'], ['pel', 'suprapubik'], ['lr', 'sağ akciğer'], ['ll', 'sol akciğer']]) { sc += 6 * (got[k] || 0); if (!got[k]) msg.push(`${n} penceresi kaydedilmedi`); }
+        sc += (okF ? 30 : 0) + (okP ? 34 : 0);
+        msg.unshift(`${okF ? '✔' : '✖'} Karın: ${fluid ? 'serbest sıvı vardı' : 'serbest sıvı yoktu'}. ${okP ? '✔' : '✖'} Akciğer: ${px === '0' ? 'iki tarafta da plevra kayması vardı (pnömotoraks yok)' : (px === 'R' ? 'SAĞ' : 'SOL') + ' tarafta kayma yoktu, yalnız A çizgileri: pnömotoraks → göğüs tüpü'}.${c.bline ? ' Ayrıca yaygın B çizgileri: interstisyel sıvı/ödem.' : ''}`);
+      } else if (exam === 'fast') {
+        const fluid = !!c.fluid, ok = (v === '1') === fluid;
+        const W4 = [['ruq', 'Morison'], ['luq', 'splenorenal'], ['sx', 'subksifoid'], ['pel', 'suprapubik']];
+        for (const [k, n] of W4) { sc += 12 * (got[k] || 0); if (!got[k]) msg.push(`${n} penceresi kaydedilmedi`); }
+        const seenF = caps.some((cp) => cp.fluidSeen.length);
+        sc += ok ? 40 : 0; if (fluid && seenF) sc += 12;
+        msg.unshift(ok ? (fluid ? `Doğru: FAST pozitif.${seenF ? ' Sıvıyı kayıtta gösterdin.' : ' Ama sıvıyı hiçbir kayıtta göstermedin.'} Hipotansif travma hastasında → acil laparotomi.` : 'Doğru: FAST negatif. Klinik izlem, gerekirse BT ve tekrar FAST.') : (fluid ? 'Yanlış: serbest sıvı vardı (anekoik siyah şerit), kanama atlandı.' : 'Yanlış: sıvı yoktu; siyah görünen mesane/kalp boşluğu ya da damardı.'));
+      } else if (exam === 'aorta') {
+        const aaa = !!c.aaa, ok = (v === '1') === aaa, tru = aaa ? 6.2 : 2.3;
+        for (const k of ['prox', 'mid', 'dist']) { if (got[k]) sc += 10; else msg.push(`${k === 'prox' ? 'proksimal' : k === 'mid' ? 'orta' : 'distal'} aort kaydedilmedi`); }
+        const best = measures.filter((m) => m.v > 0.012).sort((a, b) => Math.abs(a.v * 100 - tru) - Math.abs(b.v * 100 - tru))[0];
+        if (best && Math.abs(best.v * 100 - tru) < 0.6) { sc += 20; msg.push(`Çap ölçümün isabetli (${(best.v * 100).toFixed(1)} cm)`); } else msg.push('Aort çapı doğru ölçülmedi (dıştan dışa, ön-arka)');
+        sc += ok ? 40 : 0;
+        msg.unshift(ok ? (aaa ? `Doğru: infrarenal aortta ~${tru} cm anevrizma, duvarında trombüs. Hipotansif hastada → doğrudan ameliyathane.` : 'Doğru: aort çapı normal (< 3 cm).') : (aaa ? 'Yanlış: aort ~6 cm genişlemişti — rüptüre AAA atlandı!' : 'Yanlış: aort normal çaptaydı.'));
+      } else {
+        const truth = c.gb || 'normal', ok = v === truth;
+        if (got.gb) sc += 25; else msg.push('Safra kesesi hiçbir kayıtta görünmüyor');
+        if (truth !== 'normal' && caps.some((cp) => cp.stoneSeen)) { sc += 15; msg.push('Taşı ve akustik gölgesini kaydettin'); } else if (truth !== 'normal') msg.push('Taş kayıtta görünmüyor');
+        if (truth === 'kolesistit' && measures.some((m) => m.v > 0.003 && m.v < 0.012)) { sc += 10; msg.push('Duvar kalınlığını ölçtün'); } else if (truth !== 'kolesistit') sc += 10;
+        sc += ok ? 50 : 0;
+        msg.unshift(ok ? { normal: 'Doğru: ince duvarlı, taşsız safra kesesi.', tas: 'Doğru: kolelitiazis; duvar ince, sıvı yok → elektif cerrahi.', kolesistit: 'Doğru: akut kolesistit (duvar > 3 mm, perikolesistik sıvı) → antibiyotik + erken kolesistektomi.' }[truth] : `Yanlış: doğrusu ${({ normal: 'normal safra kesesi', tas: 'kolelitiazis', kolesistit: 'akut kolesistit' })[truth]}.`);
+      }
+      if (usedAnat) { sc -= 10; msg.push('Anatomi görünümü kullanıldı (−10)'); }
+      cleanup(); finish(sc, msg.join('<br>'));
+    }
+
+    // --- giriş ---
+    cv.onmousemove = (e) => { const h = pickOn(P.hits, e); if (!h) return; pose.p.copy(h.point); wNormal(h, pose.n); pose.touch = true; frozen = false; };
+    const onWheel = (e) => { e.preventDefault(); pose.phi += Math.sign(e.deltaY) * 0.12; if (pose.phi > Math.PI) pose.phi -= 2 * Math.PI; if (pose.phi < -Math.PI) pose.phi += 2 * Math.PI; frozen = false; syncSl(); };
+    cv.addEventListener('wheel', onWheel, { passive: false });
+    const keys = new Set();
+    const onKey = (e) => {
+      if (e.repeat && (e.code === 'Space' || e.code === 'KeyC' || e.code === 'KeyH' || e.code === 'KeyL')) return;
+      if (e.code === 'Space') { e.preventDefault(); capture(); return; }
+      if (e.code === 'KeyC') { S.ctl.querySelector('[data-a=cal]') && S.ctl.querySelector('[data-a=cal]').click(); return; }
+      if (e.code === 'KeyH') { setAnat(!anat.visible); return; }
+      if (e.code === 'KeyL') { if (S.ctl.querySelector('[data-a=lab]')) togLab(); return; }
+      if (['KeyQ', 'KeyE', 'KeyW', 'KeyS', 'KeyA', 'KeyD'].includes(e.code)) { keys.add(e.code); frozen = false; }
+    };
+    const onUp = (e) => keys.delete(e.code);
+    addEventListener('keydown', onKey); addEventListener('keyup', onUp);
+    const cleanup = () => { removeEventListener('keydown', onKey); removeEventListener('keyup', onUp); cv.removeEventListener('wheel', onWheel); us.onclick = null; us.style.pointerEvents = ''; us.classList.remove('big', 'gpu'); usl.classList.remove('big', 'gpu'); setAnat(false); mapCv.remove(); if (GP) GP.dispose(); };
+    cleanupFn = cleanup;
+    window.__procDbg = { GP, cam, scene, pose, place(x, z) { scene.updateMatrixWorld(); ray.set(new THREE.Vector3(x, 1, z), new THREE.Vector3(0, -1, 0)); const h = ray.intersectObjects(P.hits, false)[0]; if (!h) return false; pose.p.copy(h.point); wNormal(h, pose.n); pose.touch = true; return true; }, get counts() { return counts; }, get total() { return total; }, capture, get caps() { return caps; }, render, frame };
+    cur = { tick() {
+      t++;
+      const k = 0.03; if (keys.has('KeyQ')) pose.phi -= k; if (keys.has('KeyE')) pose.phi += k; if (keys.has('KeyW')) pose.alpha = Math.min(1.22, pose.alpha + k); if (keys.has('KeyS')) pose.alpha = Math.max(-1.22, pose.alpha - k);
+      if (keys.has('KeyA')) pose.beta = Math.max(-0.6, pose.beta - k); if (keys.has('KeyD')) pose.beta = Math.min(0.6, pose.beta + k); if (keys.size) syncSl();
+      frame();
+      if (!frozen && ++frameN % 3 === 0) { render(); const f = dominant().filter((k2) => NICE[k2]).slice(0, 2).map((k2) => NICE[k2]); usl.textContent = pose.touch ? `DÖNÜŞ ${Math.round((pose.phi * 180) / Math.PI)}° · YELPAZE ${Math.round((pose.alpha * 180) / Math.PI)}°` : 'PROBU HASTAYA DEĞDİR'; }
+    } };
   }
 
   /* ======================= GÖĞÜS TÜPÜ ======================= */
   function tube(c) {
-    open(); const P = patient({ armUp: true }); cam.position.set(0.62, 0.5, 0.05); cam.lookAt(0.17, 0.13, -0.17);
+    open(); cv.classList.add('flip');   // x>0 tarafı hastanın sağı: aynalı gösterim anatomik olarak doğru taraf
+    const P = patient({ armUp: true }); cam.position.set(0.62, 0.5, 0.05); cam.lookAt(0.17, 0.13, -0.17);
     // sağ lateral göğüs: kaburgalar (deri altından seçilir) — 2..8. kaburga, aralıklar numaralı
     // göğüs duvarı yüzeyi (gövde elipsoidi): z boyunca kesit, ang 0 = yan orta hat (masa hizası), ang ~1.2 = ön
     const surf = (z, ang, k = 1.012) => { const f = Math.sqrt(Math.max(0, 1 - (z / 0.36) ** 2)); return new THREE.Vector3(0.2 * f * Math.cos(ang) * k, 0.11 + 0.12 * f * Math.sin(ang) * k, z); };
-    const ribM = new THREE.MeshStandardMaterial({ color: 0xe8c9b0, roughness: 0.7, transparent: true, opacity: 0.55 });
+    const ribM = new THREE.MeshBasicMaterial({ color: 0xf2dcc8, transparent: true, opacity: 0.45, depthTest: false });   // deri altından seçilen kaburgalar: kılavuz çizgi
     for (let i = 0; i < 7; i++) {   // kaburgalar deri altından kabarık çizgiler (2..8)
       const z = -0.29 + i * 0.04, pts = []; for (let a = -0.05; a <= 1.25; a += 0.08) pts.push(surf(z + a * 0.035, a, 1.004));
       P.g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.004, 6), ribM));
@@ -148,7 +590,7 @@ export function createProcedures(G) {
     const TRI = { zTop: -0.28, zBase: -0.13, aTop: 0.6, aFront: 1.0, aBack: 0.18 };
     const triPts = []; const edge = (z0, a0, z1, a1) => { for (let t = 0; t <= 1.001; t += 0.1) triPts.push(surf(z0 + (z1 - z0) * t, a0 + (a1 - a0) * t, 1.02)); };
     edge(TRI.zTop, TRI.aTop, TRI.zBase, TRI.aFront); edge(TRI.zBase, TRI.aFront, TRI.zBase, TRI.aBack); edge(TRI.zBase, TRI.aBack, TRI.zTop, TRI.aTop);
-    const triL = new THREE.Line(new THREE.BufferGeometry().setFromPoints(triPts), new THREE.LineBasicMaterial({ color: 0x19f0ff, transparent: true, opacity: 0.9 })); scene.add(triL);
+    const triL = new THREE.Line(new THREE.BufferGeometry().setFromPoints(triPts), new THREE.LineBasicMaterial({ color: 0x19f0ff, transparent: true, opacity: 0.9, depthTest: false })); triL.renderOrder = 8; scene.add(triL);
     const toZA = (p) => { const f = Math.sqrt(Math.max(1e-4, 1 - (p.z / 0.36) ** 2)); return { z: p.z, a: Math.atan2((p.y - 0.11) / (0.12 * f), p.x / (0.2 * f)) }; };
     window.__procDbg = { cam, torso: P.torso };
     const S = sidePanel('GÖĞÜS TÜPÜ', `${c.age} yaş · ${c.sex} · ${c.cc}`, '1) Giriş yerini seç: <b>güvenli üçgen</b> içinde, 4–5. interkostal aralık, ön–orta aksiller hat, kaburganın <b>üst</b> kenarı. Göğüs duvarına tıkla.');
@@ -254,6 +696,7 @@ export function createProcedures(G) {
     const skin = SKIN();
     const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.42, 10, 32), skin); arm.rotation.z = Math.PI / 2; arm.position.set(0, 0.06, 0); arm.castShadow = true; scene.add(arm);
     const hand = new THREE.Mesh(new THREE.SphereGeometry(0.055, 24, 16), skin); hand.scale.set(1.3, 0.55, 1); hand.position.set(0.29, 0.05, 0); scene.add(hand);
+    if (HUMSRC) try { humanArm(0.06 + 0.045); arm.visible = false; hand.visible = false; } catch (e) { console.warn('dikiş: insan modeli kurulamadı', e); }
     const L = 0.07, x0 = -L / 2, x1 = L / 2, top = 0.06 + 0.045;
     const wound = new THREE.Mesh(new THREE.BoxGeometry(L, 0.0025, 0.005), new THREE.MeshStandardMaterial({ color: 0x6a0808, roughness: 0.4 })); wound.position.set(0, top + 0.0003, 0); wound.rotation.y = 0.12; scene.add(wound);
     const ooze = new THREE.Mesh(new THREE.PlaneGeometry(L * 1.05, 0.012), new THREE.MeshBasicMaterial({ color: 0x9a1010, transparent: true, opacity: 0.55, depthWrite: false })); ooze.rotation.x = -Math.PI / 2; ooze.rotation.z = 0.12; ooze.position.set(0, top + 0.0006, 0); scene.add(ooze);
@@ -290,10 +733,11 @@ export function createProcedures(G) {
 
   /* ======================= İĞNE DEKOMPRESYONU ======================= */
   function needle(c) {
-    open(); const P = patient(); cam.position.set(0, 0.95, 0.15); cam.lookAt(0, 0.12, -0.2);
+    open(); cv.classList.add('flip');   // bu sahnede x>0 hastanın sağı: ayak ucundan bakınca sağ, ekranın solunda görünsün
+    const P = patient(); cam.position.set(0, 0.95, 0.15); cam.lookAt(0, 0.12, -0.2);
     const side = c.side || 1;   // +1: hastanın sağı (x>0)
     const surf = (z, x) => { const f = Math.max(1e-3, 1 - (z / 0.36) ** 2 - (x / 0.2) ** 2); return new THREE.Vector3(x, 0.11 + 0.12 * Math.sqrt(f) + 0.002, z); };
-    const ribM = new THREE.MeshStandardMaterial({ color: 0xe8c9b0, roughness: 0.7, transparent: true, opacity: 0.6 });
+    const ribM = new THREE.MeshBasicMaterial({ color: 0xf2dcc8, transparent: true, opacity: 0.5, depthTest: false });
     for (const s of [-1, 1]) for (let i = 0; i < 7; i++) { const z = -0.29 + i * 0.04, pts = []; for (let x = 0.03; x <= 0.18; x += 0.015) pts.push(surf(z + x * 0.25, s * x)); scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.0035, 6), ribM)); }
     const clav = []; for (let x = 0.02; x <= 0.17; x += 0.015) clav.push(surf(-0.325, side * x)); scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(clav), 16, 0.006, 6), ribM));
     const S = sidePanel('İĞNE DEKOMPRESYONU', `${c.age} yaş · ${c.sex} · ${c.cc}`, `Tansiyon pnömotoraks: <b>${side > 0 ? 'SAĞ' : 'SOL'}</b> tarafta solunum sesi yok, trakea karşı tarafa itilmiş, hipotansiyon. Giriş yerini seç: <b>4–5. interkostal aralık, ön aksiller hattın hemen önü</b> (erişkinde ilk tercih) ya da 2. aralık orta klavikular hat. Kaburgayı say, göğse tıkla.`);
@@ -304,7 +748,7 @@ export function createProcedures(G) {
     window.__procDbg = { cam, scene };
     cv.onclick = (e) => {
       if (done) return; const h = pickOn([P.torso], e); if (!h) return; const p = h.point; done = true;
-      ndl.position.copy(p); ndl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), h.face.normal.clone().transformDirection(P.torso.matrixWorld)); ndl.visible = true;
+      ndl.position.copy(p); ndl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), wNormal(h)); ndl.visible = true;
       const right = Math.sign(p.x) === side, ics = Math.round((p.z + 0.29 - 0.02 - Math.abs(p.x) * 0.25) / 0.04) + 2;   // kaburga aralığı ≈
       const lat = Math.abs(p.x), mcl = Math.abs(lat - 0.09) < 0.03, aal = lat > 0.14;
       let sc = 0, msg;
@@ -329,12 +773,17 @@ export function createProcedures(G) {
     const back = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), skin); back.scale.set(0.34, 0.2, 0.12); back.position.set(-0.08, 0.22, -0.04); g.add(back);
     const hip = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), skin); hip.scale.set(0.16, 0.19, 0.13); hip.position.set(0.24, 0.2, -0.04); g.add(hip);
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.1, 24, 16), skin); head.position.set(-0.47, 0.24, 0.02); g.add(head);
+    let HS = null; if (HUMSRC) try { HS = humanSide(g, 0.22); back.visible = hip.visible = head.visible = false; } catch (e) { console.warn('LP: insan modeli kurulamadı', e); HS = null; }
     const zs = (x) => -0.04 + 0.12 * Math.sqrt(Math.max(0, 1 - ((x + 0.08) / 0.34) ** 2)) + 0.001;
     const LV = ['L1', 'L2', 'L3', 'L4', 'L5', 'S1'], sp = [];
     const boneM = new THREE.MeshStandardMaterial({ color: 0xe9cdb4, roughness: 0.7 });
     LV.forEach((n, i) => { const x = -0.06 + i * 0.038, m = new THREE.Mesh(new THREE.SphereGeometry(0.009, 12, 8), boneM); m.scale.set(1.4, 0.8, 0.6); m.position.set(x, 0.22, zs(x)); g.add(m); sp.push(x); });
     const crestX = sp[3] - 0.004;   // Tuffier hattı L4 dikeni / L4-L5 hizasında
-    const bz = (x, y) => -0.04 + 0.12 * Math.sqrt(Math.max(0, 1 - ((x + 0.08) / 0.34) ** 2 - ((y - 0.22) / 0.2) ** 2)) + 0.002;   // sırt yüzeyi
+    // insan modelinde: sırt yüzeyi L4'te ilkel elipsoidle aynı derinliğe getirilir, dikenler deriye oturtulur
+    const skinZ = (x, y, z0) => { if (!HS) return z0; const hh = rayHit(HS.meshes, new THREE.Vector3(x, y, 1.2), new THREE.Vector3(0, 0, -1)); return hh ? hh.point.z + 0.0015 : z0; };
+    if (HS) { const z4 = skinZ(sp[3], 0.22, null); if (z4 != null) HS.o.position.z += zs(sp[3]) - z4; g.children.filter((m) => m.geometry && m.geometry.type === 'SphereGeometry' && m.material === boneM).forEach((m) => (m.position.z = skinZ(m.position.x, m.position.y, m.position.z))); }
+    const bz0 = (x, y) => -0.04 + 0.12 * Math.sqrt(Math.max(0, 1 - ((x + 0.08) / 0.34) ** 2 - ((y - 0.22) / 0.2) ** 2)) + 0.002;   // sırt yüzeyi
+    const bz = (x, y) => skinZ(x, y, bz0(x, y));
     { const cr = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 8), boneM); cr.scale.set(1.6, 0.7, 0.6); cr.position.set(crestX, 0.36, bz(crestX, 0.36)); g.add(cr);   // üstteki iliak kanat tepesi
       const pts = []; for (let y = 0.35; y >= 0.225; y -= 0.005) pts.push(new THREE.Vector3(crestX, y, bz(crestX, y)));
       const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: 0x19f0ff, dashSize: 0.008, gapSize: 0.006, transparent: true, opacity: 0.8 })); ln.computeLineDistances(); g.add(ln); }   // Tuffier hattı
@@ -345,7 +794,7 @@ export function createProcedures(G) {
     let sc = 0, at = null;
     window.__procDbg = { cam, scene };
     cv.onclick = (e) => {
-      if (at) return; const h = pickOn([back, hip], e); if (!h) return; at = h.point.clone();
+      if (at) return; const h = pickOn(HS ? HS.meshes : [back, hip], e); if (!h) return; at = h.point.clone();
       const mid = Math.abs(at.y - 0.22) < 0.02; let k = -1; for (let i = 0; i < sp.length - 1; i++) if (at.x > sp[i] && at.x < sp[i + 1]) k = i;
       const nm = k >= 0 ? `${LV[k]}–${LV[k + 1]}` : 'diken üstü';
       const okLvl = k === 2 || k === 3; sc += okLvl ? 25 : k === 1 ? 5 : 0; sc += mid ? 15 : 0;
@@ -367,27 +816,41 @@ export function createProcedures(G) {
     cur = { tick() { if (drip.visible) { drip.position.y -= 0.0012; if (drip.position.y < at.y - 0.12) drip.position.y = at.y - 0.005; } } };
   }
 
+  /* ======================= ENTÜBASYON (RSI) — intub.js ======================= */
+  function intub(c) { intubSim({ G, open, scene: () => scene, cam: () => cam, patient, sidePanel, logLine, finish, view, hint, side, setCur: (o) => (cur = o), setCleanup: (f) => (cleanupFn = f) }, c); }
+
   // vaka metninden uygun girişimi seç
   function kindFor(c) {
     const t = JSON.stringify(c).toLocaleLowerCase('tr-TR');
     if (c.proc) return c.proc;   // vaka girişimi açıkça belirtmişse
+    if (/\befast\b|e-fast/.test(t)) return 'efast';   // entübasyon yalnız vakada proc: 'intub' ile (soru metinlerinde sık geçiyor)
     if (/tansiyon pnömotoraks|iğne dekompresyon/.test(t)) return 'needle';
     // dikiş ve LP yalnız vakada açıkça (proc) belirtilince: metin eşleşmesi yanlış vakalara düşüyordu
     if (/pnömotoraks|pnomotoraks|hemotoraks|göğüs tüpü|tüp torakostomi/.test(t)) return 'tube';
     if (/apandisit|appendisit|sağ alt kadran/.test(t)) return 'appy';
+    if (/aort anevriz|abdominal aort|\baaa\b|pulsatil kitle/.test(t)) return 'aorta';
+    if (/kolesistit|kolelitiazis|safra kesesi|safra taşı|biliyer kolik|murphy/.test(t)) return 'gb';
     if (/fast|serbest sıvı|dalak|karaciğer laserasyonu|ektopik|künt karın|trafik kazası|düştü/.test(t)) return 'usg';
     return null;
   }
-  const NAMES = { usg: 'FAST USG', tube: 'Göğüs tüpü takma', appy: 'Laparoskopik apendektomi', suture: 'Yara dikişi', needle: 'İğne dekompresyonu', lp: 'Lomber ponksiyon' };
+  const NAMES = { efast: 'eFAST USG (karın + akciğer)', intub: 'Entübasyon (RSI)', aorta: 'Aort USG (serbest prob)', gb: 'Safra kesesi USG (serbest prob)', usg: 'FAST USG (serbest prob)', tube: 'Göğüs tüpü takma', appy: 'Laparoskopik apendektomi', suture: 'Yara dikişi', needle: 'İğne dekompresyonu', lp: 'Lomber ponksiyon' };
   return {
     kindFor, NAMES,
     // c: vaka; dönen söz {score, ok}
     run(kind, c) {
       return new Promise((res) => {
-        resolveFn = res; const cc = { age: c.age || 40, sex: c.sex || '', cc: c.cc || '', fluid: /serbest sıvı|dalak|laserasyon|ektopik|hipotansi|şok/i.test(JSON.stringify(c)) };
+        resolveFn = res; const cc = { age: c.age || 40, sex: c.sex || '', cc: c.cc || '', fluid: c.fluid != null ? !!c.fluid : /serbest sıvı|dalak|laserasyon|ektopik|hipotansi|şok/i.test(JSON.stringify(c)) };
         const tx = JSON.stringify(c).toLocaleLowerCase('tr-TR'); cc.side = c.side != null ? c.side : /\bsol\b/.test(tx) && !/\bsağ\b/.test(tx) ? -1 : 1;
         cc.csf = c.csf || (/menenjit|pürülan/.test(tx) ? 'bulanik' : /subaraknoid|ksantokromi/.test(tx) ? 'kanli' : 'berrak');
-        ({ usg, tube, appy, suture, needle, lp })[kind](cc);
+        if (kind === 'aorta' || kind === 'gb' || kind === 'efast') { cc.exam = kind; kind = 'usg'; }
+        cc.ptx = c.ptx != null ? c.ptx : /pnömotoraks|pnomotoraks/.test(tx) ? (cc.side > 0 ? -1 : 1) : 0;   // USG koordinatı: x<0 hastanın sağı
+        cc.bline = c.bline != null ? !!c.bline : /akciğer ödemi|pulmoner ödem|kalp yetmezliği/.test(tx);
+        if (cc.fluid) cc.fluidSites = c.fluidSites || { ruq: 1, pel: 1, luq: R() < 0.5 ? 1 : 0 };
+        if (/tamponad|perikardiyal sıvı|perikard efüzyon/.test(tx)) { cc.fluidSites = { ...(cc.fluidSites || {}), sx: 1 }; cc.fluid = true; }
+        cc.aaa = c.aaa != null ? !!c.aaa : /anevriz|\baaa\b|rüptür/.test(tx);
+        cc.gb = c.gb || (/kolesistit/.test(tx) ? 'kolesistit' : /kolelitiazis|safra taşı|biliyer kolik/.test(tx) ? 'tas' : 'normal');
+        cc.raw = c; cc.tx = tx;
+        ({ usg, tube, appy, suture, needle, lp, intub })[kind](cc);
       });
     },
     get open() { return root.classList.contains('on'); },
