@@ -12,6 +12,10 @@ VOICES = {  # hepsi yazgı-tts-1 (Apache-2.0); Ece hikâyedeki sesiyle aynı
     'zeynep': {'voice_id': 'elif', 'speed': 1.08, 'seed': 41},
     'merve': {'voice_id': 'sevgi', 'speed': 1.08, 'seed': 51},
 }
+_cv = ROOT / 'tools' / 'vo_consult_voices.json'   # konsültanlar + Dr. Deniz (tools/make_consult_data.py)
+if _cv.exists(): VOICES.update(json.loads(_cv.read_text(encoding='utf-8')))
+_jv = ROOT / 'tools' / 'vo_junior_voices.json'   # çömez asistanlar (tools/make_junior_data.py)
+if _jv.exists(): VOICES.update(json.loads(_jv.read_text(encoding='utf-8')))
 def post(p, b):
     r = urllib.request.Request(API + p, data=json.dumps(b).encode(), headers={'Content-Type': 'application/json'})
     return json.loads(urllib.request.urlopen(r, timeout=30).read())

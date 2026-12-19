@@ -5,7 +5,7 @@ Kullanım (proje kökünden):  python tools/watch_hero.py          (sürekli izl
                            python tools/watch_hero.py --which  (hangi dosyayı seçeceğini yazar, üretmez)
 
 İzleme kuralı:
-- outputs/ altındaki her klasöre bakılır. Klasör adında "eski" geçenler (yedekler) atlanır.
+- outputs/ altındaki her klasöre bakılır. Klasör adında "eski" (yedekler) ya da "asistan" (asistan doktor modelleri) geçenler atlanır.
 - Kahraman dosyası: önce kahraman_animasyonlu.glb, yoksa adında "animasyonlu" geçen ilk .glb, o da yoksa kahraman_iskeletli.glb.
   Bunlardan hiçbiri olmayan klasör (prop, demo vb.) kahraman sayılmaz.
 - En yeni = kahraman dosyasının değişme tarihi en yeni olan klasör. Yeni klasör açılınca ya da en yeni klasördeki dosya değişince
@@ -63,7 +63,7 @@ def newest():
     except OSError:
         return None
     for d in dirs:
-        if not os.path.isdir(d) or 'eski' in os.path.basename(d).lower(): continue
+        if not os.path.isdir(d) or any(k in os.path.basename(d).lower() for k in ('eski', 'asistan')): continue
         f = hero_file(d)
         if not f: continue
         t = max(stat(f)[0], os.path.getmtime(d))

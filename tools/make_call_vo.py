@@ -22,6 +22,9 @@ VOICES = {  # karakter: ses (hepsi yazgı-tts-1, Apache-2.0; anlatıcı "kerem"d
     'kaptan': {'voice_id': 'deniz', 'speed': 0.9, 'seed': 61},   # liman reisi: dramatik, ağır
     'arda': {'voice_id': 'emre', 'speed': 1.05, 'seed': 62},     # küçük kardeş: genç
     'nuri': {'voice_id': 'selim', 'speed': 1.02, 'seed': 63},    # esnaf amca: 50'ler, içten
+    'kurye': {'voice_id': 'deniz', 'speed': 1.12, 'seed': 71},   # köprü altı kuryesi: alçak, aceleci
+    'polis': {'voice_id': 'tolga', 'speed': 1.02, 'seed': 72},   # polis memuru: resmi
+    'kartalci': {'voice_id': 'hakan', 'speed': 1.06, 'seed': 73},  # Kartal'ın adamı: kaba
 }
 ECE_CALLS = ['ch2', 'chArda', 'chBus', 'ch4', 'ch6', 'chBlood', 'ch8']
 LIT = r"'((?:[^'\\]|\\.)*)'"
@@ -40,7 +43,7 @@ def element(start):  # ['kim', ...] öğesinin sonunu bul (string içindeki ] ka
         i += 1
 
 lines = []
-for who in ('sedat', 'kartal', 'aylin', 'deniz', 'serkan', 'mert', 'ozan', 'burak', 'tunc', 'kaptan', 'arda', 'nuri', 'ece'):
+for who in ('sedat', 'kartal', 'aylin', 'deniz', 'serkan', 'mert', 'ozan', 'burak', 'tunc', 'kaptan', 'arda', 'nuri', 'ece', 'kurye', 'polis', 'kartalci'):
     for m in re.finditer(r"\['%s', " % who, SRC):
         el = element(m.start())
         if '+' in el: continue  # birleştirilmiş/dinamik metin

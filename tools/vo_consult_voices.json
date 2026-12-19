@@ -1,0 +1,137 @@
+{
+ "deniz": {
+  "voice_id": "murat",
+  "speed": 1.0,
+  "seed": 7
+ },
+ "c_kard": {
+  "voice_id": "leyla",
+  "speed": 1.04,
+  "seed": 301
+ },
+ "c_dah": {
+  "voice_id": "tolga",
+  "speed": 1.0,
+  "seed": 302
+ },
+ "c_nef": {
+  "voice_id": "zeynep",
+  "speed": 1.04,
+  "seed": 303
+ },
+ "c_gas": {
+  "voice_id": "selim",
+  "speed": 1.0,
+  "seed": 304
+ },
+ "c_end": {
+  "voice_id": "asli",
+  "speed": 1.04,
+  "seed": 305
+ },
+ "c_gc": {
+  "voice_id": "kerem",
+  "speed": 1.0,
+  "seed": 306
+ },
+ "c_bc": {
+  "voice_id": "hakan",
+  "speed": 1.0,
+  "seed": 307
+ },
+ "c_orto": {
+  "voice_id": "emre",
+  "speed": 1.0,
+  "seed": 308
+ },
+ "c_uro": {
+  "voice_id": "deniz",
+  "speed": 1.0,
+  "seed": 309
+ },
+ "c_plas": {
+  "voice_id": "tolga",
+  "speed": 1.05,
+  "seed": 310
+ },
+ "c_nrl": {
+  "voice_id": "elif",
+  "speed": 1.04,
+  "seed": 311
+ },
+ "c_gh": {
+  "voice_id": "nesrin",
+  "speed": 1.04,
+  "seed": 312
+ },
+ "c_gcr": {
+  "voice_id": "selim",
+  "speed": 1.05,
+  "seed": 313
+ },
+ "c_kdc": {
+  "voice_id": "kerem",
+  "speed": 1.05,
+  "seed": 314
+ },
+ "c_yb": {
+  "voice_id": "nermin",
+  "speed": 1.04,
+  "seed": 315
+ },
+ "c_enf": {
+  "voice_id": "hakan",
+  "speed": 1.05,
+  "seed": 316
+ },
+ "c_kd": {
+  "voice_id": "sevgi",
+  "speed": 1.04,
+  "seed": 317
+ },
+ "c_cocuk": {
+  "voice_id": "leyla",
+  "speed": 1.07,
+  "seed": 318
+ },
+ "c_cyb": {
+  "voice_id": "zeynep",
+  "speed": 1.07,
+  "seed": 319
+ },
+ "c_cgas": {
+  "voice_id": "asli",
+  "speed": 1.07,
+  "seed": 320
+ },
+ "c_ccr": {
+  "voice_id": "emre",
+  "speed": 1.05,
+  "seed": 321
+ },
+ "c_kbb": {
+  "voice_id": "deniz",
+  "speed": 1.05,
+  "seed": 322
+ },
+ "c_goz": {
+  "voice_id": "elif",
+  "speed": 1.07,
+  "seed": 323
+ },
+ "c_psi": {
+  "voice_id": "nesrin",
+  "speed": 1.07,
+  "seed": 324
+ },
+ "c_ftr": {
+  "voice_id": "nermin",
+  "speed": 1.07,
+  "seed": 325
+ },
+ "c_hip": {
+  "voice_id": "tolga",
+  "speed": 1.1,
+  "seed": 326
+ }
+}

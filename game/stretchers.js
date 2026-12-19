@@ -158,6 +158,14 @@ export function createStretchers(G) {
       if (G.acilFlow && G.acilFlow.claimBed) { const p = G.acilFlow.claimBed(); if (!p) return false; e.bed = p; }
       e.c = c; e.meta = meta; e.t = 0; return true;
     },
+    // nöbet başı: ambulansı beklemeden paramedik hastayı sedyeyle acil kapısından içeri sokuyor
+    atDoor(p, c) {
+      const e = list.find((x) => x.state === 'away'); if (!e) return false;
+      e.bed = p; e.c = c; e.meta = null; e.t = Infinity;
+      e.st.visible = true; lay(e.st); e.st.position.copy(AMB_IN[0]); e.st.rotation.y = Math.PI;
+      spawnPusher(e, MEDIC, AMB_IN[0].clone().add(new THREE.Vector3(0, 0, 1.4))); e.path = toBed(p); e.state = 'in'; e.fromAmb = false;
+      return true;
+    },
     toBed(p, c, meta) {
       const e = list.find((x) => x.state === 'away'); if (!e) return false;
       e.bed = p; e.c = c; e.meta = meta; e.t = 0; return true;

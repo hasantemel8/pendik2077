@@ -280,5 +280,180 @@ export const EXTRA = [
     { q: "Akut kolesistiti destekleyen USG bulguları?", o: ["Yalnız taş görülmesi yeterlidir", "Taş (gölge yapan, hareketli) + duvar kalınlığı > 3 mm + perikolesistik sıvı + sonografik Murphy", "Safra kesesinin küçük ve kontrakte olması", "Koledok çapının 4 mm olması"], c: 1, f: "Taş ve sonografik Murphy birlikteliği akut kolesistit için yüksek pozitif prediktif değere sahiptir. Duvar kalınlaşması (> 3 mm) ve perikolesistik sıvı destekler. Taş tek başına semptomatik ya da asemptomatik kolelitiazis de olabilir. Koledok genişlemesi (> 6 mm) koledok taşı ve kolanjiti düşündürür." },
     { q: "Tedavi?", o: ["Yalnız oral analjezik", "IV sıvı, analjezi, antibiyotik; erken (ilk 72 saat, tercihen aynı yatışta) laparoskopik kolesistektomi", "6 hafta antibiyotik, sonra karar", "ERCP ilk tercihtir"], c: 1, f: "Erken laparoskopik kolesistektomi gecikmiş cerrahiye göre daha kısa yatış ve daha az tekrar atakla ilişkilidir. Cerrahi için çok yüksek riskli hastada perkütan kolesistostomi bir seçenektir. ERCP koledok taşı ya da kolanjit varlığında endikedir." }
   ], ecgImg: null
+},
+{
+  id: "x_cvvhd", proc: "hd", dial: true, kg: 78, cvcPref: ["ij", "fem"], age: 61, sex: "Erkek", cc: "Anürik akut böbrek hasarı, hiperkalemi, şok",
+  quote: "“Üç gündür hiç idrara çıkmadı, bugün de nefesi daraldı, bayılacak gibi oldu.” (oğlu)",
+  vit: [118, "86/52", 91, 37.2], look: "yasli", ok: "yatis", k: "Metabolik ve Endokrin",
+  story: "Remzi Bey, 61 yaşında. Kolanjit sonrası septik şok gelişmiş; üç gündür anürik. Potasyum 7,1 mmol/L, pH 7,08, bikarbonat 9, üre 240 mg/dL. Akciğerlerde raller var. Noradrenalin altında tansiyon 86/52. Kalsiyum, insülin-dekstroz ve salbutamol verildi, ama potasyum tekrar yükseliyor. Hemodinamisi aralıklı hemodiyalizi kaldırmaz: sürekli renal replasman (CVVHD) kararı verildi. Diyaliz kateterini sen takacaksın, hattı hemşire Ece hazırlayacak.",
+  abx: [
+    ["Hastaya bol su içir, “böbrekler yıkanır” de", "Remzi Bey anürik: içtiği su akciğerlere gitti. SpO₂ %84’e düştü."],
+    ["Diyalizi yarına bırak, “nefroloji sabah bakar” de", "Gece yarısı monitörde sinüs dalgası belirdi. Potasyum 8,2."]
+  ],
+  steps: [
+    { q: "Bu hastada acil diyaliz endikasyonu hangisidir?", o: ["Kreatininin 2 mg/dL olması", "Tedaviye dirençli hiperkalemi, ağır metabolik asidoz ve diüretiğe yanıtsız sıvı yükü (AEIOU)", "Yalnız üre yüksekliği, belirti yok", "Hasta istediği için"], c: 1, f: "Acil diyaliz endikasyonları AEIOU ile hatırlanır: Asidoz (dirençli, pH < 7,1), Elektrolit (dirençli hiperkalemi), Intoksikasyon (diyalizle atılan toksin: lityum, metanol, salisilat), Overload (diüretiğe yanıtsız sıvı yükü), Üremi (perikardit, ensefalopati, kanama)." },
+    { q: "Neden aralıklı hemodiyaliz yerine CVVHD?", o: ["CVVHD daha hızlı potasyum düşürür", "Hemodinamisi bozuk (vazopresör altında) hastada sürekli yavaş yöntem, sıvı ve solüt değişimini 24 saate yayarak hipotansiyonu azaltır", "CVVHD kateter gerektirmez", "Aralıklı diyaliz yoğun bakımda yapılamaz"], c: 1, f: "Sürekli renal replasman tedavisi (CRRT) vazopresör alan, hemodinamisi bozuk hastalarda tercih edilir. Potasyumu aralıklı diyaliz kadar hızlı düşürmez, ama hemodinamiyi daha iyi korur ve sıvı dengesini saat saat ayarlamaya izin verir." },
+    { q: "Diyaliz kateteri için ilk tercih yer?", o: ["Sol subklavyen ven", "Sağ internal juguler ven (USG eşliğinde); ikinci seçenek femoral ven", "Sağ antekübital ven", "Femoral arter"], c: 1, f: "Sağ internal juguler ven, kavaya düz yol sağladığı için diyaliz kateterinde en iyi akımı ve en düşük disfonksiyonu verir. Subklavyen ven darlık yapar ve ileride aynı kolda AV fistül açılmasını engeller; diyaliz kateterinde kaçınılır. Femoral ven ikinci seçenektir." }
+  ], ecgImg: null
+},
+{
+  id: "x_cvc_sepsis", proc: "cvc", cvcPref: ["ij", "fem"], age: 72, sex: "Kadın", cc: "Ürosepsis, septik şok, periferik damar yolu yok",
+  quote: "“Damarları hep zor bulunur, hemşireler üç kere denedi.” (gelini)",
+  vit: [126, "78/44", 93, 38.9], look: "yasli", ok: "yatis", k: "Metabolik ve Endokrin",
+  story: "Saadet Hanım, 72 yaşında. Ürosepsis tablosu var: ateş, konfüzyon, laktat 4,6. 30 mL/kg kristaloide rağmen ortalama arter basıncı 55. Noradrenalin periferden başlandı, ama damar yolu zayıf ve infiltrasyon riski yüksek. Santral venöz kateter takacaksın.",
+  abx: [
+    ["Noradrenalini kas içine yap, “nasılsa emilir” de", "Kas içi noradrenalin emilmedi, yalnız uyluğu soluklaştırdı. Tansiyon değişmedi."],
+    ["Kateteri USG’siz, “kulağımın dibinden bilirim” diyerek tak", "Üç denemede iki kez karotis delindi. Boyunda hematom büyüyor."]
+  ],
+  steps: [
+    { q: "Septik şokta ilk vazopresör ve hedef?", o: ["Dopamin, sistolik 140", "Noradrenalin; ortalama arter basıncı ≥ 65 mmHg", "Adrenalin, nabız 120", "Vazopresin tek başına"], c: 1, f: "Noradrenalin ilk tercihtir; hedef ortalama arter basıncı en az 65 mmHg. Kısa süre ve büyük bir damar yolundan periferik noradrenalin başlanabilir, uzun süre ya da yüksek dozda santral kateter gerekir. İkinci ajan olarak vazopresin eklenir." },
+    { q: "Kateterle ilişkili kan dolaşımı enfeksiyonunu en çok azaltan önlem paketi?", o: ["Profilaktik antibiyotik", "El hijyeni, maksimal steril bariyer, klorheksidin, femoralden kaçınma ve gereksiz kateteri hemen çıkarma", "Kateteri haftada bir değiştirmek", "Kateterin ucunu antibiyotikli merhemle kaplamak"], c: 1, f: "Santral kateter paketi: el hijyeni, maksimal steril bariyer (bone, maske, steril önlük, eldiven, tam boy örtü), klorheksidin ile antisepsi, mümkünse femoral yerden kaçınma ve her gün gereksinimin gözden geçirilmesi. Rutin kateter değişimi ve profilaktik antibiyotik önerilmez." }
+  ], ecgImg: null
+},
+{
+  id: "x_cvc_femoral", proc: "cvc", cvcPref: ["fem", "ij"], age: 58, sex: "Erkek", cc: "Varis kanaması, hemorajik şok, KPR sonrası",
+  quote: "“Kovayla kan kustu, ambulansta kalbi bir kere durdu.” (112 ekibi)",
+  vit: [138, "72/40", 90, 35.8], look: "isci", ok: "yatis", k: "GİS ve Cerrahi",
+  story: "Nevzat Bey, 58 yaşında, alkolik karaciğer sirozu var. Masif hematemez ve ambulansta kısa süreli kardiyak arrest geçirmiş, 4 dakika KPR ile dolaşım geri gelmiş. INR 2,9, trombosit 48 bin. Havayolu ekibi baş ucunda entübasyona hazırlanıyor, göğüste kompresyon riski hâlâ var. Hızlı ve kalın bir santral yol gerekiyor.",
+  abx: [
+    ["Boyundan subklavyene gir, “en hızlısı bu” de", "Subklavyen arter delindi. Koagülopatik hastada bu bölgeye bası yapılamıyor; hemotoraks gelişti."],
+    ["Kan ürünlerini bekletip yalnız serum ver, “tansiyon önce sudan toparlanır” de", "Tansiyon 30 saniye toparlandı, sonra hemoglobin 5’e düştü. Sulandırılmış kan pıhtılaşmaz."]
+  ],
+  steps: [
+    { q: "Bu hastada santral kateter için en uygun yer?", o: ["Sol subklavyen ven", "Sağ femoral ven: baş ucundaki havayolu ve KPR ile çakışmaz, kanama basıyla kontrol edilir", "Sağ internal juguler ven, entübasyon sırasında", "Kateter gereksiz, yalnız periferik"], c: 1, f: "Koagülopati, süren resüsitasyon ve baş ucunda havayolu ekibi varken femoral ven pratik ve güvenlidir: bası uygulanabilir ve kompresyonları kesmez. Subklavyen bölge basıyla kontrol edilemez; koagülopatide kaçınılır." },
+    { q: "Varis kanamasında kanamayı azaltan ilk ilaç tedavisi?", o: ["Beta bloker IV", "Oktreotid (ya da terlipressin) + profilaktik seftriakson, sonra 12 saat içinde endoskopik band ligasyonu", "Yalnız proton pompası inhibitörü", "Taze donmuş plazma ile INR’yi 1’e düşürmek"], c: 1, f: "Vazoaktif ilaç (oktreotid ya da terlipressin) erken başlanır. Sirozda üst GİS kanamasında profilaktik antibiyotik (seftriakson) mortaliteyi azaltır. Endoskopi 12 saat içinde yapılır. Kısıtlayıcı transfüzyon (Hb hedefi 7–8 g/dL) portal basıncı artırmamak için önerilir." }
+  ], ecgImg: null
+},
+{
+  id: "x_aby_trop", cons: "İç Hastalıkları", age: 74, sex: "Kadın", cc: "Üç gündür kusma-ishal, halsizlik; troponin yüksek",
+  quote: "“Annem üç gündür bir şey yiyip içemiyor, bugün ayağa kalkınca bayılacak gibi oldu.” (kızı)",
+  vit: [112, "96/58", 96, 37.4], look: "yasli", ok: "yatis", k: "Metabolik ve Endokrin",
+  story: "Hatice Hanım, 74 yaşında; hipertansiyon için ramipril ve hidroklorotiyazid kullanıyor. Üç gündür kusma ve sulu ishal var, idrarı azalmış. Göğüs ağrısı yok. Mukozalar kuru. Kreatinin 3,4 mg/dL (bazal 0,9), üre 128, potasyum 5,6. Yüksek duyarlı troponin I 180 ng/L, ikinci saatte 210. EKG: sinüs taşikardisi, iskemik ST değişikliği yok.",
+  abx: [
+    ["Troponin yüksek diye hemen yükleme dozu antiplatelet ve heparin başla", "Kanama riski arttı; koroner olay yoktu, sorun sıvı açığıydı."],
+    ["Kreatinin yüksek diye hemen diyaliz kateteri tak", "Endikasyon yoktu; sıvıyla kreatinin ertesi gün 1,8'e indi."]
+  ],
+  steps: [
+    { q: "Troponin yüksekliğini nasıl yorumlarsın?", o: ["Kesin NSTEMİ, acil koroner anjiyografi", "Hipovolemi ve böbrek hasarı zemininde, göğüs ağrısı ve iskemik EKG değişikliği olmadan: tip 2 miyokard hasarı olabilir; kardiyoloji ekoyla değerlendirmeli", "Böbrek yetmezliğinde troponin hep yüksektir, önemsiz", "Laboratuvar hatası, tekrar gerek yok"], c: 1, f: "Troponin yüksekliği tek başına miyokard enfarktüsü değildir. Akut böbrek hasarı, hipovolemi, taşikardi ve sepsis miyokard hasarına yol açabilir (tip 2). Seri ölçümde artış, klinik ve EKG ile birlikte yorumlanır; yatak başı ekoda yeni duvar hareket bozukluğu aranır." },
+    { q: "Akut böbrek hasarının en olası nedeni ve ilk yaklaşım?", o: ["Postrenal; acil üroloji", "Prerenal (sıvı kaybı + ACE inhibitörü + tiyazid): izotonik sıvı, ACE inhibitörü ve diüretiği kes, idrar çıkışını izle", "İntrinsik; hemen steroid", "Sıvı kısıtla, furosemid ver"], c: 1, f: "Kusma ve ishalle sıvı kaybı, ACE inhibitörü ve diüretikle birleşince prerenal akut böbrek hasarı gelişir. İzotonik kristaloid, nefrotoksik ve antihipertansif ilaçları kesmek ve saatlik idrar takibi ilk adımdır. FENa < %1 prerenali destekler." },
+    { q: "Hangi bölümler bu hastayı görmeli ve hasta nereye yatar?", o: ["Yalnız kardiyoloji, koroner yoğun bakım", "Kardiyoloji (troponin, eko) ve nefroloji görüşü alınır; ana sorun sıvı kaybı ve böbrek hasarı olduğu için dahiliye servisine yatar", "Genel cerrahi, ishal nedeniyle", "Taburcu, ağızdan sıvı yeterli"], c: 1, f: "Gerçek acilde çok bölümlü hastada her bölüm kendi alanını değerlendirir. Kardiyoloji primer koroner olayı dışlar, nefroloji diyaliz endikasyonunu değerlendirir; hastanın ana sorunu hangi bölümü ilgilendiriyorsa yatış oraya yapılır." }
+  ], ecgImg: null
+},
+{
+  id: "x_multitravma", proc: "efast", cons: "Genel Cerrahi", age: 38, sex: "Erkek", cc: "İnşaat iskelesinden 4 metre düşme",
+  quote: "“Sol yanım çok ağrıyor… bacağımı oynatamıyorum.”",
+  vit: [104, "118/72", 97, 36.4], look: "isci", ok: "yatis", k: "Travma",
+  story: "Yusuf Bey, 38 yaşında inşaat işçisi. İskeleden sol yanı ve başının üzerine düşmüş, kısa süre bilinç kaybı olmuş. GKS 14 (konfüze). Sol alt kaburgalarda hassasiyet, sol üst kadranda hassasiyet. Sağ uylukta deformite, distal nabızlar alınıyor. İki litre kristaloid sonrası hemodinami stabil. BT: sağ frontal 4 mm subdural hematom (kayma yok), dalak grade II laserasyon (aktif kaçak yok), sağ femur cisim kırığı.",
+  abx: [
+    ["Femur kırığı en dikkat çekici, hastayı doğrudan ortopediye yatır", "Gece hemoglobin 9'a düştü; dalak takibi yapan olmadı."],
+    ["Subdural küçük diye beyin cerrahisine danışmadan geç", "Altı saat sonra bilinç düştü; kontrol tomografi istenmemişti."]
+  ],
+  steps: [
+    { q: "Birincil bakıda ilk öncelik?", o: ["Femur grafisi", "ATLS sırası: havayolu ve servikal koruma, solunum, dolaşım (kanama kontrolü, eFAST), nörolojik durum", "Beyin cerrahi konsültasyonu", "Ağrı kesici ve bekleme"], c: 1, f: "Multitravmada ATLS ABCDE sırası korunur. Hemodinami ve gizli kanama (eFAST: batın, perikard, akciğer) değerlendirilmeden tek bir yaralanmaya odaklanılmaz." },
+    { q: "Hemodinamisi stabil, aktif kaçağı olmayan grade II dalak laserasyonunda yaklaşım?", o: ["Acil splenektomi", "Non-operatif yönetim: yakın hemodinami ve seri hemoglobin takibi, gerekirse anjiyoembolizasyon", "Taburcu", "Yalnız antibiyotik"], c: 1, f: "Stabil hastada düşük ve orta dereceli dalak yaralanmaları çoğunlukla ameliyatsız izlenir; hemodinami bozulursa ya da aktif kaçak görülürse girişim yapılır." },
+    { q: "Bu multitravma hastasının ana branşı?", o: ["Ortopedi, en göze batan kırık", "Genel cerrahi (batın içi organ yaralanması); beyin cerrahisi ve ortopedi konsültan olarak izler", "Beyin cerrahisi", "Acil serviste 48 saat gözlem"], c: 1, f: "Multitravmada hastayı yaşamı en çok tehdit eden yaralanmanın bölümü (çoğunlukla genel cerrahi) devralır, diğer bölümler ortak takip eder. Her bölüm konsültasyon notunu yazar." }
+  ], ecgImg: null
+},
+{
+  id: "x_gis_varfarin", cons: "İç Hastalıkları · Gastroenteroloji", age: 81, sex: "Erkek", cc: "İki gündür siyah dışkı, halsizlik, varfarin kullanıyor",
+  quote: "“Kalkınca gözüm karardı, tuvalette düştüm. Dışkım zift gibi.”",
+  vit: [118, "95/60", 95, 36.5], look: "yasli", ok: "yatis", k: "GİS ve Cerrahi",
+  story: "Şevket Bey, 81 yaşında; atriyal fibrilasyon için varfarin, diz ağrısı için iki haftadır naproksen kullanıyor. İki gündür melena. Hemoglobin 7,1 g/dL (bir ay önce 13), INR 4,8, BUN/kreatinin oranı yüksek. Troponin 95'ten 120 ng/L'ye çıkmış; EKG'de AF (hız 118) ve yaygın 1 mm ST çökmesi var, göğüs ağrısı yok.",
+  abx: [
+    ["ST çökmesi var diye aspirin ve heparin yükle", "Melena arttı, tansiyon 70'e düştü. Kanayan hastaya antitrombotik verilmez."],
+    ["INR yüksek, bir hafta sonra endoskopi planla", "Gece yeniden kanadı; Glasgow-Blatchford skoru yüksek hasta 24 saat içinde endoskopi ister."]
+  ],
+  steps: [
+    { q: "Varfarinle ilişkili, hemodinamiyi bozan majör kanamada antikoagülan geri döndürme?", o: ["Yalnız taze donmuş plazma, yavaş", "Varfarini kes; 4 faktörlü protrombin kompleks konsantresi + IV K vitamini", "Protamin", "Traneksamik asit tek başına yeterli"], c: 1, f: "Majör kanamada varfarin etkisi hızla 4F-PCC ile geri çevrilir, etkinin sürmesi için IV K vitamini eklenir. TDP ancak PCC yoksa düşünülür." },
+    { q: "Troponin artışı ve ST çökmesi için en doğru yorum?", o: ["STEMİ eşdeğeri, kateter laboratuvarına", "Ağır anemi ve taşikardiye bağlı talep iskemisi (tip 2 miyokard hasarı) olası; önce kanama kontrolü, kardiyoloji ekoyla değerlendirsin", "Önemsiz", "Hemen trombolitik"], c: 1, f: "Ağır anemide oksijen sunumu azalır; troponin artışı ve yaygın ST çökmesi talep iskemisini düşündürür. Tedavi transfüzyon ve kanama kontrolüdür, antitrombotik başlanmaz." },
+    { q: "Hastanın yatışı nereye olmalı?", o: ["Kardiyoloji, troponin yüksek", "Gastroenteroloji: acil endoskopi ve kanama yönetimi; kardiyoloji konsültan olarak antikoagülasyonu birlikte planlar", "Genel cerrahi, acil ameliyat", "Acil gözlem, sabah taburcu"], c: 1, f: "Üst GİS kanamasında ana tedavi endoskopik hemostazdır; hasta gastroenterolojiye yatar. AF antikoagülasyonunun yeniden başlanması kardiyolojiyle birlikte kararlaştırılır." }
+  ], ecgImg: null
+},
+{
+  id: "x_senkop_af", cons: "Kardiyoloji", age: 68, sex: "Kadın", cc: "Mutfakta bayılma, başını çarpmış",
+  quote: "“Çay demlerken bir anda kendimi yerde buldum. Öncesinde çarpıntım oldu.”",
+  vit: [52, "108/66", 97, 36.6], look: "yasli", ok: "yatis", k: "Aritmi ve İleti",
+  story: "Nermin Hanım, 68 yaşında. Önce çarpıntı, ardından ani bilinç kaybı; kasılma, idrar kaçırma, dil ısırma yok, hemen kendine gelmiş. Kaşında kesi var. Beyin BT normal, nörolojik muayene normal. Monitörde AF (hız 140–150), dönüşte 3,8 saniyelik sinüs duraklamaları görülüyor.",
+  abx: [
+    ["Hız yüksek diye IV metoprolol yap", "AF sonlanınca 7 saniyelik duraklama oldu; hasta yeniden bayıldı."],
+    ["Başını çarptı diye nörolojiye yatır", "Nöroloji bir gece izledi; aritmi tanısı ertesi güne kaldı."]
+  ],
+  steps: [
+    { q: "Senkopun en olası mekanizması?", o: ["Epileptik nöbet", "Kardiyak (aritmik) senkop: taşi-bradi sendromu (hasta sinüs sendromu), AF sonlanınca uzun duraklama", "Vazovagal", "Ortostatik hipotansiyon"], c: 1, f: "Çarpıntının ardından prodromsuz bilinç kaybı ve monitörde AF sonrası uzun duraklamalar taşi-bradi sendromunu gösterir. Postiktal dönemin olmaması nöbete karşı bir bulgudur." },
+    { q: "Hız kontrolü için ne yaparsın?", o: ["Hemen beta bloker ya da diltiazem", "Duraklamalar olduğu için AV nodu baskılayan ilaçlar dikkatle; transkutan pace hazır, kardiyoloji konsültasyonu", "Adenozin", "Digoksin yükle, taburcu et"], c: 1, f: "Taşi-bradi sendromunda hız kontrol ilaçları duraklamaları uzatıp asistoliye yol açabilir. Pace hazırlığı ile kardiyoloji yönetir, çoğu hastaya kalıcı pacemaker takılır." },
+    { q: "Nöroloji konsültasyonu gerekli mi, hasta nereye yatar?", o: ["Nöroloji yatırmalı, bilinç kaybı oldu", "Nöroloji muayenesi ve BT normal: nörolojik neden düşük olasılık; kardiyoloji (koroner yoğun bakım) yatırır", "Beyin cerrahisi", "Taburcu, Holter dışarıdan"], c: 1, f: "Senkop nörolojik bir tanı değildir; klasik öyküsü ve normal muayenesi olan hastada nöroloji konsültasyonu çoğu zaman gereksizdir. Aritmik senkop kardiyolojiye yatar." }
+  ], ecgImg: null
+},
+{
+  id: "x_dka_pank", cons: "İç Hastalıkları · Endokrinoloji", age: 29, sex: "Kadın", cc: "Kusma, karın ağrısı, hızlı nefes; tip 1 diyabet",
+  quote: "“Üç gündür insülin yapmadım, midem bulanıyordu, yemek yemedim ki.”",
+  vit: [124, "102/64", 98, 37.2], look: "ogrenci", ok: "yatis", k: "Metabolik ve Endokrin",
+  story: "Melis Hanım, 29 yaşında, tip 1 diyabet. Üç gündür insülin yapmamış. Derin hızlı solunum, nefeste aseton kokusu. Glukoz 486, pH 7,11, HCO₃ 7, anyon açığı 28, keton pozitif, potasyum 3,9. Epigastrik ağrı sırta yayılıyor; lipaz normalin 4 katı, serum lipemik. BT: ödematöz pankreatit.",
+  abx: [["Glukoz yüksek diye hemen yüksek doz insülin bolusu yap", "Potasyum 2,6'ya düştü, monitörde ventriküler ekstrasistoller başladı."], ["Karın ağrısı var diye doğrudan genel cerrahiye yatır", "Cerrahi serviste insülin infüzyonu takibi aksadı; anyon açığı kapanmadı."]],
+  steps: [
+    { q: "DKA'da insülin infüzyonuna başlamadan önce kontrol edilmesi gereken?", o: ["Kan şekerinin 600'ün üstünde olması", "Potasyum: 3,3 mmol/L altındaysa önce potasyum replasmanı, insülin sonra", "İdrar ketonunun kaybolması", "HbA1c"], c: 1, f: "İnsülin potasyumu hücre içine sokar; potasyum 3,3'ün altındayken insülin başlamak ölümcül hipokalemiye yol açabilir. İlk saatte izotonik sıvı, ardından potasyum düzeyine göre insülin infüzyonu." },
+    { q: "Lipazı yüksek bu hastada pankreatitin olası nedeni?", o: ["Safra taşı kesin", "DKA'ya eşlik eden ağır hipertrigliseridemi (lipemik serum)", "Alkol", "İlaç"], c: 1, f: "Lipemik serum hipertrigliseridemiyi düşündürür (trigliserid > 1000 mg/dL pankreatit yapar). DKA'da lipaz pankreatit olmadan da yükselebilir; görüntüleme ve trigliserid ile ayrılır. İnsülin infüzyonu trigliseridi de düşürür." },
+    { q: "Hangi bölümler görmeli, hasta nereye yatar?", o: ["Yalnız genel cerrahi", "Genel cerrahi cerrahi patolojiyi dışlar; ana tablo ketoasidoz olduğundan endokrinoloji (yoğun bakım yatağı) yatırır", "Gastroenteroloji, ERCP için", "Acilde 6 saat izle, taburcu"], c: 1, f: "Ödematöz pankreatit cerrahi değil tıbbi bir tablodur. Cerrahi görüş, akut batını dışlamak için alınır; hasta, yönetimi belirleyen ketoasidoz nedeniyle endokrinolojiye yatar." }
+  ], ecgImg: null
+},
+{
+  id: "x_kalca_yasli", cons: "Ortopedi ve Travmatoloji", age: 87, sex: "Kadın", cc: "Evde düşme, sağ kalçada ağrı, basamıyor",
+  quote: "“Halıya takıldım evladım, kalkamadım, komşu buldu beni.”",
+  vit: [96, "148/82", 94, 36.3], look: "yasli", ok: "yatis", k: "Travma",
+  story: "Fatma Hanım, 87 yaşında. Kalp yetmezliği (EF %45), AF için apiksaban, hipertansiyon için hidroklorotiyazid kullanıyor. Evde düşmüş, sağ bacağı kısa ve dış rotasyonda. Grafi: deplase femur boyun kırığı. Sodyum 124, bilinci açık. EKG: AF, hız 92.",
+  abx: [["Sodyumu hemen %3 NaCl ile 135'e çıkar", "Üç gün sonra disartri ve yutma güçlüğü başladı: ozmotik demiyelinizasyon."], ["Ameliyatı ‘kalbi bozuk’ diye bir hafta ertele", "Yatağa bağlı kaldı; pnömoni ve bası yarası gelişti. Kalça kırığında gecikme mortaliteyi artırır."]],
+  steps: [
+    { q: "Kalça kırığı olan yaşlıda ameliyat zamanlaması?", o: ["Bir hafta stabilize edip sonra", "Mümkünse 24–48 saat içinde; gecikme mortaliteyi ve komplikasyonları artırır", "Ameliyat gerekmez, yatak istirahati", "Yalnız ağrı kesici ile taburcu"], c: 1, f: "Yaşlı kalça kırıklarında erken cerrahi (48 saat içinde) mortaliteyi, pnömoniyi, bası yarasını ve deliryumu azaltır. Ameliyat öncesi değerlendirme gecikmeye yol açmamalıdır." },
+    { q: "Kronik hiponatremide (Na 124, belirtisiz) düzeltme hızı?", o: ["İlk 6 saatte 135'e", "24 saatte en fazla 8–10 mmol/L; tiyazidi kes", "Hiç düzeltme", "Hipertonik salin bolus"], c: 1, f: "Belirtisiz kronik hiponatremide hızlı düzeltme ozmotik demiyelinizasyon yapar. Neden (tiyazid) kesilir, 24 saatte 8 mmol/L'yi geçmeyecek şekilde düzeltilir." },
+    { q: "Konsültasyon ve yatış?", o: ["Kardiyoloji yatırsın, kalp yetmezliği var", "Ortopedi yatırır; dahiliye (hiponatremi) ve kardiyoloji (ameliyat öncesi risk) konsültan olarak görüş yazar", "Dahiliye yatırsın, ortopedi sonra bakar", "Acilden huzurevine"], c: 1, f: "Ana sorun cerrahi gerektiren kırıktır; hasta ortopediye yatar. Ek hastalıklar için dahiliye ve kardiyoloji ameliyat öncesi görüş verir; ‘ameliyata engel yok’ ya da önerileriyle notunu yazar." }
+  ], ecgImg: null
+},
+{
+  id: "x_ektopik_kons", proc: "usg", cons: "Kadın Hastalıkları ve Doğum", age: 26, sex: "Kadın", cc: "Sağ alt karın ağrısı, baş dönmesi",
+  quote: "“Sabah kasıklarım sancıdı, şimdi omzuma vuruyor. Ayağa kalkınca gözüm karardı.”",
+  vit: [122, "90/55", 98, 36.6], look: "ofis", ok: "yatis", k: "Jinekoloji ve Obstetri",
+  story: "Zehra Hanım, 26 yaşında. Son adetini yedi hafta önce görmüş, ‘düzensizdir’ diyor. Sabah başlayan sağ alt kadran ağrısı, sağ omuza yayılıyor. Soluk, terli. Batında sağ alt kadran ve suprapubik hassasiyet var. Hemoglobin 9,8.",
+  abx: [["Apandisit deyip doğrudan genel cerrahiyi ara, beta-hCG'yi atla", "Cerrah ilk soru olarak gebelik testini sordu; yirmi dakika kaybedildi."], ["Ağrı kesici verip ‘adet sancısı’ deyip taburcu et", "Hasta otoparkta bayıldı. Rüptüre ektopik gebelik."]],
+  steps: [
+    { q: "Doğurganlık çağındaki kadında karın ağrısında ilk istenecek test?", o: ["Batın BT", "İdrar/serum beta-hCG", "Lipaz", "Kolonoskopi"], c: 1, f: "Doğurganlık çağındaki her kadında karın ağrısı ve özellikle hipotansiyon varsa ilk test gebelik testidir. Pozitifse ektopik gebelik dışlanana kadar akılda tutulur." },
+    { q: "Beta-hCG pozitif, uterus boş, batında serbest sıvı, hipotansif: tanı ve yaklaşım?", o: ["Düşük tehdidi, istirahat", "Rüptüre ektopik gebelik: geniş damar yolu, kan hazırlığı, acil kadın doğum ve ameliyat", "Metotreksat verip taburcu", "Apandisit, laparoskopik apendektomi"], c: 1, f: "Hemodinamisi bozuk, serbest sıvılı ektopik gebelik cerrahi acildir. Metotreksat yalnız stabil, rüptüre olmamış seçilmiş hastalar içindir." },
+    { q: "Genel cerrahi konsültasyonu gerekli miydi?", o: ["Evet, her sağ alt kadran ağrısında önce cerrahi", "Gebelik testi önce istenseydi gereksizdi; doğru bölüm kadın doğum", "Üroloji de çağrılmalı", "Hiç konsültasyon gerekmez"], c: 1, f: "Doğru sıralama işi kısaltır: beta-hCG ve yatak başı USG ile ektopik gebelik tanınınca doğrudan kadın doğum aranır. Gereksiz konsültasyon kritik hastada zaman kaybettirir." }
+  ], ecgImg: null
+},
+{
+  id: "x_tas_sepsis", cons: "Üroloji", age: 59, sex: "Kadın", cc: "Sol yan ağrısı, titreme, yüksek ateş",
+  quote: "“Böbrek taşım vardı, iki gündür sol yanım ağrıyor, şimdi titremeden duramıyorum.”",
+  vit: [128, "84/48", 95, 40.1], look: "yasli", ok: "yatis", k: "Enfeksiyon",
+  story: "Sevim Hanım, 59 yaşında, diyabetik. Sol yan ağrısı ve 40 °C ateş. İdrarda bol lökosit, nitrit pozitif. Laktat 4,1, kreatinin 2,1. 30 mL/kg sıvıya rağmen ortalama arter basıncı 58; noradrenalin başlandı. BT: sol üreterde 9 mm taş, grade 3 hidronefroz.",
+  abx: [["Yalnız antibiyotikle düzelmesini bekle", "Tıkalı, enfekte böbrek drene edilmedi; hasta 12 saat sonra entübe oldu."], ["Önce taşı kırmak için ESWL planla", "Enfeksiyon varken taş kırma kontrendike; bakteriyemi ağırlaştı."]],
+  steps: [
+    { q: "Obstrüktif pyelonefritte septik şokun kesin tedavisi?", o: ["Yalnız geniş spektrumlu antibiyotik", "Acil kaynak kontrolü: JJ stent ya da perkütan nefrostomi ile drenaj + antibiyotik", "ESWL", "Diüretik"], c: 1, f: "Enfekte ve tıkalı böbrek ürolojik acildir: antibiyotik tek başına yetmez, acil dekompresyon (retrograd JJ stent ya da nefrostomi) gerekir. Taş tedavisi enfeksiyon geçtikten sonra yapılır." },
+    { q: "Enfeksiyon hastalıkları konsültasyonu gerekli mi?", o: ["Evet, antibiyotik başlatmadan önce mutlaka", "Acil kararı değiştirmez; ampirik antibiyotik acilde başlanır, kültüre göre sonra danışılabilir", "Enfeksiyon yatırmalı", "Antibiyotik verilmemeli"], c: 1, f: "Sepsiste antibiyotik ilk saatte, kültürler alınarak acilde başlanır. Asıl belirleyici kaynak kontrolüdür; enfeksiyon görüşü yatış sonrası kültüre göre alınabilir." },
+    { q: "Hasta nereye yatar?", o: ["Enfeksiyon servisi", "Üroloji (girişim yapan bölüm); hemodinamiye göre yoğun bakımla birlikte", "Nefroloji, kreatinin yüksek", "Acil gözlem"], c: 1, f: "Kaynak kontrolünü yapan bölüm hastayı devralır. Vazopresör ihtiyacı sürerse girişim sonrası yoğun bakım ortak izler." }
+  ], ecgImg: null
+},
+{
+  id: "x_pe_rv", cons: "Göğüs Hastalıkları", age: 52, sex: "Erkek", cc: "Ani nefes darlığı, göğüste batma; iki hafta önce kalça ameliyatı",
+  quote: "“Banyoya yürürken birden nefesim kesildi, kalbim küt küt atıyor.”",
+  vit: [118, "115/70", 89, 37.0], look: "ofis", ok: "yatis", k: "Solunum",
+  story: "Ercan Bey, 52 yaşında. İki hafta önce sol total kalça protezi ameliyatı olmuş, profilaksiyi bırakmış. Ani dispne ve plöritik ağrı. Sol baldırda şişlik. BT anjiyo: bilateral ana pulmoner arterlerde trombüs, sağ ventrikül/sol ventrikül oranı 1,2. Troponin hafif yüksek, NT-proBNP yüksek. Heparin başlandı.",
+  abx: [["Troponin yüksek diye koroner anjiyografiye gönder", "Anjiyografide koronerler temizdi; trombüs akciğerdeydi, saatler kaybedildi."], ["Sağ ventrikül zorlanması var diye hipotansiyon yokken hemen tam doz tromboliz", "Ameliyat bölgesinde büyük hematom gelişti, transfüzyon gerekti."]],
+  steps: [
+    { q: "Bu pulmoner emboli hastasının risk sınıfı?", o: ["Düşük risk, ayaktan tedavi", "Orta-yüksek risk: hipotansiyon yok ama sağ ventrikül disfonksiyonu ve troponin yüksekliği var", "Yüksek risk (masif): şok var", "Pulmoner emboli değil"], c: 1, f: "Hipotansiyon varsa yüksek risk; yoksa sağ ventrikül disfonksiyonu ve troponinin ikisi birden varsa orta-yüksek risk. Bu grup antikoagülasyonla yakın izlenir, kötüleşirse kurtarma trombolizi yapılır." },
+    { q: "Rutin sistemik tromboliz bu hastada?", o: ["Hemen tam doz", "Önerilmez; antikoagülasyon + yakın monitör, hemodinami bozulursa kurtarma trombolizi", "Cerrahi embolektomi", "Yalnız oksijen"], c: 1, f: "Orta-yüksek riskte rutin tromboliz kanama riskini artırır, mortaliteyi azaltmaz. Yakın izlem ve bozulmada kurtarma trombolizi önerilir. Cerrahi embolektomi şok ve tromboliz kontrendikasyonu olanlar içindir." },
+    { q: "Hangi konsültasyonlar, yatış nereye?", o: ["Kalp damar cerrahisi yatırır", "Kardiyoloji ekoyla sağ ventrikülü değerlendirir; göğüs hastalıkları (yoğun bakım) yatırır. Cerrahi embolektomi endikasyonu yok", "Ortopedi yatırır, ameliyatı onlar yaptı", "Acilde heparin, taburcu"], c: 1, f: "PE yönetimi göğüs hastalıkları ve kardiyolojinin ortak alanıdır; çoğu merkezde göğüs hastalıkları yatırır. Kalp damar cerrahisi yalnız embolektomi endikasyonunda çağrılır." }
+  ], ecgImg: null
+},
+{
+  id: "x_inme_af", cons: "Nöroloji", age: 71, sex: "Erkek", cc: "Ani sağ kol-bacak güçsüzlüğü, konuşamıyor",
+  quote: "“Kahvaltıda çatalı düşürdü, sonra konuşamadı. Kırk dakika oldu.” (eşi)",
+  vit: [138, "185/100", 96, 36.7], look: "yasli", ok: "yatis", k: "Nöroloji",
+  story: "Hüseyin Bey, 71 yaşında. Kırk dakika önce başlayan sağ hemipleji, global afazi, sola deviasyon. NIHSS 14. Glukoz 140. Antikoagülan kullanmıyor. EKG: yeni AF, hız 136–140. Kontrastsız BT: kanama yok. BT anjiyo: sol orta serebral arter M1 oklüzyonu.",
+  abx: [["AF hızlı diye önce kardiyoversiyon yap, inmeyi sonra düşün", "Tromboliz penceresi kayboluyordu; her dakika iki milyon nöron."], ["Tansiyon yüksek diye 120'ye kadar hızla düşür", "Penumbra perfüzyonu azaldı, NIHSS 20'ye çıktı."]],
+  steps: [
+    { q: "Tromboliz öncesi kan basıncı hedefi?", o: ["120/80 altı", "185/110 mmHg altı; tromboliz sonrası 24 saat 180/105 altı", "Hiç düşürme", "220/120'ye kadar beklenir"], c: 1, f: "IV tromboliz için kan basıncı 185/110 altına indirilir ve sonrasında 24 saat 180/105 altında tutulur. Agresif düşürme penumbrayı tehlikeye atar." },
+    { q: "M1 oklüzyonunda tedavi?", o: ["Yalnız aspirin", "Kontrendikasyon yoksa IV tromboliz + mekanik trombektomi", "Heparin infüzyonu", "Beklemek, kendiliğinden açılır"], c: 1, f: "Büyük damar oklüzyonunda IV tromboliz ile birlikte mekanik trombektomi standart tedavidir; kapı-iğne süresi 60 dakikanın altında olmalıdır." },
+    { q: "Kardiyolojinin rolü ve yatış?", o: ["Kardiyoloji yatırır, AF nedeni", "Kardiyoloji hız kontrolü ve antikoagülasyon zamanlamasını önerir; hasta nöroloji (inme ünitesi / yoğun bakım) yatar", "Beyin cerrahisi yatırır", "Acilde 24 saat izle"], c: 1, f: "Akut inme nörolojinin hastasıdır. AF'ye bağlı kardiyoembolik inmede antikoagülasyon enfarkt boyutuna göre günler içinde başlanır; kardiyoloji konsültan olarak katkı verir." }
+  ], ecgImg: null
 }
 ];

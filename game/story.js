@@ -20,6 +20,9 @@ const WHO = {
   deniz: { name: 'DR. DENİZ', role: 'sen', c: '#e8e8ff' },
   nuri: { name: 'BAKKAL NURİ', role: 'borçlu', c: '#ffd84a' },
   arda: { name: 'ARDA', role: 'kardeşin', c: '#9fe870' },
+  kurye: { name: 'KURYE', role: 'Kartal\'ın adamı', c: '#c9a86a' },
+  polis: { name: 'POLİS MEMURU', role: 'Pendik Asayiş', c: '#6aa8ff' },
+  kartalci: { name: 'KARTAL\'IN ADAMI', role: 'Kaynarca', c: '#ff6a55' },
 };
 import { CREW } from './crew.js';
 for (const [k, v] of Object.entries(CREW)) WHO[k] = { name: v.name, role: v.role, c: v.c };
@@ -165,14 +168,21 @@ export function createStory(G) {
     dlg.querySelectorAll('.ch button').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); pick(+b.dataset.k); }));
     // seslendirilmiş replik: bölüm açılış çağrısı ya da sokaktayken Sedat → telefon filtresi
     const lines = D.lines;
-    vo.line(L[1], L[0] !== 'deniz' && (callLive || (L[0] === 'sedat' && CH[S.ch] && CH[S.ch].where === 'sokak')), () => D.open && D.lines === lines && D.lines[D.i] === L);
+    const a = vo.line(L[1], L[0] !== 'deniz' && (callLive || (L[0] === 'sedat' && CH[S.ch] && CH[S.ch].where === 'sokak')), () => D.open && D.lines === lines && D.lines[D.i] === L);
+    // yüz yüze teslim konuşmaları (kurye vb.) akıcı: ses bitince / okuma süresi dolunca kendiliğinden sıradaki replik
+    clearTimeout(D.autoT);
+    if (D.auto && !(last && D.choices)) {
+      const i0 = D.i, nx = () => { if (D.open && D.lines === lines && D.i === i0) { D.t0 = 0; advance(); } };
+      if (a && a !== 'queued' && a.addEventListener) { a.addEventListener('ended', () => { D.autoT = setTimeout(nx, 160); }); D.autoT = setTimeout(nx, 15000); }
+      else D.autoT = setTimeout(nx, Math.min(4200, 700 + L[1].length * 38));
+    }
   }
   let callLive = false; // telefon açıldı, ilk konuşma sürüyor
   // karakter telefonla mı konuşuyor: bölüm açılış çağrısı ya da sokaktayken Sedat'ın araması
   G.onPhone = () => D.open && (callLive || (D.lines && D.lines.some((l) => l[0] === 'sedat') && CH[S.ch] && CH[S.ch].where === 'sokak' && !G.inHospital));
   let skipCall = false, retryM = null;
-  function talk(lines, choices = null) {
-    D.open = true; D.lines = lines; D.i = 0; D.choices = choices; D.choice = -1; D.t0 = performance.now();
+  function talk(lines, choices = null, auto = false) {
+    D.open = true; D.auto = auto; D.lines = lines; D.i = 0; D.choices = choices; D.choice = -1; D.t0 = performance.now();
     G.modal = true; document.exitPointerLock?.(); G.input.clearKeys && G.input.clearKeys();
     dlg.classList.add('on'); render(); G.audio.beep && G.audio.beep(900, 0.04, 0.05);
   }
@@ -253,7 +263,7 @@ export function createStory(G) {
       if (ay.t > 70 || (ay.t > 6 && v.pos.distanceTo(P.pos) > 110)) { G.removeVehicle(v); ay = null; }
     }
   }
-  function* say(lines, choices) {
+  function* say(lines, choices, auto = false) {
     if (skipCall && !choices) {   // tekrar denemede telefon konuşması yeniden oynamaz: kısa özet
       skipCall = false; const rec = lines.filter((l) => l[0] !== 'deniz').slice(-2).map((l) => l[1]).join(' ');
       if (rec) G.hud.toast('GÖREV ÖZETİ', rec, 'good'); return null;
@@ -261,7 +271,7 @@ export function createStory(G) {
     skipCall = false;
     const withAylin = lines.some((l) => l[0] === 'aylin') && ayArrive();
     if (withAylin) while (ay && ay.state === 'come') yield;
-    talk(lines, choices); while (D.open) yield;
+    talk(lines, choices, auto); while (D.open) yield;
     if (withAylin && ay && ay.state === 'talk') { ay.state = 'wait'; ay.t = 0; }
     return D.choice;
   }
@@ -502,6 +512,47 @@ export function createStory(G) {
     { title: 'KARDEŞLER', where: 'sokak', call: 'serkan', run: kSerkan, dirty: true },
     { title: 'İKİ KİŞİ KALDI', where: 'sokak', call: 'tunc', run: kFinal, dirty: true },
   ];
+  // teslim alan kişi: ~20 m öteden yürüyerek gelir, eşyayı alır, konuşur, sonra uzaklaşıp kaybolur
+  const KURYE_C = { skin: 0xd2a27c, shirt: 0x3a2a1a, pants: 0x14161c, shoes: 0x0a0a0a, hair: 0x1a120c };
+  const POLIS_C = { skin: 0xd8a882, shirt: 0x1c2f5a, pants: 0x0d1424, shoes: 0x0a0a0a, hair: 0x20160e };
+  function* handoff(colors, label, lines, item) {
+    const me = ppos().clone(); let at = null;
+    for (let k = 0; k < 16 && !at; k++) { const a = Math.random() * Math.PI * 2, q = new THREE.Vector3(me.x + Math.sin(a) * 20, 0, me.z + Math.cos(a) * 20);
+      const h = G.world.collideCircle(q.clone(), 0.5, 0.2, 1.6); if ((!h || h.depth < 0.05) && (!G.lineOfSight || G.lineOfSight(q, me))) at = q; }
+    if (!at) { at = me.clone().add(new THREE.Vector3(14, 0, 0)); G.world.collideCircle(at, 0.5, 0); }
+    if (G.peds.length > 66) { const far = G.peds.filter((p) => !p.cop && !p.gang && !p.mission).sort((a, b) => b.pos.distanceTo(me) - a.pos.distanceTo(me))[0]; if (far) G.removePed(far); }
+    const p = G.spawnPed(at.x, at.z, { colors });
+    if (!p) { yield* say(lines); G.hud.toast('TESLİM EDİLDİ', item, 'good'); return; }
+    p.mission = true; p.block = null; p.reviveable = false; p.temper = 'calm'; p.crewName = label;
+    const mk = { pos: p.pos, color: '#ffd84a', label, mission: true, mat: { uniforms: { uT: { value: 0 } } }, chev: new THREE.Object3D(), remove() { const i = G.markers.indexOf(mk); if (i >= 0) G.markers.splice(i, 1); } };
+    G.markers.push(mk);
+    let phase = 'come', away = null, t0 = G.t;
+    const gone = () => { mk.remove(); if (G.peds.includes(p)) G.removePed(p); };
+    A().cleanup.push(() => { if (phase !== 'leave') gone(); });
+    p.ctrl = () => {
+      const pp = ppos(), d = Math.hypot(pp.x - p.pos.x, pp.z - p.pos.z);
+      if (phase === 'come') { p.yaw = Math.atan2(pp.x - p.pos.x, pp.z - p.pos.z); return d > 1.7 ? { sp: d > 8 ? 2.4 : 1.4, anim: 'Walk' } : { sp: 0, anim: 'Idle' }; }
+      if (phase === 'talk') { p.yaw = Math.atan2(pp.x - p.pos.x, pp.z - p.pos.z); return { sp: 0, anim: 'Idle' }; }
+      p.yaw = Math.atan2(away.x - p.pos.x, away.z - p.pos.z); return { sp: 1.6, anim: 'Walk' };
+    };
+    while (!p.dead && G.peds.includes(p) && Math.hypot(ppos().x - p.pos.x, ppos().z - p.pos.z) > 2.1) {
+      if (G.t - t0 > 25) { const pp = ppos(), dx = p.pos.x - pp.x, dz = p.pos.z - pp.z, l = Math.hypot(dx, dz) || 1; p.pos.set(pp.x + dx / l * 1.8, p.pos.y, pp.z + dz / l * 1.8); }   // takılırsa yanına gelsin
+      A().text(`${label} geliyor · onu bekle`); yield;
+    }
+    if (p.dead || !G.peds.includes(p)) { mk.remove(); return; }
+    phase = 'talk'; mk.remove();
+    yield* say(lines, null, true);
+    G.audio.pickup && G.audio.pickup(); G.hud.toast('TESLİM EDİLDİ', item, 'good');
+    const pp = ppos(), dx = p.pos.x - pp.x, dz = p.pos.z - pp.z, l = Math.hypot(dx, dz) || 1; away = new THREE.Vector3(p.pos.x + dx / l * 60, 0, p.pos.z + dz / l * 60);
+    phase = 'leave';
+    const iv = setInterval(() => { if (!G.peds.includes(p)) { clearInterval(iv); return; } if (p.pos.distanceTo(ppos()) > 32 || G.t - t0 > 90) { clearInterval(iv); gone(); } }, 500);
+    yield* waitS(2.2);
+  }
+  // kısa telefon çalması (görev içinden gelen arama)
+  function* callRing(who) {
+    const w = WHO[who]; phone.innerHTML = `📱 <b style="color:${w.c}">${w.name}</b> arıyor…`; phone.classList.add('on'); G.audio.ringStart && G.audio.ringStart(); A().text(`Telefon çalıyor: ${w.name}`);
+    yield* waitS(1.8); phone.classList.remove('on'); G.audio.ringStop && G.audio.ringStop(); callLive = true;
+  }
   function NCH() { return S.flags.dirty ? CH.length : CH.filter((c) => !c.dirty).length; }
 
   function* ch1() {
@@ -539,6 +590,8 @@ export function createStory(G) {
     for (const t of g) if (!t.dead) { t.ctrl = null; t.state = 'fight'; t.target = G.player; t.fightT = 1e9; t.fireCd = 0.8 + Math.random() * 1.2; }
     while (alive(g) && ppos().distanceTo(box) < 120) { A().text(`LİMAN ÇETESİ PUSUSU! Kalan: ${alive(g)} · ya da 120 m uzaklaş (${Math.round(ppos().distanceTo(box))} m)`); yield; }
     yield* goTo(spot('Köprü'), 'Çantayı Köprü altına götür');
+    yield* handoff(KURYE_C, 'KURYE', [['kurye', 'Doktor sen misin? Sedat yolladı. Çantayı ver, sen bu akşam hiç burada değildin.'], ['deniz', 'Al şunu. İçinde ne var, bilmek istemiyorum.'], ['kurye', 'İyi, bilme. Bilmeyen uzun yaşar.']], 'Çanta kuryeye verildi.');
+    yield* callRing('sedat');
     yield* say([['sedat', 'Helal doktor. Kaptan\'ın adamlarını da gördük, merak etme. Baba bundan 25 bin düştü.'], ['sedat', 'Hastaneye dön, önlüğünü giy. Bizim ihtiyacımız olacak.']]);
     pay(25000); A().finish(true, 1500, 'Borçtan ₺25.000 düştü.');
   }
@@ -747,6 +800,8 @@ export function createStory(G) {
     yield* goTo(box, 'Konteynerdeki ilaç kolilerini incele', 3.5, '#19f0ff');
     const k = yield* say([['deniz', 'Bu insülin kalemlerinin seri numarası yok… soğuk zincir hiç görmemiş. Bunlar çocuklara gidecekti.'], ['sedat', 'Doktor! Baba limanda olduğunu duydu. O koliler Kaptan\'ı bitirir: bize getir, rakipten kurtuluruz, borcun da erir.']],
       ['Kolileri Komiser Aylin\'e teslim et (delil)', 'Kolileri Sedat\'a ver (−₺200.000 borç)']);
+    if (k === 0) yield* handoff(POLIS_C, 'POLİS MEMURU', [['polis', 'Doktor bey, komiserim gönderdi. Kolileri delil torbasına alıyorum, tutanağa da imzanızı atarız.'], ['deniz', 'Seri numarası yok, soğuk zincir yok. Hepsini tek tek kaydedin.']], 'Koliler polise teslim edildi.');
+    else yield* handoff(KARTAL, 'KARTAL\'IN ADAMI', [['kartalci', 'Doktor, Sedat abi yolladı. Kolileri arabaya atıyorum, sen yolunda ol.'], ['deniz', 'Bunlar hastaların eline geçmeyecek, değil mi?'], ['kartalci', 'Orası bizim işimiz doktor.']], 'Koliler Kartal\'ın adamına verildi.');
     if (k === 0) { S.flags.aylin = (S.flags.aylin || 0) + 2; S.flags.portEvidence = true; yield* say([['aylin', 'Bu delil için teşekkürler doktor. Kaptan\'ın şirketi mühürlendi.']]); }
     else { S.flags.portKartal = true; pay(200000); yield* say([['sedat', 'Baba memnun. Kaptan\'ın elinde artık koz kalmadı.'], ['aylin', 'Koliler kayboldu doktor. Kime verdiğinizi tahmin edebiliyorum.']]); }
     save(); A().finish(true, 2200, 'Liman operasyonu bitti.');

@@ -140,7 +140,7 @@ export function hospitalDetail(G, g, H, ACIL_X, mats) {
     if (G.assets.defib) { const m = G.assets.defib.scene.clone(true); const bb = new THREE.Box3().setFromObject(m); const s = 0.42 / Math.max(0.01, bb.max.x - bb.min.x); m.scale.setScalar(s); m.position.set(x, 1.11, z); g.add(m); }
     else B(x - 0.22, x + 0.22, z - 0.16, z + 0.16, 1.11, 0.22, M({ color: 0xffc400 })); };
   cart(80.5, -53.2); cart(47, -55.5);
-  sign('RESÜSİTASYON', '#ff2040', 47, 3.4, z0 + 0.18, 3.6, 0.6);
+  // RESÜSİTASYON: Yatak 1 levhasıyla birleşti (interior.js), üst üste binmesin
   // ilaç dolabı (doğu duvarı) ve lavabolar
   B(x1 - 0.65, x1 - 0.1, -60, -54, 0, 2.2, M({ color: 0xdfe6ea, roughness: 0.3, metalness: 0.2 }), true);
   for (let k = 0; k < 5; k++) B(x1 - 0.66, x1 - 0.64, -60 + k * 1.2 + 0.05, -60 + k * 1.2 + 1.15, 0.05, 2.1, glassP);

@@ -11,6 +11,8 @@ import { loadAssets, ASSETS, humanModel, setNightUniform } from './assets.js';
 import { placeStreetProps, placeHospitalProps, placeCoastProps } from './streetprops.js';
 import { createTwoLives } from './twolives.js';
 import { createAcilFlow } from './acilflow.js';
+import { createJuniors } from './juniors.js';
+import { createFeedback } from './feedback.js';
 import { createRep } from './rep.js';
 import { createTurf } from './turf.js';
 import { createPerf, chunkInstanced } from './perf.js';
@@ -148,6 +150,8 @@ G.coastProps = placeCoastProps(G);
 G.hospProps = placeHospitalProps(G);
 G.twoLives = createTwoLives(G);
 G.acilFlow = createAcilFlow(G);
+G.juniors = createJuniors(G);
+G.feedback = createFeedback(G);
 G.repSys = createRep(G);
 G.turf = createTurf(G); G.repSys.render();
 G.weather = createWeather(G, { hemi, moon, scene });
@@ -650,6 +654,7 @@ function interactions() {
       }
     }
   }
+  if (!prompt && !(P.vehicle || P.craft) && !P.seq && G.inHospital && !G.modal && !G.clinicOpen && G.juniors) prompt = G.juniors.interact(P.pos, I.pressed('KeyE') || I.tbPressed('act'));
   if (!prompt && !(P.vehicle || P.craft) && !P.seq && G.inHospital && !G.modal) prompt = G.poli.interact(P.pos, I.pressed('KeyE') || I.tbPressed('act'));
   if (!prompt && !(P.vehicle || P.craft) && !P.seq && G.inHospital && !G.modal && !P.sitAt) prompt = G.stretch.interact(P.pos, I.pressed('KeyE') || I.tbPressed('act'));
   if (!prompt && G.inHome && G.homes && !G.modal) prompt = G.homes.interact(P.pos, I.pressed('KeyE') || I.tbPressed('act')) || '';
@@ -726,7 +731,7 @@ function tick(dt, quiet = false) {
     G.pickups.update(dt);
     G.gore.update(dt); G.cover.update(dt); G.pursuit.update(dt); G.after.update(dt); G.knock.update(dt); if (G.suburbs) G.suburbs.update(dt); if (G.esnaf) G.esnaf.update(dt); if (G.mahalle) G.mahalle.update(dt); if (G.toren) G.toren.update(dt); if (G.epilog) G.epilog.update(dt); G.street.update(dt); G.arms.update(dt); G.shells.update(dt);
     G.taserFX.update(dt, G.player.rig && G.player.rig.kind === 'taser' ? G.player.rig.muzzle(new THREE.Vector3()) : null);
-    G.clinic.update(dt); G.poli.update(dt); G.stretch.update(dt); G.muzzleUpdate(dt); if (G.streetProps) G.streetProps.update(dt); G.twoLives.update(dt); G.acilFlow.update(dt); G.runLater(); G.repSys.update(dt); G.turf.update(dt); if (G.idleNPCs) for (const v of G.idleNPCs) v.update(dt);
+    G.clinic.update(dt); G.poli.update(dt); G.stretch.update(dt); G.muzzleUpdate(dt); if (G.streetProps) G.streetProps.update(dt); G.twoLives.update(dt); G.acilFlow.update(dt); G.juniors.update(dt); G.feedback.update(dt); G.runLater(); G.repSys.update(dt); G.turf.update(dt); if (G.idleNPCs) for (const v of G.idleNPCs) v.update(dt);
     G.story.update(dt);
     G.crew.update(dt);
     if (G.roofLift) G.roofLift.update(dt);
@@ -801,7 +806,14 @@ function tick(dt, quiet = false) {
 }
 requestAnimationFrame(frame);
 
-playBtn.addEventListener('click', () => {
+// 18 yaş onayı: bir kez işaretlenince hatırlanır; işaretlenmeden oyun başlamaz
+const ageCb = document.getElementById('age18cb');
+try { if (localStorage.getItem('pendik2077.age18')) ageCb.checked = true; } catch (e) {}
+ageCb.addEventListener('change', () => { try { ageCb.checked ? localStorage.setItem('pendik2077.age18', '1') : localStorage.removeItem('pendik2077.age18'); } catch (e) {} document.getElementById('age18').style.color = ''; });
+const ageOk = () => ageCb.checked || Q.has('auto');
+document.getElementById('quizBtn').addEventListener('click', (e) => { if (!ageOk()) { e.stopImmediatePropagation(); document.getElementById('age18').style.color = '#ff5a6e'; } }, true);
+playBtn.addEventListener('click', (e) => {
+  if (!ageOk()) { e.stopImmediatePropagation(); const l = document.getElementById('age18'); l.style.color = '#ff5a6e'; l.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 260 }); return; }
   document.getElementById('menu').classList.add('hidden');
   G.hud.show(); G.audio.init(); started = true; G.started = true;
   if (MOB || G.input.touch) document.getElementById('touch').classList.remove('hidden');

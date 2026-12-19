@@ -94,6 +94,8 @@ export function createVO(G) {
   function stopLine() { pending = null; if (cur && cur.vkind === 'line') stop(0.12); }
   return {
     play, stop, line, stopLine, nurse, bark,
+    // konsültasyon diyaloğu: hemşire manifestindeki anahtarı hemen çalar (telefonda ise telefon filtresiyle); bitişini beklemek için Audio döner
+    nkey(key, phone = false) { if (!on() || !nurseMan || !nurseMan[key]) return null; if (cur) stop(0.05); lastNurse = performance.now() / 1000; return start(nurseMan[key], 'nurse', phone); },
     has: (text) => !!(lines && lines[text]),
     get playing() { return !!cur && !cur.paused; },
     get kind() { return cur ? cur.vkind : null; },

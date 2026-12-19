@@ -186,5 +186,3325 @@
  "ece_pol8": {
   "who": "ece",
   "t": "Hocam, ben burada monitörlere bakarım. Siz bir Pol üçe uğrayın, hastalar ayakta kaldı."
+ },
+ "ece_crrt_set": {
+  "who": "ece",
+  "t": "Hocam set takılı, hatlar serumla dolduruldu. Kırmızıyı arteriyel, maviyi venöz lümene bağlayın lütfen."
+ },
+ "ece_crrt_go": {
+  "who": "ece",
+  "t": "Tamam, ayarları giriyorum: CVVHD, kan akımı yüz elli, diyalizat iki bin, net çekim saatte elli. Sitratla bölgesel antikoagülasyon, kalsiyumu da bağlıyorum. Pompayı başlatıyorum."
+ },
+ "ece_noans": {
+  "who": "ece",
+  "t": "Hocam dahili açmıyor. Nöbetçinin cep numarası rehberde yazıyor, oradan deneyin."
+ },
+ "ece_kase": {
+  "who": "ece",
+  "t": "Tamam hocam, kaşenizi bastım, hasta yatış listesine girdi. Konsültanı haberdar ediyorum."
+ },
+ "jr_tube_o_0": {
+  "who": "j_berk",
+  "t": "Abi, şey... yedi numaradaki travmalıya göğüs tüpü takmaya çalıştım. Takamadım abi."
+ },
+ "jr_tube_o_1": {
+  "who": "j_berk",
+  "t": "Kaburgaya dayandım, bir türlü geçemedim. Hasta da bana \"kasap mısın oğlum\" dedi."
+ },
+ "jr_tube_p0_0": {
+  "who": "deniz",
+  "t": "Yıl olmuş 2077, hâlâ bir tüpü takamadın mı oğlum? Çekil, göstereyim."
+ },
+ "jr_tube_r0_0": {
+  "who": "j_berk",
+  "t": "Haklısın abi, rezil oldum. İzliyorum, not alıyorum."
+ },
+ "jr_tube_p1_0": {
+  "who": "deniz",
+  "t": "Kaburganın üst kenarından gir, alt kenarda damar sinir paketi var. Künt diseksiyon, parmağını sok, sonra tüp. Bir daha dene."
+ },
+ "jr_tube_r1_0": {
+  "who": "j_berk",
+  "t": "Üst kenar, künt diseksiyon... tamam abi. Gidiyorum, bu sefer takacağım."
+ },
+ "jr_tube_r1_1": {
+  "who": "deniz",
+  "t": "Takamazsan nöbet listesinde bayramı sana yazarım, haberin olsun."
+ },
+ "jr_tube_r1_2": {
+  "who": "j_berk",
+  "t": "Abi yapma ya! Tamam, takacağım."
+ },
+ "jr_tube_p2_0": {
+  "who": "deniz",
+  "t": "Bana ne oğlum, hasta senin değil mi? Git bir daha dene."
+ },
+ "jr_tube_r2_0": {
+  "who": "j_berk",
+  "t": "Abi ama hasta morarıyor... Peki, tamam."
+ },
+ "jr_tube_r2_1": {
+  "who": "deniz",
+  "t": "Dur dur, gel. Morarıyorsa iş ciddi. Göster bakayım."
+ },
+ "jr_intub_o_0": {
+  "who": "j_dilara",
+  "t": "Hocam! Üç numarayı entübe edemedim. İki deneme oldu, satürasyon seksen sekize düştü."
+ },
+ "jr_intub_o_1": {
+  "who": "j_dilara",
+  "t": "Kordları göremiyorum hocam, her yer salya."
+ },
+ "jr_intub_p0_0": {
+  "who": "deniz",
+  "t": "Dur! Denemeyi bırak, önce maske balonla oksijenle. Aspiratörü aç, sonra beraber bakarız."
+ },
+ "jr_intub_r0_0": {
+  "who": "j_dilara",
+  "t": "Tamam hocam, balonluyorum. Satürasyon toparlanıyor."
+ },
+ "jr_intub_r0_1": {
+  "who": "deniz",
+  "t": "Aferin. Üçüncü deneme benden. Videolaringoskopu getir."
+ },
+ "jr_intub_p1_0": {
+  "who": "deniz",
+  "t": "Bir daha dene, üçüncüde olur. Ben de ilk yılımda böyleydim."
+ },
+ "jr_intub_r1_0": {
+  "who": "j_dilara",
+  "t": "Hocam... satürasyon yetmiş beş! Bradikardi başladı!"
+ },
+ "jr_intub_r1_1": {
+  "who": "deniz",
+  "t": "Tamam tamam, çekil! Balon maske! Hiç denemeye devam edilir mi böyle?"
+ },
+ "jr_intub_p2_0": {
+  "who": "deniz",
+  "t": "2077'de hâlâ tüpü kordlardan geçiremiyorsak yazık bize. Gel, laringoskopu tutuşundan başlayalım."
+ },
+ "jr_intub_r2_0": {
+  "who": "j_dilara",
+  "t": "Hocam ben laringoskopu bıçak gibi tutuyordum galiba."
+ },
+ "jr_intub_r2_1": {
+  "who": "deniz",
+  "t": "Bileğini kırma, kolunla kaldır. Hadi, birlikte."
+ },
+ "jr_potas_o_0": {
+  "who": "j_berk",
+  "t": "Abi, diyaliz hastasının potasyumu altı virgül sekiz çıktı. EKG'de sivri T var."
+ },
+ "jr_potas_o_1": {
+  "who": "j_berk",
+  "t": "Kayeksalat versem, sabaha düşer herhalde, değil mi abi?"
+ },
+ "jr_potas_p0_0": {
+  "who": "deniz",
+  "t": "Sabaha hasta kalmaz oğlum. Önce kalsiyum glukonat, kalbi koru. Sonra insülin dekstroz, salbutamol nebül. Nefrolojiyi de ara."
+ },
+ "jr_potas_r0_0": {
+  "who": "j_berk",
+  "t": "Kalsiyum, insülin, salbutamol. Tamam abi, koşuyorum!"
+ },
+ "jr_potas_r0_1": {
+  "who": "deniz",
+  "t": "Koş koş. Kalsiyumu yavaş ver, monitörden ayrılma."
+ },
+ "jr_potas_p1_0": {
+  "who": "deniz",
+  "t": "Ver kayeksalatı, sabah bakarız."
+ },
+ "jr_potas_r1_0": {
+  "who": "j_berk",
+  "t": "Abi... monitörde QRS genişledi galiba."
+ },
+ "jr_potas_r1_1": {
+  "who": "deniz",
+  "t": "Ne duruyorsun! Kalsiyum glukonat, şimdi! Önce kalbi koruyoruz, kayeksalat çay kaşığıyla deniz boşaltmak gibi."
+ },
+ "jr_potas_p2_0": {
+  "who": "deniz",
+  "t": "Diyalize hemen bağlansın, başka bir şeye gerek yok."
+ },
+ "jr_potas_r2_0": {
+  "who": "j_berk",
+  "t": "Abi diyaliz ekibi kırk dakikaya gelirmiş."
+ },
+ "jr_potas_r2_1": {
+  "who": "deniz",
+  "t": "O zaman beklerken kalsiyum, insülin dekstroz, salbutamol. Diyaliz kesin tedavi ama köprüyü kurman lazım."
+ },
+ "jr_trop_o_0": {
+  "who": "j_dilara",
+  "t": "Hocam, ishalli yaşlı teyzenin troponini biraz yüksek çıktı. Kardiyolojiyi arayayım mı?"
+ },
+ "jr_trop_o_1": {
+  "who": "j_dilara",
+  "t": "Geçen sefer Doktor Selin bana telefonda çok kızdı da..."
+ },
+ "jr_trop_p0_0": {
+  "who": "deniz",
+  "t": "Önce EKG ve kliniğe bak. Göğüs ağrısı yok, böbreği bozuk, hipovolemik. Seri troponin al, artış varsa ara. Ararken de EKG'yi hazır tut."
+ },
+ "jr_trop_r0_0": {
+  "who": "j_dilara",
+  "t": "Tamam hocam. Seri troponin, EKG... Sonra notlarımla arayacağım."
+ },
+ "jr_trop_r0_1": {
+  "who": "deniz",
+  "t": "Bak, hazırlıklı ararsan kimse sana kızmaz. Kızarsa da bana yönlendir."
+ },
+ "jr_trop_p1_0": {
+  "who": "deniz",
+  "t": "Ara tabii, troponin yüksekse hep kardiyoloji bakar."
+ },
+ "jr_trop_r1_0": {
+  "who": "j_dilara",
+  "t": "Aradım hocam... Doktor Selin \"EKG'ye baktın mı kızım\" dedi, kapattı."
+ },
+ "jr_trop_r1_1": {
+  "who": "deniz",
+  "t": "Haklı. Önce EKG, öykü, seri troponin. Sonra yine ararız, bu sefer beraber."
+ },
+ "jr_lp_o_0": {
+  "who": "j_berk",
+  "t": "Abi LP yapıyorum, üç kere kemiğe çarptım. Hasta \"doktor bey kemik mi topluyorsun\" dedi."
+ },
+ "jr_lp_o_1": {
+  "who": "j_berk",
+  "t": "Ben galiba LP'yi sevmiyorum abi."
+ },
+ "jr_lp_p0_0": {
+  "who": "deniz",
+  "t": "LP de seni sevmiyor zaten. Hastayı fetal pozisyona al, iğneyi göbeğe doğru hafif sefalad ver. Çekil, göstereyim."
+ },
+ "jr_lp_r0_0": {
+  "who": "j_berk",
+  "t": "Fetal pozisyon, sefalad... Tamam abi, kamera kayıtta, izliyorum."
+ },
+ "jr_lp_p1_0": {
+  "who": "deniz",
+  "t": "Daha kalın iğne al, kemiği deler geçersin."
+ },
+ "jr_lp_r1_0": {
+  "who": "j_berk",
+  "t": "Abi... bu doğru mu? Hemşire Ece bana garip garip baktı."
+ },
+ "jr_lp_r1_1": {
+  "who": "deniz",
+  "t": "Şaka yaptım oğlum, kalın iğne baş ağrısı yapar. Gel, beraber yapalım."
+ },
+ "jr_simit_o_0": {
+  "who": "j_berk",
+  "t": "Abi kantinden simit aldım, sana da aldım. Bir de... yeşil alanda yirmi hasta bekliyor."
+ },
+ "jr_simit_o_1": {
+  "who": "j_berk",
+  "t": "Hepsine ben mi bakayım?"
+ },
+ "jr_simit_p0_0": {
+  "who": "deniz",
+  "t": "Simit kabul, hastalar senin çömez. Takıldığında çağır, ama her soğuk algınlığı için değil."
+ },
+ "jr_simit_r0_0": {
+  "who": "j_berk",
+  "t": "Anlaşıldı abi. Bir de çay getireyim mi?"
+ },
+ "jr_simit_r0_1": {
+  "who": "deniz",
+  "t": "Getir, ama hastaları bekletme. Kıdem böyle bir şey oğlum."
+ },
+ "jr_simit_p1_0": {
+  "who": "deniz",
+  "t": "Yarısı senin, yarısı benim. Ama ben kırmızı alandayım, yeşilin hepsi senin."
+ },
+ "jr_simit_r1_0": {
+  "who": "j_berk",
+  "t": "Abi bu hesapta bir yanlışlık var ama... tamam."
+ },
+ "jr_simit_r1_1": {
+  "who": "deniz",
+  "t": "Matematik değil bu, hiyerarşi. Hadi bakalım."
+ },
+ "jr_ng_o_0": {
+  "who": "j_dilara",
+  "t": "Hocam, GİS kanamalı amcaya nazogastrik takmaya çalıştım, sonda ağzından çıktı."
+ },
+ "jr_ng_o_1": {
+  "who": "j_dilara",
+  "t": "Amca da \"kızım ben de bunu istemiyorum zaten\" dedi."
+ },
+ "jr_ng_p0_0": {
+  "who": "deniz",
+  "t": "Amca haklı. Burnu ölç, başı hafif öne eğik, yutkundururken ilerlet. Ağızdan çıkıyorsa kıvrılıyordur; sondayı soğut, sertleşsin."
+ },
+ "jr_ng_r0_0": {
+  "who": "j_dilara",
+  "t": "Soğutmak! Aklıma hiç gelmedi hocam. Hemen deniyorum."
+ },
+ "jr_ng_r0_1": {
+  "who": "deniz",
+  "t": "Bak bakalım, bu sefer mideye gitsin, amca da gönlünü versin."
+ },
+ "jr_ng_p1_0": {
+  "who": "deniz",
+  "t": "2077'de hâlâ nazogastrikle mi uğraşıyoruz? Bırak, endoskopi zaten bakacak."
+ },
+ "jr_ng_r1_0": {
+  "who": "j_dilara",
+  "t": "Hocam gastroenteroloji kırk dakikaya gelecekmiş."
+ },
+ "jr_ng_r1_1": {
+  "who": "deniz",
+  "t": "Olsun. Endoskopiye kadar kanamayı izlemen lazım, tak şunu. Başı öne eğ, yutkundur."
+ },
+ "jr_back_berk_hi_0": {
+  "who": "j_berk",
+  "t": "Abi sen efsanesin! Ben bunu bir ayda öğrenemem."
+ },
+ "jr_back_berk_hime_0": {
+  "who": "deniz",
+  "t": "Öğrenirsin. Ben de ilk yılımda kaburga saydım durdum."
+ },
+ "jr_back_berk_mid_0": {
+  "who": "j_berk",
+  "t": "Tamam abi, oldu. Bu sefer bir sonrakini ben yapacağım."
+ },
+ "jr_back_berk_midme_0": {
+  "who": "deniz",
+  "t": "Tamam, bir sonraki senin. Ben de arkanda olacağım."
+ },
+ "jr_back_berk_lo_0": {
+  "who": "j_berk",
+  "t": "Abi... sen de biraz zorlandın ama. Merak etme, kimseye söylemem."
+ },
+ "jr_back_berk_lome_0": {
+  "who": "deniz",
+  "t": "Söylersen nöbet listesinde bayramı sana yazarım."
+ },
+ "jr_back_dilara_hi_0": {
+  "who": "j_dilara",
+  "t": "Abi sen efsanesin! Ben bunu bir ayda öğrenemem."
+ },
+ "jr_back_dilara_hime_0": {
+  "who": "deniz",
+  "t": "Öğrenirsin. Ben de ilk yılımda kaburga saydım durdum."
+ },
+ "jr_back_dilara_mid_0": {
+  "who": "j_dilara",
+  "t": "Tamam abi, oldu. Bu sefer bir sonrakini ben yapacağım."
+ },
+ "jr_back_dilara_midme_0": {
+  "who": "deniz",
+  "t": "Tamam, bir sonraki senin. Ben de arkanda olacağım."
+ },
+ "jr_back_dilara_lo_0": {
+  "who": "j_dilara",
+  "t": "Abi... sen de biraz zorlandın ama. Merak etme, kimseye söylemem."
+ },
+ "jr_back_dilara_lome_0": {
+  "who": "deniz",
+  "t": "Söylersen nöbet listesinde bayramı sana yazarım."
+ },
+ "jr_pres_berk_o_0": {
+  "who": "j_berk",
+  "t": "Hocam, bir hastayı muayene ettim. Size sunabilir miyim?"
+ },
+ "jr_pres_berk_p0_0": {
+  "who": "deniz",
+  "t": "Anlat bakalım. Gel, dosyaya beraber bakalım."
+ },
+ "jr_pres_berk_r0_0": {
+  "who": "j_berk",
+  "t": "Tamam hocam, dosyayı açıyorum."
+ },
+ "jr_pres_berk_p1_0": {
+  "who": "deniz",
+  "t": "Güzel. Tetkiklerini iste, monitöre al, sonuçlar çıkınca bana gel."
+ },
+ "jr_pres_berk_r1_0": {
+  "who": "j_berk",
+  "t": "Tamam hocam, kan tahlilleri ve EKG istiyorum. Çıkınca gelirim."
+ },
+ "jr_pres_dilara_o_0": {
+  "who": "j_dilara",
+  "t": "Hocam, bir hastayı muayene ettim. Size sunabilir miyim?"
+ },
+ "jr_pres_dilara_p0_0": {
+  "who": "deniz",
+  "t": "Anlat bakalım. Gel, dosyaya beraber bakalım."
+ },
+ "jr_pres_dilara_r0_0": {
+  "who": "j_dilara",
+  "t": "Tamam hocam, dosyayı açıyorum."
+ },
+ "jr_pres_dilara_p1_0": {
+  "who": "deniz",
+  "t": "Güzel. Tetkiklerini iste, monitöre al, sonuçlar çıkınca bana gel."
+ },
+ "jr_pres_dilara_r1_0": {
+  "who": "j_dilara",
+  "t": "Tamam hocam, kan tahlilleri ve EKG istiyorum. Çıkınca gelirim."
+ },
+ "jr_pc_berk_b637b17a": {
+  "who": "j_berk",
+  "t": "elli iki yaşında erkek hasta, geçen günkü göğüs ağrısı. Nabız seksen iki, tansiyon yüz otuz altı seksen dört, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_b637b17a": {
+  "who": "j_dilara",
+  "t": "elli iki yaşında erkek hasta, geçen günkü göğüs ağrısı. Nabız seksen iki, tansiyon yüz otuz altı seksen dört, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_61620957": {
+  "who": "j_berk",
+  "t": "altmış bir yaşında kadın hasta, sıkıştırıcı göğüs ağrısı, terleme. Nabız doksan altı, tansiyon yüz otuz seksen, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_dilara_61620957": {
+  "who": "j_dilara",
+  "t": "altmış bir yaşında kadın hasta, sıkıştırıcı göğüs ağrısı, terleme. Nabız doksan altı, tansiyon yüz otuz seksen, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_berk_c90b440e": {
+  "who": "j_berk",
+  "t": "yirmi sekiz yaşında erkek hasta, yatınca artan göğüs ağrısı. Nabız yüz dört, tansiyon yüz yirmi iki yetmiş altı, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_c90b440e": {
+  "who": "j_dilara",
+  "t": "yirmi sekiz yaşında erkek hasta, yatınca artan göğüs ağrısı. Nabız yüz dört, tansiyon yüz yirmi iki yetmiş altı, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_97b2f1ed": {
+  "who": "j_berk",
+  "t": "yirmi iki yaşında erkek hasta, batıcı göğüs ağrısı (üç gün). Nabız elli iki, tansiyon yüz on sekiz altmış sekiz, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_97b2f1ed": {
+  "who": "j_dilara",
+  "t": "yirmi iki yaşında erkek hasta, batıcı göğüs ağrısı (üç gün). Nabız elli iki, tansiyon yüz on sekiz altmış sekiz, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_3b770ebe": {
+  "who": "j_berk",
+  "t": "elli sekiz yaşında erkek hasta, göğüs ağrısı, nitrat sonrası şok. Nabız elli sekiz, tansiyon yetmiş kırk, satürasyon yüzde doksan dört."
+ },
+ "jr_pc_dilara_3b770ebe": {
+  "who": "j_dilara",
+  "t": "elli sekiz yaşında erkek hasta, göğüs ağrısı, nitrat sonrası şok. Nabız elli sekiz, tansiyon yetmiş kırk, satürasyon yüzde doksan dört."
+ },
+ "jr_pc_berk_0219e2f7": {
+  "who": "j_berk",
+  "t": "kırk sekiz yaşında erkek hasta, göğüs ağrısı. Nabız doksan iki, tansiyon yüz kırk iki doksan, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_0219e2f7": {
+  "who": "j_dilara",
+  "t": "kırk sekiz yaşında erkek hasta, göğüs ağrısı. Nabız doksan iki, tansiyon yüz kırk iki doksan, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_8a8bb7cd": {
+  "who": "j_berk",
+  "t": "yetmiş iki yaşında kadın hasta, çarpıntı, baygınlık hissi. Nabız yüz elli iki, tansiyon seksen elli, satürasyon yüzde doksan üç."
+ },
+ "jr_pc_dilara_8a8bb7cd": {
+  "who": "j_dilara",
+  "t": "yetmiş iki yaşında kadın hasta, çarpıntı, baygınlık hissi. Nabız yüz elli iki, tansiyon seksen elli, satürasyon yüzde doksan üç."
+ },
+ "jr_pc_berk_9d607a66": {
+  "who": "j_berk",
+  "t": "yirmi altı yaşında kadın hasta, ani başlayan çarpıntı. Nabız yüz doksan, tansiyon yüz yirmi yetmiş, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_9d607a66": {
+  "who": "j_dilara",
+  "t": "yirmi altı yaşında kadın hasta, ani başlayan çarpıntı. Nabız yüz doksan, tansiyon yüz yirmi yetmiş, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_32cfe6c1": {
+  "who": "j_berk",
+  "t": "altmış yaşında erkek hasta, çarpıntı, baygınlık hissi. Nabız yüz yetmiş, tansiyon yüz altmış, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_dilara_32cfe6c1": {
+  "who": "j_dilara",
+  "t": "altmış yaşında erkek hasta, çarpıntı, baygınlık hissi. Nabız yüz yetmiş, tansiyon yüz altmış, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_berk_c6925622": {
+  "who": "j_berk",
+  "t": "yetmiş sekiz yaşında kadın hasta, bayılma, çok yavaş nabız. Nabız otuz sekiz, tansiyon seksen beş elli, satürasyon yüzde doksan dört."
+ },
+ "jr_pc_dilara_c6925622": {
+  "who": "j_dilara",
+  "t": "yetmiş sekiz yaşında kadın hasta, bayılma, çok yavaş nabız. Nabız otuz sekiz, tansiyon seksen beş elli, satürasyon yüzde doksan dört."
+ },
+ "jr_pc_berk_48881d72": {
+  "who": "j_berk",
+  "t": "seksen yaşında kadın hasta, bulantı, sarı görme, yavaş nabız. Nabız kırk, tansiyon yüz on altmış, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_dilara_48881d72": {
+  "who": "j_dilara",
+  "t": "seksen yaşında kadın hasta, bulantı, sarı görme, yavaş nabız. Nabız kırk, tansiyon yüz on altmış, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_berk_11340131": {
+  "who": "j_berk",
+  "t": "yetmiş yaşında erkek hasta, soğukta bulunan bilinçsiz hasta. Nabız otuz dört, tansiyon seksen sekiz elli, satürasyon yüzde doksan."
+ },
+ "jr_pc_dilara_11340131": {
+  "who": "j_dilara",
+  "t": "yetmiş yaşında erkek hasta, soğukta bulunan bilinçsiz hasta. Nabız otuz dört, tansiyon seksen sekiz elli, satürasyon yüzde doksan."
+ },
+ "jr_pc_berk_ed20a959": {
+  "who": "j_berk",
+  "t": "kırk yaşında kadın hasta, güçsüzlük, çarpıntı. Nabız yüz sekiz, tansiyon yüz dört altmış dört, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_ed20a959": {
+  "who": "j_dilara",
+  "t": "kırk yaşında kadın hasta, güçsüzlük, çarpıntı. Nabız yüz sekiz, tansiyon yüz dört altmış dört, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_4afbd36d": {
+  "who": "j_berk",
+  "t": "altmış beş yaşında erkek hasta, aşırı güçsüzlük, nabız düşük. Nabız otuz sekiz, tansiyon doksan elli, satürasyon yüzde doksan iki."
+ },
+ "jr_pc_dilara_4afbd36d": {
+  "who": "j_dilara",
+  "t": "altmış beş yaşında erkek hasta, aşırı güçsüzlük, nabız düşük. Nabız otuz sekiz, tansiyon doksan elli, satürasyon yüzde doksan iki."
+ },
+ "jr_pc_berk_4d0ce1d0": {
+  "who": "j_berk",
+  "t": "otuz dört yaşında kadın hasta, çarpıntı, baygınlık hissi. Nabız doksan altı, tansiyon yüz iki altmış dört, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_4d0ce1d0": {
+  "who": "j_dilara",
+  "t": "otuz dört yaşında kadın hasta, çarpıntı, baygınlık hissi. Nabız doksan altı, tansiyon yüz iki altmış dört, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_71b74308": {
+  "who": "j_berk",
+  "t": "yirmi sekiz yaşında erkek hasta, çarpıntı atakları, ekg anormal. Nabız altmış sekiz, tansiyon yüz on sekiz yetmiş iki, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_71b74308": {
+  "who": "j_dilara",
+  "t": "yirmi sekiz yaşında erkek hasta, çarpıntı atakları, ekg anormal. Nabız altmış sekiz, tansiyon yüz on sekiz yetmiş iki, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_1fde6c36": {
+  "who": "j_berk",
+  "t": "elli beş yaşında erkek hasta, bayıldı, nabız yok. Nabız sıfır, tansiyon —."
+ },
+ "jr_pc_dilara_1fde6c36": {
+  "who": "j_dilara",
+  "t": "elli beş yaşında erkek hasta, bayıldı, nabız yok. Nabız sıfır, tansiyon —."
+ },
+ "jr_pc_berk_4d693a86": {
+  "who": "j_berk",
+  "t": "elli beş yaşında kadın hasta, nefes darlığı, hipotansiyon. Nabız yüz yirmi, tansiyon seksen elli beş, satürasyon yüzde doksan iki."
+ },
+ "jr_pc_dilara_4d693a86": {
+  "who": "j_dilara",
+  "t": "elli beş yaşında kadın hasta, nefes darlığı, hipotansiyon. Nabız yüz yirmi, tansiyon seksen elli beş, satürasyon yüzde doksan iki."
+ },
+ "jr_pc_berk_8ddf8780": {
+  "who": "j_berk",
+  "t": "kırk beş yaşında kadın hasta, ani nefes darlığı, bayılma. Nabız yüz yirmi beş, tansiyon seksen elli, satürasyon yüzde seksen sekiz."
+ },
+ "jr_pc_dilara_8ddf8780": {
+  "who": "j_dilara",
+  "t": "kırk beş yaşında kadın hasta, ani nefes darlığı, bayılma. Nabız yüz yirmi beş, tansiyon seksen elli, satürasyon yüzde seksen sekiz."
+ },
+ "jr_pc_berk_3d1e97d1": {
+  "who": "j_berk",
+  "t": "otuz beş yaşında erkek hasta, ateşli grip sırasında bayılma. Nabız doksan altı, tansiyon yüz on iki yetmiş, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_3d1e97d1": {
+  "who": "j_dilara",
+  "t": "otuz beş yaşında erkek hasta, ateşli grip sırasında bayılma. Nabız doksan altı, tansiyon yüz on iki yetmiş, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_a6bbc91a": {
+  "who": "j_berk",
+  "t": "kırk beş yaşında kadın hasta, hayatının en şiddetli baş ağrısı. Nabız yüz, tansiyon yüz altmış sekiz doksan altı, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_a6bbc91a": {
+  "who": "j_dilara",
+  "t": "kırk beş yaşında kadın hasta, hayatının en şiddetli baş ağrısı. Nabız yüz, tansiyon yüz altmış sekiz doksan altı, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_1414c975": {
+  "who": "j_berk",
+  "t": "kırk iki yaşında kadın hasta, gök gürültüsü gibi baş ağrısı. Nabız doksan, tansiyon yüz kırk sekiz seksen sekiz, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_1414c975": {
+  "who": "j_dilara",
+  "t": "kırk iki yaşında kadın hasta, gök gürültüsü gibi baş ağrısı. Nabız doksan, tansiyon yüz kırk sekiz seksen sekiz, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_83cf65ca": {
+  "who": "j_berk",
+  "t": "seksen yaşında erkek hasta, düştü, baş ağrısı. Nabız seksen dört, tansiyon yüz elli seksen dört, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_dilara_83cf65ca": {
+  "who": "j_dilara",
+  "t": "seksen yaşında erkek hasta, düştü, baş ağrısı. Nabız seksen dört, tansiyon yüz elli seksen dört, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_berk_a92b735e": {
+  "who": "j_berk",
+  "t": "on dokuz yaşında erkek hasta, maçta topla kafaya darbe, şimdi uyku hali. Nabız elli sekiz, tansiyon yüz kırk sekiz seksen iki, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_a92b735e": {
+  "who": "j_dilara",
+  "t": "on dokuz yaşında erkek hasta, maçta topla kafaya darbe, şimdi uyku hali. Nabız elli sekiz, tansiyon yüz kırk sekiz seksen iki, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_6dbf9ac2": {
+  "who": "j_berk",
+  "t": "altmış sekiz yaşında kadın hasta, sağ kolda güçsüzlük, konuşma bozukluğu. Nabız seksen sekiz, tansiyon yüz yetmiş iki doksan altı, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_dilara_6dbf9ac2": {
+  "who": "j_dilara",
+  "t": "altmış sekiz yaşında kadın hasta, sağ kolda güçsüzlük, konuşma bozukluğu. Nabız seksen sekiz, tansiyon yüz yetmiş iki doksan altı, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_berk_0304e802": {
+  "who": "j_berk",
+  "t": "altmış yaşında erkek hasta, sırta yayılan yırtılıcı göğüs ağrısı. Nabız yüz dört, tansiyon yüz doksan yüz, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_dilara_0304e802": {
+  "who": "j_dilara",
+  "t": "altmış yaşında erkek hasta, sırta yayılan yırtılıcı göğüs ağrısı. Nabız yüz dört, tansiyon yüz doksan yüz, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_berk_9aabd24d": {
+  "who": "j_berk",
+  "t": "yetmiş iki yaşında erkek hasta, karın ve bel ağrısı, bayılma. Nabız yüz on sekiz, tansiyon yetmiş sekiz elli, satürasyon yüzde doksan dört."
+ },
+ "jr_pc_dilara_9aabd24d": {
+  "who": "j_dilara",
+  "t": "yetmiş iki yaşında erkek hasta, karın ve bel ağrısı, bayılma. Nabız yüz on sekiz, tansiyon yetmiş sekiz elli, satürasyon yüzde doksan dört."
+ },
+ "jr_pc_berk_4f3143a9": {
+  "who": "j_berk",
+  "t": "elli sekiz yaşında erkek hasta, ani şiddetli epigastrik ağrı. Nabız yüz on iki, tansiyon yüz iki altmış dört, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_dilara_4f3143a9": {
+  "who": "j_dilara",
+  "t": "elli sekiz yaşında erkek hasta, ani şiddetli epigastrik ağrı. Nabız yüz on iki, tansiyon yüz iki altmış dört, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_berk_3004af80": {
+  "who": "j_berk",
+  "t": "kırk beş yaşında erkek hasta, epigastrik ağrı, sırta vuruyor. Nabız yüz dört, tansiyon yüz yirmi altı yetmiş sekiz, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_3004af80": {
+  "who": "j_dilara",
+  "t": "kırk beş yaşında erkek hasta, epigastrik ağrı, sırta vuruyor. Nabız yüz dört, tansiyon yüz yirmi altı yetmiş sekiz, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_ab715c82": {
+  "who": "j_berk",
+  "t": "altmış yaşında erkek hasta, safralı kusma, karın şişliği. Nabız yüz, tansiyon yüz on sekiz yetmiş iki, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_ab715c82": {
+  "who": "j_dilara",
+  "t": "altmış yaşında erkek hasta, safralı kusma, karın şişliği. Nabız yüz, tansiyon yüz on sekiz yetmiş iki, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_4e2aa3e0": {
+  "who": "j_berk",
+  "t": "altmış iki yaşında kadın hasta, sol alt karın ağrısı, ateş. Nabız doksan altı, tansiyon yüz otuz yetmiş sekiz, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_4e2aa3e0": {
+  "who": "j_dilara",
+  "t": "altmış iki yaşında kadın hasta, sol alt karın ağrısı, ateş. Nabız doksan altı, tansiyon yüz otuz yetmiş sekiz, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_8e4ed4d4": {
+  "who": "j_berk",
+  "t": "yetmiş iki yaşında kadın hasta, ateş, sarılık, sağ üst karın ağrısı. Nabız yüz on sekiz, tansiyon seksen iki elli, satürasyon yüzde doksan dört."
+ },
+ "jr_pc_dilara_8e4ed4d4": {
+  "who": "j_dilara",
+  "t": "yetmiş iki yaşında kadın hasta, ateş, sarılık, sağ üst karın ağrısı. Nabız yüz on sekiz, tansiyon seksen iki elli, satürasyon yüzde doksan dört."
+ },
+ "jr_pc_berk_f652b306": {
+  "who": "j_berk",
+  "t": "yirmi iki yaşında kadın hasta, bisikletten düştü, sol üst karın ağrısı. Nabız doksan iki, tansiyon yüz on sekiz yetmiş iki, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_f652b306": {
+  "who": "j_dilara",
+  "t": "yirmi iki yaşında kadın hasta, bisikletten düştü, sol üst karın ağrısı. Nabız doksan iki, tansiyon yüz on sekiz yetmiş iki, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_e3e9d428": {
+  "who": "j_berk",
+  "t": "altmış sekiz yaşında erkek hasta, sağ kasıkta ağrılı şişlik, kusma. Nabız yüz, tansiyon yüz otuz sekiz seksen dört, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_e3e9d428": {
+  "who": "j_dilara",
+  "t": "altmış sekiz yaşında erkek hasta, sağ kasıkta ağrılı şişlik, kusma. Nabız yüz, tansiyon yüz otuz sekiz seksen dört, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_043bb8a5": {
+  "who": "j_berk",
+  "t": "yirmi iki yaşında kadın hasta, ani şiddetli sol alt karın ağrısı. Nabız yüz sekiz, tansiyon yüz on iki yetmiş, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_043bb8a5": {
+  "who": "j_dilara",
+  "t": "yirmi iki yaşında kadın hasta, ani şiddetli sol alt karın ağrısı. Nabız yüz sekiz, tansiyon yüz on iki yetmiş, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_09529a5d": {
+  "who": "j_berk",
+  "t": "altmış sekiz yaşında erkek hasta, nefes darlığı, öksürük. Nabız doksan altı, tansiyon yüz otuz dört seksen, satürasyon yüzde doksan iki."
+ },
+ "jr_pc_dilara_09529a5d": {
+  "who": "j_dilara",
+  "t": "altmış sekiz yaşında erkek hasta, nefes darlığı, öksürük. Nabız doksan altı, tansiyon yüz otuz dört seksen, satürasyon yüzde doksan iki."
+ },
+ "jr_pc_berk_c1655bb2": {
+  "who": "j_berk",
+  "t": "otuz dokuz yaşında erkek hasta, yan ağrısı, idrarda kan. Nabız doksan sekiz, tansiyon yüz elli doksan iki, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_c1655bb2": {
+  "who": "j_dilara",
+  "t": "otuz dokuz yaşında erkek hasta, yan ağrısı, idrarda kan. Nabız doksan sekiz, tansiyon yüz elli doksan iki, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_425db905": {
+  "who": "j_berk",
+  "t": "yirmi beş yaşında kadın hasta, fıstık sonrası şişme, hırıltı. Nabız yüz otuz iki, tansiyon seksen kırk, satürasyon yüzde doksan bir."
+ },
+ "jr_pc_dilara_425db905": {
+  "who": "j_dilara",
+  "t": "yirmi beş yaşında kadın hasta, fıstık sonrası şişme, hırıltı. Nabız yüz otuz iki, tansiyon seksen kırk, satürasyon yüzde doksan bir."
+ },
+ "jr_pc_berk_01ac7014": {
+  "who": "j_berk",
+  "t": "otuz yaşında kadın hasta, baş ağrısı, bulantı, bilinç bulanıklığı. Nabız yüz on, tansiyon yüz on sekiz yetmiş, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_01ac7014": {
+  "who": "j_dilara",
+  "t": "otuz yaşında kadın hasta, baş ağrısı, bulantı, bilinç bulanıklığı. Nabız yüz on, tansiyon yüz on sekiz yetmiş, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_d3d9513f": {
+  "who": "j_berk",
+  "t": "yirmi sekiz yaşında erkek hasta, yanıtsız, yavaş solunum. Nabız elli iki, tansiyon doksan altı altmış, satürasyon yüzde seksen iki."
+ },
+ "jr_pc_dilara_d3d9513f": {
+  "who": "j_dilara",
+  "t": "yirmi sekiz yaşında erkek hasta, yanıtsız, yavaş solunum. Nabız elli iki, tansiyon doksan altı altmış, satürasyon yüzde seksen iki."
+ },
+ "jr_pc_berk_a34b2028": {
+  "who": "j_berk",
+  "t": "otuz beş yaşında erkek hasta, ağır ishal, ardından karaciğer enzimleri yüksek. Nabız yüz, tansiyon yüz dört altmış altı, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_a34b2028": {
+  "who": "j_dilara",
+  "t": "otuz beş yaşında erkek hasta, ağır ishal, ardından karaciğer enzimleri yüksek. Nabız yüz, tansiyon yüz dört altmış altı, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_bae7306c": {
+  "who": "j_berk",
+  "t": "yirmi dört yaşında erkek hasta, koşu sonrası bilinç bulanıklığı, ateş. Nabız yüz kırk sekiz, tansiyon doksan altı elli sekiz, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_dilara_bae7306c": {
+  "who": "j_dilara",
+  "t": "yirmi dört yaşında erkek hasta, koşu sonrası bilinç bulanıklığı, ateş. Nabız yüz kırk sekiz, tansiyon doksan altı elli sekiz, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_berk_5120fdbf": {
+  "who": "j_berk",
+  "t": "sekiz yaşında erkek hasta, havuzdan çıkarıldı, solunum yok. Nabız yüz on, tansiyon —, satürasyon yüzde yetmiş."
+ },
+ "jr_pc_dilara_5120fdbf": {
+  "who": "j_dilara",
+  "t": "sekiz yaşında erkek hasta, havuzdan çıkarıldı, solunum yok. Nabız yüz on, tansiyon —, satürasyon yüzde yetmiş."
+ },
+ "jr_pc_berk_9b698062": {
+  "who": "j_berk",
+  "t": "otuz beş yaşında kadın hasta, köpek ısırığı. Nabız doksan altı, tansiyon yüz yirmi dört yetmiş sekiz, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_9b698062": {
+  "who": "j_dilara",
+  "t": "otuz beş yaşında kadın hasta, köpek ısırığı. Nabız doksan altı, tansiyon yüz yirmi dört yetmiş sekiz, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_147df1bb": {
+  "who": "j_berk",
+  "t": "iki yaşında erkek hasta, havlar öksürük, nefes darlığı. Nabız yüz kırk sekiz, tansiyon —, satürasyon yüzde doksan dört."
+ },
+ "jr_pc_dilara_147df1bb": {
+  "who": "j_dilara",
+  "t": "iki yaşında erkek hasta, havlar öksürük, nefes darlığı. Nabız yüz kırk sekiz, tansiyon —, satürasyon yüzde doksan dört."
+ },
+ "jr_pc_berk_3e74cdae": {
+  "who": "j_berk",
+  "t": "iki yaşında erkek hasta, fıstık yerken boğulma, tek taraflı hırıltı. Nabız yüz otuz, tansiyon —, satürasyon yüzde doksan üç."
+ },
+ "jr_pc_dilara_3e74cdae": {
+  "who": "j_dilara",
+  "t": "iki yaşında erkek hasta, fıstık yerken boğulma, tek taraflı hırıltı. Nabız yüz otuz, tansiyon —, satürasyon yüzde doksan üç."
+ },
+ "jr_pc_berk_137b8dad": {
+  "who": "j_berk",
+  "t": "yetmiş yaşında erkek hasta, tekrarlayan hipoglisemi. Nabız doksan iki, tansiyon yüz otuz sekiz seksen, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_137b8dad": {
+  "who": "j_dilara",
+  "t": "yetmiş yaşında erkek hasta, tekrarlayan hipoglisemi. Nabız doksan iki, tansiyon yüz otuz sekiz seksen, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_ae7be26c": {
+  "who": "j_berk",
+  "t": "yirmi dört yaşında kadın hasta, kusma, derin ve hızlı solunum. Nabız yüz yirmi dört, tansiyon doksan altı elli sekiz, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_ae7be26c": {
+  "who": "j_dilara",
+  "t": "yirmi dört yaşında kadın hasta, kusma, derin ve hızlı solunum. Nabız yüz yirmi dört, tansiyon doksan altı elli sekiz, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_63c755b1": {
+  "who": "j_berk",
+  "t": "yirmi sekiz yaşında kadın hasta, alt karın ağrısı, lekelenme. Nabız doksan altı, tansiyon yüz on yetmiş, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_63c755b1": {
+  "who": "j_dilara",
+  "t": "yirmi sekiz yaşında kadın hasta, alt karın ağrısı, lekelenme. Nabız doksan altı, tansiyon yüz on yetmiş, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_ffba4b78": {
+  "who": "j_berk",
+  "t": "yirmi iki yaşında erkek hasta, göbekten sağ alt karına yerleşen ağrı. Nabız doksan altı, tansiyon yüz yirmi iki yetmiş altı, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_ffba4b78": {
+  "who": "j_dilara",
+  "t": "yirmi iki yaşında erkek hasta, göbekten sağ alt karına yerleşen ağrı. Nabız doksan altı, tansiyon yüz yirmi iki yetmiş altı, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_f2eebf3d": {
+  "who": "j_berk",
+  "t": "elli yaşında erkek hasta, yüzün yarısında düşüklük. Nabız yetmiş sekiz, tansiyon yüz otuz altı seksen dört, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_f2eebf3d": {
+  "who": "j_dilara",
+  "t": "elli yaşında erkek hasta, yüzün yarısında düşüklük. Nabız yetmiş sekiz, tansiyon yüz otuz altı seksen dört, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_d4948010": {
+  "who": "j_berk",
+  "t": "otuz iki yaşında erkek hasta, ateş, ense sertliği, kusma, konfüzyon. Nabız yüz on sekiz, tansiyon yüz dört altmış iki, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_dilara_d4948010": {
+  "who": "j_dilara",
+  "t": "otuz iki yaşında erkek hasta, ateş, ense sertliği, kusma, konfüzyon. Nabız yüz on sekiz, tansiyon yüz dört altmış iki, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_berk_abb9ecb8": {
+  "who": "j_berk",
+  "t": "elli yaşında erkek hasta, paslı çiviye basma. Nabız seksen, tansiyon yüz otuz seksen, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_abb9ecb8": {
+  "who": "j_dilara",
+  "t": "elli yaşında erkek hasta, paslı çiviye basma. Nabız seksen, tansiyon yüz otuz seksen, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_4704fe71": {
+  "who": "j_berk",
+  "t": "üç yaşında kadın hasta, düğme pil yutma şüphesi. Nabız yüz yirmi sekiz, tansiyon —, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_4704fe71": {
+  "who": "j_dilara",
+  "t": "üç yaşında kadın hasta, düğme pil yutma şüphesi. Nabız yüz yirmi sekiz, tansiyon —, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_c495552d": {
+  "who": "j_berk",
+  "t": "otuz sekiz yaşında erkek hasta, kafaya cisim düşmesi. Nabız seksen sekiz, tansiyon yüz otuz sekiz seksen iki, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_c495552d": {
+  "who": "j_dilara",
+  "t": "otuz sekiz yaşında erkek hasta, kafaya cisim düşmesi. Nabız seksen sekiz, tansiyon yüz otuz sekiz seksen iki, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_d1b2e1ac": {
+  "who": "j_berk",
+  "t": "yirmi yedi yaşında erkek hasta, parmakta sıkışmış yüzük, uyuşma. Nabız doksan iki, tansiyon yüz otuz sekiz seksen dört, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_d1b2e1ac": {
+  "who": "j_dilara",
+  "t": "yirmi yedi yaşında erkek hasta, parmakta sıkışmış yüzük, uyuşma. Nabız doksan iki, tansiyon yüz otuz sekiz seksen dört, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_8ea43813": {
+  "who": "j_berk",
+  "t": "yirmi dokuz yaşında kadın hasta, “ölüyorum”, çarpıntı, uyuşma. Nabız yüz on sekiz, tansiyon yüz yirmi sekiz yetmiş sekiz, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_8ea43813": {
+  "who": "j_dilara",
+  "t": "yirmi dokuz yaşında kadın hasta, “ölüyorum”, çarpıntı, uyuşma. Nabız yüz on sekiz, tansiyon yüz yirmi sekiz yetmiş sekiz, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_e7837787": {
+  "who": "j_berk",
+  "t": "kırk dört yaşında erkek hasta, kulakta canlı böcek. Nabız yüz dört, tansiyon yüz kırk seksen altı, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_e7837787": {
+  "who": "j_dilara",
+  "t": "kırk dört yaşında erkek hasta, kulakta canlı böcek. Nabız yüz dört, tansiyon yüz kırk seksen altı, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_8b5d6688": {
+  "who": "j_berk",
+  "t": "otuz bir yaşında erkek hasta, gözlerde yanma, sulanma, ışığa hassasiyet. Nabız seksen sekiz, tansiyon yüz yirmi altı yetmiş sekiz, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_8b5d6688": {
+  "who": "j_dilara",
+  "t": "otuz bir yaşında erkek hasta, gözlerde yanma, sulanma, ışığa hassasiyet. Nabız seksen sekiz, tansiyon yüz yirmi altı yetmiş sekiz, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_846f4220": {
+  "who": "j_berk",
+  "t": "kırk yedi yaşında erkek hasta, bayılma, baş dönmesi. Nabız altmış dört, tansiyon yüz sekiz altmış altı, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_846f4220": {
+  "who": "j_dilara",
+  "t": "kırk yedi yaşında erkek hasta, bayılma, baş dönmesi. Nabız altmış dört, tansiyon yüz sekiz altmış altı, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_e2974554": {
+  "who": "j_berk",
+  "t": "elli beş yaşında erkek hasta, yüzde kızarıklık, çarpıntı, bulantı. Nabız yüz on iki, tansiyon doksan sekiz altmış, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_e2974554": {
+  "who": "j_dilara",
+  "t": "elli beş yaşında erkek hasta, yüzde kızarıklık, çarpıntı, bulantı. Nabız yüz on iki, tansiyon doksan sekiz altmış, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_b2a15728": {
+  "who": "j_berk",
+  "t": "yirmi altı yaşında erkek hasta, karın krampı, sulu ishal, ateş. Nabız yüz dört, tansiyon yüz on sekiz yetmiş iki, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_b2a15728": {
+  "who": "j_dilara",
+  "t": "yirmi altı yaşında erkek hasta, karın krampı, sulu ishal, ateş. Nabız yüz dört, tansiyon yüz on sekiz yetmiş iki, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_1fbbf188": {
+  "who": "j_berk",
+  "t": "yirmi bir yaşında erkek hasta, çarpıntı, titreme, ajitasyon. Nabız yüz altmış sekiz, tansiyon yüz elli iki doksan iki, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_1fbbf188": {
+  "who": "j_dilara",
+  "t": "yirmi bir yaşında erkek hasta, çarpıntı, titreme, ajitasyon. Nabız yüz altmış sekiz, tansiyon yüz elli iki doksan iki, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_6738203b": {
+  "who": "j_berk",
+  "t": "altmış üç yaşında erkek hasta, yüzlerce arı sokması. Nabız yüz on iki, tansiyon doksan altı elli sekiz, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_dilara_6738203b": {
+  "who": "j_dilara",
+  "t": "altmış üç yaşında erkek hasta, yüzlerce arı sokması. Nabız yüz on iki, tansiyon doksan altı elli sekiz, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_berk_67e060f4": {
+  "who": "j_berk",
+  "t": "kırk sekiz yaşında erkek hasta, boğazına yemek kaçtı, konuşamıyor. Nabız yüz otuz, tansiyon yüz altmış yüz, satürasyon yüzde seksen sekiz."
+ },
+ "jr_pc_dilara_67e060f4": {
+  "who": "j_dilara",
+  "t": "kırk sekiz yaşında erkek hasta, boğazına yemek kaçtı, konuşamıyor. Nabız yüz otuz, tansiyon yüz altmış yüz, satürasyon yüzde seksen sekiz."
+ },
+ "jr_pc_berk_b6990549": {
+  "who": "j_berk",
+  "t": "elli iki yaşında kadın hasta, kolda yanık, su toplaması. Nabız doksan dört, tansiyon yüz otuz dört seksen iki, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_b6990549": {
+  "who": "j_dilara",
+  "t": "elli iki yaşında kadın hasta, kolda yanık, su toplaması. Nabız doksan dört, tansiyon yüz otuz dört seksen iki, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_9940818e": {
+  "who": "j_berk",
+  "t": "yirmi dokuz yaşında kadın hasta, bacak ağrısı ve koyu idrar. Nabız yüz iki, tansiyon yüz yirmi iki yetmiş altı, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_9940818e": {
+  "who": "j_dilara",
+  "t": "yirmi dokuz yaşında kadın hasta, bacak ağrısı ve koyu idrar. Nabız yüz iki, tansiyon yüz yirmi iki yetmiş altı, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_5df025d5": {
+  "who": "j_berk",
+  "t": "otuz sekiz yaşında erkek hasta, soğuk algınlığı, “antibiyotik istiyorum”. Nabız seksen dört, tansiyon yüz yirmi dört yetmiş sekiz, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_5df025d5": {
+  "who": "j_dilara",
+  "t": "otuz sekiz yaşında erkek hasta, soğuk algınlığı, “antibiyotik istiyorum”. Nabız seksen dört, tansiyon yüz yirmi dört yetmiş sekiz, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_5c0f596f": {
+  "who": "j_berk",
+  "t": "yirmi üç yaşında erkek hasta, ani sol göğüs ağrısı, hafif nefes darlığı. Nabız doksan iki, tansiyon yüz yirmi iki yetmiş altı, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_5c0f596f": {
+  "who": "j_dilara",
+  "t": "yirmi üç yaşında erkek hasta, ani sol göğüs ağrısı, hafif nefes darlığı. Nabız doksan iki, tansiyon yüz yirmi iki yetmiş altı, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_992b59d8": {
+  "who": "j_berk",
+  "t": "otuz dört yaşında erkek hasta, gözde batma, yabancı cisim hissi. Nabız seksen, tansiyon yüz yirmi sekiz seksen, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_992b59d8": {
+  "who": "j_dilara",
+  "t": "otuz dört yaşında erkek hasta, gözde batma, yabancı cisim hissi. Nabız seksen, tansiyon yüz yirmi sekiz seksen, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_8bb33e1d": {
+  "who": "j_berk",
+  "t": "on dokuz yaşında erkek hasta, ayak bileği burkulması. Nabız seksen dört, tansiyon yüz yirmi dört yetmiş iki, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_8bb33e1d": {
+  "who": "j_dilara",
+  "t": "on dokuz yaşında erkek hasta, ayak bileği burkulması. Nabız seksen dört, tansiyon yüz yirmi dört yetmiş iki, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_31b380c3": {
+  "who": "j_berk",
+  "t": "altmış sekiz yaşında kadın hasta, düşme sonrası el bileğinde şekil bozukluğu. Nabız doksan, tansiyon yüz kırk iki seksen dört, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_31b380c3": {
+  "who": "j_dilara",
+  "t": "altmış sekiz yaşında kadın hasta, düşme sonrası el bileğinde şekil bozukluğu. Nabız doksan, tansiyon yüz kırk iki seksen dört, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_fa7183a8": {
+  "who": "j_berk",
+  "t": "otuz bir yaşında erkek hasta, kafa çarpması, kısa bilinç kaybı. Nabız yetmiş altı, tansiyon yüz yirmi sekiz yetmiş sekiz, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_fa7183a8": {
+  "who": "j_dilara",
+  "t": "otuz bir yaşında erkek hasta, kafa çarpması, kısa bilinç kaybı. Nabız yetmiş altı, tansiyon yüz yirmi sekiz yetmiş sekiz, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_55798c0c": {
+  "who": "j_berk",
+  "t": "kırk altı yaşında erkek hasta, bacakta kızarıklık, şişlik. Nabız doksan iki, tansiyon yüz otuz dört seksen iki, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_55798c0c": {
+  "who": "j_dilara",
+  "t": "kırk altı yaşında erkek hasta, bacakta kızarıklık, şişlik. Nabız doksan iki, tansiyon yüz otuz dört seksen iki, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_c57f21fd": {
+  "who": "j_berk",
+  "t": "elli altı yaşında erkek hasta, ayak başparmağında ani ağrı, şişlik. Nabız seksen sekiz, tansiyon yüz kırk sekiz doksan, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_c57f21fd": {
+  "who": "j_dilara",
+  "t": "elli altı yaşında erkek hasta, ayak başparmağında ani ağrı, şişlik. Nabız seksen sekiz, tansiyon yüz kırk sekiz doksan, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_3da2d462": {
+  "who": "j_berk",
+  "t": "altmış sekiz yaşında kadın hasta, göğüste yanma ve su toplamış döküntü. Nabız seksen iki, tansiyon yüz otuz altı seksen, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_3da2d462": {
+  "who": "j_dilara",
+  "t": "altmış sekiz yaşında kadın hasta, göğüste yanma ve su toplamış döküntü. Nabız seksen iki, tansiyon yüz otuz altı seksen, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_35f98d94": {
+  "who": "j_berk",
+  "t": "yirmi yedi yaşında kadın hasta, zonklayıcı tek taraflı baş ağrısı, bulantı. Nabız seksen altı, tansiyon yüz yirmi dört yetmiş altı, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_35f98d94": {
+  "who": "j_dilara",
+  "t": "yirmi yedi yaşında kadın hasta, zonklayıcı tek taraflı baş ağrısı, bulantı. Nabız seksen altı, tansiyon yüz yirmi dört yetmiş altı, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_3e861a4f": {
+  "who": "j_berk",
+  "t": "yirmi bir yaşında kadın hasta, hırıltılı solunum, nefes darlığı. Nabız yüz dört, tansiyon yüz yirmi iki yetmiş dört, satürasyon yüzde doksan dört."
+ },
+ "jr_pc_dilara_3e861a4f": {
+  "who": "j_dilara",
+  "t": "yirmi bir yaşında kadın hasta, hırıltılı solunum, nefes darlığı. Nabız yüz dört, tansiyon yüz yirmi iki yetmiş dört, satürasyon yüzde doksan dört."
+ },
+ "jr_pc_berk_53b459a8": {
+  "who": "j_berk",
+  "t": "bir yaşında erkek hasta, ateşli nöbet. Nabız yüz otuz sekiz, tansiyon doksan iki elli sekiz, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_53b459a8": {
+  "who": "j_dilara",
+  "t": "bir yaşında erkek hasta, ateşli nöbet. Nabız yüz otuz sekiz, tansiyon doksan iki elli sekiz, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_ddfd5541": {
+  "who": "j_berk",
+  "t": "yirmi dokuz yaşında kadın hasta, ateş, yan ağrısı, idrarda yanma. Nabız yüz iki, tansiyon yüz on sekiz yetmiş iki, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_ddfd5541": {
+  "who": "j_dilara",
+  "t": "yirmi dokuz yaşında kadın hasta, ateş, yan ağrısı, idrarda yanma. Nabız yüz iki, tansiyon yüz on sekiz yetmiş iki, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_c50201f0": {
+  "who": "j_berk",
+  "t": "yirmi yedi yaşında kadın hasta, vulvada ağrılı şişlik. Nabız seksen altı, tansiyon yüz on sekiz yetmiş dört, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_c50201f0": {
+  "who": "j_dilara",
+  "t": "yirmi yedi yaşında kadın hasta, vulvada ağrılı şişlik. Nabız seksen altı, tansiyon yüz on sekiz yetmiş dört, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_974f22c9": {
+  "who": "j_berk",
+  "t": "elli sekiz yaşında kadın hasta, yatakta dönünce baş dönmesi. Nabız yetmiş sekiz, tansiyon yüz otuz iki seksen, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_974f22c9": {
+  "who": "j_dilara",
+  "t": "elli sekiz yaşında kadın hasta, yatakta dönünce baş dönmesi. Nabız yetmiş sekiz, tansiyon yüz otuz iki seksen, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_c2166130": {
+  "who": "j_berk",
+  "t": "kırk iki yaşında erkek hasta, ağır kaldırdıktan sonra bel ağrısı. Nabız seksen sekiz, tansiyon yüz otuz altı seksen altı, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_c2166130": {
+  "who": "j_dilara",
+  "t": "kırk iki yaşında erkek hasta, ağır kaldırdıktan sonra bel ağrısı. Nabız seksen sekiz, tansiyon yüz otuz altı seksen altı, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_65ef5e57": {
+  "who": "j_berk",
+  "t": "on dokuz yaşında erkek hasta, bilinç bulanıklığı, terleme. Nabız yüz sekiz, tansiyon yüz yirmi sekiz yetmiş, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_65ef5e57": {
+  "who": "j_dilara",
+  "t": "on dokuz yaşında erkek hasta, bilinç bulanıklığı, terleme. Nabız yüz sekiz, tansiyon yüz yirmi sekiz yetmiş, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_0bc9b90d": {
+  "who": "j_berk",
+  "t": "üç yaşında kadın hasta, kulak ağrısı, ateş. Nabız yüz yirmi dört, tansiyon doksan dört elli sekiz, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_0bc9b90d": {
+  "who": "j_dilara",
+  "t": "üç yaşında kadın hasta, kulak ağrısı, ateş. Nabız yüz yirmi dört, tansiyon doksan dört elli sekiz, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_3a8d0afb": {
+  "who": "j_berk",
+  "t": "yirmi dört yaşında erkek hasta, boğaz ağrısı, ateş. Nabız doksan altı, tansiyon yüz yirmi iki yetmiş altı, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_3a8d0afb": {
+  "who": "j_dilara",
+  "t": "yirmi dört yaşında erkek hasta, boğaz ağrısı, ateş. Nabız doksan altı, tansiyon yüz yirmi iki yetmiş altı, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_01fe4a0e": {
+  "who": "j_berk",
+  "t": "iki yaşında kadın hasta, kolunu kullanmıyor. Nabız yüz on sekiz, tansiyon doksan iki elli altı, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_01fe4a0e": {
+  "who": "j_dilara",
+  "t": "iki yaşında kadın hasta, kolunu kullanmıyor. Nabız yüz on sekiz, tansiyon doksan iki elli altı, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_c689dcbc": {
+  "who": "j_berk",
+  "t": "altmış iki yaşında erkek hasta, tansiyon yüksekliği. Nabız yetmiş sekiz, tansiyon yüz doksan altı yüz on iki, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_c689dcbc": {
+  "who": "j_dilara",
+  "t": "altmış iki yaşında erkek hasta, tansiyon yüksekliği. Nabız yetmiş sekiz, tansiyon yüz doksan altı yüz on iki, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_d17f0006": {
+  "who": "j_berk",
+  "t": "yetmiş sekiz yaşında kadın hasta, halsizlik, bilinç bulanıklığı. Nabız yüz on iki, tansiyon doksan sekiz elli sekiz, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_dilara_d17f0006": {
+  "who": "j_dilara",
+  "t": "yetmiş sekiz yaşında kadın hasta, halsizlik, bilinç bulanıklığı. Nabız yüz on iki, tansiyon doksan sekiz elli sekiz, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_berk_c618e316": {
+  "who": "j_berk",
+  "t": "otuz sekiz yaşında kadın hasta, ateş, çarpıntı, ajitasyon. Nabız yüz kırk sekiz, tansiyon yüz elli iki altmış sekiz, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_dilara_c618e316": {
+  "who": "j_dilara",
+  "t": "otuz sekiz yaşında kadın hasta, ateş, çarpıntı, ajitasyon. Nabız yüz kırk sekiz, tansiyon yüz elli iki altmış sekiz, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_berk_44a24538": {
+  "who": "j_berk",
+  "t": "kırk beş yaşında erkek hasta, kusma, halsizlik, tansiyon düşüklüğü. Nabız yüz on sekiz, tansiyon yetmiş sekiz kırk altı, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_44a24538": {
+  "who": "j_dilara",
+  "t": "kırk beş yaşında erkek hasta, kusma, halsizlik, tansiyon düşüklüğü. Nabız yüz on sekiz, tansiyon yetmiş sekiz kırk altı, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_906f2dca": {
+  "who": "j_berk",
+  "t": "yetmiş dört yaşında kadın hasta, kusma, uyuklama hali. Nabız seksen dört, tansiyon yüz otuz sekiz yetmiş altı, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_906f2dca": {
+  "who": "j_dilara",
+  "t": "yetmiş dört yaşında kadın hasta, kusma, uyuklama hali. Nabız seksen dört, tansiyon yüz otuz sekiz yetmiş altı, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_a4fe2c89": {
+  "who": "j_berk",
+  "t": "elli sekiz yaşında erkek hasta, dudak ve dil şişliği. Nabız seksen sekiz, tansiyon yüz kırk sekiz doksan, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_a4fe2c89": {
+  "who": "j_dilara",
+  "t": "elli sekiz yaşında erkek hasta, dudak ve dil şişliği. Nabız seksen sekiz, tansiyon yüz kırk sekiz doksan, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_93668181": {
+  "who": "j_berk",
+  "t": "yirmi iki yaşında erkek hasta, ağız açamıyor, yutamıyor. Nabız yüz sekiz, tansiyon yüz yirmi dört yetmiş sekiz, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_93668181": {
+  "who": "j_dilara",
+  "t": "yirmi iki yaşında erkek hasta, ağız açamıyor, yutamıyor. Nabız yüz sekiz, tansiyon yüz yirmi dört yetmiş sekiz, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_f047a5fd": {
+  "who": "j_berk",
+  "t": "altmış dört yaşında kadın hasta, gözde şiddetli ağrı, baş ağrısı, kusma. Nabız doksan iki, tansiyon yüz altmış dört doksan iki, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_f047a5fd": {
+  "who": "j_dilara",
+  "t": "altmış dört yaşında kadın hasta, gözde şiddetli ağrı, baş ağrısı, kusma. Nabız doksan iki, tansiyon yüz altmış dört doksan iki, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_cba96fdf": {
+  "who": "j_berk",
+  "t": "otuz dört yaşında erkek hasta, durmayan nöbet. Nabız yüz yirmi sekiz, tansiyon yüz altmış iki doksan dört, satürasyon yüzde doksan bir."
+ },
+ "jr_pc_dilara_cba96fdf": {
+  "who": "j_dilara",
+  "t": "otuz dört yaşında erkek hasta, durmayan nöbet. Nabız yüz yirmi sekiz, tansiyon yüz altmış iki doksan dört, satürasyon yüzde doksan bir."
+ },
+ "jr_pc_berk_a10720dd": {
+  "who": "j_berk",
+  "t": "otuz altı yaşında erkek hasta, bacaklardan yukarı çıkan güçsüzlük. Nabız yüz dört, tansiyon yüz kırk altı seksen sekiz, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_a10720dd": {
+  "who": "j_dilara",
+  "t": "otuz altı yaşında erkek hasta, bacaklardan yukarı çıkan güçsüzlük. Nabız yüz dört, tansiyon yüz kırk altı seksen sekiz, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_7e9da59a": {
+  "who": "j_berk",
+  "t": "yetmiş dört yaşında kadın hasta, yeni başlayan baş ağrısı, gözde kararma. Nabız seksen dört, tansiyon yüz kırk iki seksen, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_7e9da59a": {
+  "who": "j_dilara",
+  "t": "yetmiş dört yaşında kadın hasta, yeni başlayan baş ağrısı, gözde kararma. Nabız seksen dört, tansiyon yüz kırk iki seksen, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_a882f451": {
+  "who": "j_berk",
+  "t": "elli iki yaşında erkek hasta, bacakta dayanılmaz ağrı, yayılan kızarıklık. Nabız yüz yirmi dört, tansiyon doksan iki elli dört, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_dilara_a882f451": {
+  "who": "j_dilara",
+  "t": "elli iki yaşında erkek hasta, bacakta dayanılmaz ağrı, yayılan kızarıklık. Nabız yüz yirmi dört, tansiyon doksan iki elli dört, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_berk_112f43d7": {
+  "who": "j_berk",
+  "t": "altmış yedi yaşında erkek hasta, dizde ağrılı şişlik, ateş. Nabız yüz altı, tansiyon yüz yirmi sekiz yetmiş dört, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_112f43d7": {
+  "who": "j_dilara",
+  "t": "altmış yedi yaşında erkek hasta, dizde ağrılı şişlik, ateş. Nabız yüz altı, tansiyon yüz yirmi sekiz yetmiş dört, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_d9c4a6bc": {
+  "who": "j_berk",
+  "t": "seksen dört yaşında kadın hasta, düşme sonrası kalça ağrısı, ayağa kalkamama. Nabız doksan altı, tansiyon yüz otuz iki yetmiş sekiz, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_dilara_d9c4a6bc": {
+  "who": "j_dilara",
+  "t": "seksen dört yaşında kadın hasta, düşme sonrası kalça ağrısı, ayağa kalkamama. Nabız doksan altı, tansiyon yüz otuz iki yetmiş sekiz, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_berk_147a2f60": {
+  "who": "j_berk",
+  "t": "on dokuz yaşında kadın hasta, fazla miktarda ilaç alımı. Nabız doksan iki, tansiyon yüz on iki yetmiş, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_147a2f60": {
+  "who": "j_dilara",
+  "t": "on dokuz yaşında kadın hasta, fazla miktarda ilaç alımı. Nabız doksan iki, tansiyon yüz on iki yetmiş, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_95fe929d": {
+  "who": "j_berk",
+  "t": "kırk altı yaşında erkek hasta, terleme, kusma, nefes darlığı. Nabız kırk sekiz, tansiyon doksan altı altmış, satürasyon yüzde seksen altı."
+ },
+ "jr_pc_dilara_95fe929d": {
+  "who": "j_dilara",
+  "t": "kırk altı yaşında erkek hasta, terleme, kusma, nefes darlığı. Nabız kırk sekiz, tansiyon doksan altı altmış, satürasyon yüzde seksen altı."
+ },
+ "jr_pc_berk_37c4b823": {
+  "who": "j_berk",
+  "t": "elli iki yaşında erkek hasta, titreme, terleme, huzursuzluk. Nabız yüz on sekiz, tansiyon yüz elli sekiz doksan altı, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_37c4b823": {
+  "who": "j_dilara",
+  "t": "elli iki yaşında erkek hasta, titreme, terleme, huzursuzluk. Nabız yüz on sekiz, tansiyon yüz elli sekiz doksan altı, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_59f4a216": {
+  "who": "j_berk",
+  "t": "bir yaşında erkek hasta, hızlı nefes alma, emmeme. Nabız yüz altmış dört, tansiyon seksen sekiz elli, satürasyon yüzde seksen dokuz."
+ },
+ "jr_pc_dilara_59f4a216": {
+  "who": "j_dilara",
+  "t": "bir yaşında erkek hasta, hızlı nefes alma, emmeme. Nabız yüz altmış dört, tansiyon seksen sekiz elli, satürasyon yüzde seksen dokuz."
+ },
+ "jr_pc_berk_e371be00": {
+  "who": "j_berk",
+  "t": "bir yaşında erkek hasta, ataklarla ağlama, kusma, kanlı dışkı. Nabız yüz elli, tansiyon doksan elli altı, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_e371be00": {
+  "who": "j_dilara",
+  "t": "bir yaşında erkek hasta, ataklarla ağlama, kusma, kanlı dışkı. Nabız yüz elli, tansiyon doksan elli altı, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_c381c4c0": {
+  "who": "j_berk",
+  "t": "altmış üç yaşında erkek hasta, siyah dışkı, kahve telvesi gibi kusma. Nabız yüz on iki, tansiyon doksan sekiz altmış iki, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_c381c4c0": {
+  "who": "j_dilara",
+  "t": "altmış üç yaşında erkek hasta, siyah dışkı, kahve telvesi gibi kusma. Nabız yüz on iki, tansiyon doksan sekiz altmış iki, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_498e3105": {
+  "who": "j_berk",
+  "t": "yetmiş bir yaşında erkek hasta, artan nefes darlığı, koyu balgam. Nabız yüz sekiz, tansiyon yüz kırk sekiz seksen altı, satürasyon yüzde seksen dört."
+ },
+ "jr_pc_dilara_498e3105": {
+  "who": "j_dilara",
+  "t": "yetmiş bir yaşında erkek hasta, artan nefes darlığı, koyu balgam. Nabız yüz sekiz, tansiyon yüz kırk sekiz seksen altı, satürasyon yüzde seksen dört."
+ },
+ "jr_pc_berk_55dade79": {
+  "who": "j_berk",
+  "t": "on beş yaşında erkek hasta, ani testis ağrısı, kusma. Nabız yüz dört, tansiyon yüz yirmi sekiz yetmiş altı, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_55dade79": {
+  "who": "j_dilara",
+  "t": "on beş yaşında erkek hasta, ani testis ağrısı, kusma. Nabız yüz dört, tansiyon yüz yirmi sekiz yetmiş altı, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_0e4ac391": {
+  "who": "j_berk",
+  "t": "otuz beş yaşında erkek hasta, tüp patlaması sonrası yaygın yanık. Nabız yüz yirmi dört, tansiyon yüz on sekiz yetmiş iki, satürasyon yüzde doksan üç."
+ },
+ "jr_pc_dilara_0e4ac391": {
+  "who": "j_dilara",
+  "t": "otuz beş yaşında erkek hasta, tüp patlaması sonrası yaygın yanık. Nabız yüz yirmi dört, tansiyon yüz on sekiz yetmiş iki, satürasyon yüzde doksan üç."
+ },
+ "jr_pc_berk_17806e53": {
+  "who": "j_berk",
+  "t": "yetmiş dört yaşında erkek hasta, bacakta ani ağrı, soğukluk. Nabız yüz dört, tansiyon yüz elli seksen sekiz, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_dilara_17806e53": {
+  "who": "j_dilara",
+  "t": "yetmiş dört yaşında erkek hasta, bacakta ani ağrı, soğukluk. Nabız yüz dört, tansiyon yüz elli seksen sekiz, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_berk_26fbfbb3": {
+  "who": "j_berk",
+  "t": "altmış iki yaşında kadın hasta, titreme, dengesizlik, konfüzyon. Nabız altmış iki, tansiyon yüz yirmi iki yetmiş, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_26fbfbb3": {
+  "who": "j_dilara",
+  "t": "altmış iki yaşında kadın hasta, titreme, dengesizlik, konfüzyon. Nabız altmış iki, tansiyon yüz yirmi iki yetmiş, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_2a91a645": {
+  "who": "j_berk",
+  "t": "otuz bir yaşında kadın hasta, gebelikte baş ağrısı, görme bozukluğu. Nabız doksan iki, tansiyon yüz altmış sekiz yüz on iki, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_2a91a645": {
+  "who": "j_dilara",
+  "t": "otuz bir yaşında kadın hasta, gebelikte baş ağrısı, görme bozukluğu. Nabız doksan iki, tansiyon yüz altmış sekiz yüz on iki, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_32104208": {
+  "who": "j_berk",
+  "t": "yirmi dokuz yaşında erkek hasta, önkolda kanayan kesi. Nabız doksan altı, tansiyon yüz yirmi sekiz yetmiş sekiz, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_32104208": {
+  "who": "j_dilara",
+  "t": "yirmi dokuz yaşında erkek hasta, önkolda kanayan kesi. Nabız doksan altı, tansiyon yüz yirmi sekiz yetmiş sekiz, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_029513a6": {
+  "who": "j_berk",
+  "t": "kırk yedi yaşında erkek hasta, elinde bıçak kesisi. Nabız seksen sekiz, tansiyon yüz kırk iki seksen sekiz, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_029513a6": {
+  "who": "j_dilara",
+  "t": "kırk yedi yaşında erkek hasta, elinde bıçak kesisi. Nabız seksen sekiz, tansiyon yüz kırk iki seksen sekiz, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_72e6bc5a": {
+  "who": "j_berk",
+  "t": "altı yaşında erkek hasta, düşme sonrası kol kesisi. Nabız yüz on, tansiyon yüz altmış iki, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_72e6bc5a": {
+  "who": "j_dilara",
+  "t": "altı yaşında erkek hasta, düşme sonrası kol kesisi. Nabız yüz on, tansiyon yüz altmış iki, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_afe9edb0": {
+  "who": "j_berk",
+  "t": "otuz bir yaşında erkek hasta, motosiklet kazası, nefes alamıyor. Nabız yüz otuz sekiz, tansiyon yetmiş sekiz kırk dört, satürasyon yüzde seksen iki."
+ },
+ "jr_pc_dilara_afe9edb0": {
+  "who": "j_dilara",
+  "t": "otuz bir yaşında erkek hasta, motosiklet kazası, nefes alamıyor. Nabız yüz otuz sekiz, tansiyon yetmiş sekiz kırk dört, satürasyon yüzde seksen iki."
+ },
+ "jr_pc_berk_1916ae81": {
+  "who": "j_berk",
+  "t": "altmış dört yaşında kadın hasta, koah, ani kötüleşme. Nabız yüz yirmi sekiz, tansiyon seksen dört elli, satürasyon yüzde yetmiş dokuz."
+ },
+ "jr_pc_dilara_1916ae81": {
+  "who": "j_dilara",
+  "t": "altmış dört yaşında kadın hasta, koah, ani kötüleşme. Nabız yüz yirmi sekiz, tansiyon seksen dört elli, satürasyon yüzde yetmiş dokuz."
+ },
+ "jr_pc_berk_f036e751": {
+  "who": "j_berk",
+  "t": "on dokuz yaşında erkek hasta, ateş, baş ağrısı, ense sertliği. Nabız yüz on sekiz, tansiyon yüz on iki yetmiş, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_f036e751": {
+  "who": "j_dilara",
+  "t": "on dokuz yaşında erkek hasta, ateş, baş ağrısı, ense sertliği. Nabız yüz on sekiz, tansiyon yüz on iki yetmiş, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_37a61336": {
+  "who": "j_berk",
+  "t": "kırk dört yaşında kadın hasta, hayatının en şiddetli baş ağrısı. Nabız doksan iki, tansiyon yüz altmış sekiz doksan altı, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_37a61336": {
+  "who": "j_dilara",
+  "t": "kırk dört yaşında kadın hasta, hayatının en şiddetli baş ağrısı. Nabız doksan iki, tansiyon yüz altmış sekiz doksan altı, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_12111521": {
+  "who": "j_berk",
+  "t": "otuz sekiz yaşında erkek hasta, sağ göğse bıçak darbesi. Nabız yüz yirmi dört, tansiyon doksan altı altmış, satürasyon yüzde doksan bir."
+ },
+ "jr_pc_dilara_12111521": {
+  "who": "j_dilara",
+  "t": "otuz sekiz yaşında erkek hasta, sağ göğse bıçak darbesi. Nabız yüz yirmi dört, tansiyon doksan altı altmış, satürasyon yüzde doksan bir."
+ },
+ "jr_pc_berk_050c1780": {
+  "who": "j_berk",
+  "t": "yirmi yedi yaşında kadın hasta, alt karın ağrısı, baş dönmesi. Nabız yüz yirmi iki, tansiyon seksen sekiz elli dört, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_050c1780": {
+  "who": "j_dilara",
+  "t": "yirmi yedi yaşında kadın hasta, alt karın ağrısı, baş dönmesi. Nabız yüz yirmi iki, tansiyon seksen sekiz elli dört, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_0f23b102": {
+  "who": "j_berk",
+  "t": "on dört yaşında kadın hasta, göbek çevresinden sağ alta göçen ağrı. Nabız yüz dört, tansiyon yüz on iki altmış sekiz, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_0f23b102": {
+  "who": "j_dilara",
+  "t": "on dört yaşında kadın hasta, göbek çevresinden sağ alta göçen ağrı. Nabız yüz dört, tansiyon yüz on iki altmış sekiz, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_9e6b6544": {
+  "who": "j_berk",
+  "t": "otuz altı yaşında kadın hasta, ailece baş ağrısı ve bulantı. Nabız yüz iki, tansiyon yüz on sekiz yetmiş iki, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_dilara_9e6b6544": {
+  "who": "j_dilara",
+  "t": "otuz altı yaşında kadın hasta, ailece baş ağrısı ve bulantı. Nabız yüz iki, tansiyon yüz on sekiz yetmiş iki, satürasyon yüzde doksan dokuz."
+ },
+ "jr_pc_berk_831bcc00": {
+  "who": "j_berk",
+  "t": "yirmi dört yaşında kadın hasta, fıstıklı tatlı sonrası yüzde şişlik, nefes darlığı. Nabız yüz otuz iki, tansiyon seksen iki kırk sekiz, satürasyon yüzde doksan."
+ },
+ "jr_pc_dilara_831bcc00": {
+  "who": "j_dilara",
+  "t": "yirmi dört yaşında kadın hasta, fıstıklı tatlı sonrası yüzde şişlik, nefes darlığı. Nabız yüz otuz iki, tansiyon seksen iki kırk sekiz, satürasyon yüzde doksan."
+ },
+ "jr_pc_berk_47293016": {
+  "who": "j_berk",
+  "t": "elli sekiz yaşında erkek hasta, sırtına vuran yırtılır tarzda göğüs ağrısı. Nabız yüz dört, tansiyon yüz seksen altı yüz iki (sağ) · yüz kırk sekiz seksen sekiz (sol), satürasyon yüzde doksan altı."
+ },
+ "jr_pc_dilara_47293016": {
+  "who": "j_dilara",
+  "t": "elli sekiz yaşında erkek hasta, sırtına vuran yırtılır tarzda göğüs ağrısı. Nabız yüz dört, tansiyon yüz seksen altı yüz iki (sağ) · yüz kırk sekiz seksen sekiz (sol), satürasyon yüzde doksan altı."
+ },
+ "jr_pc_berk_28e42b61": {
+  "who": "j_berk",
+  "t": "yetmiş bir yaşında erkek hasta, halsizlik, bacaklarda güçsüzlük. Nabız kırk dört, tansiyon yüz dört altmış altı, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_dilara_28e42b61": {
+  "who": "j_dilara",
+  "t": "yetmiş bir yaşında erkek hasta, halsizlik, bacaklarda güçsüzlük. Nabız kırk dört, tansiyon yüz dört altmış altı, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_berk_3b7c5c2d": {
+  "who": "j_berk",
+  "t": "altmış sekiz yaşında kadın hasta, pnömoni, septik şok, solunum yetmezliği. Nabız yüz yirmi dört, tansiyon seksen dört elli, satürasyon yüzde seksen altı."
+ },
+ "jr_pc_dilara_3b7c5c2d": {
+  "who": "j_dilara",
+  "t": "altmış sekiz yaşında kadın hasta, pnömoni, septik şok, solunum yetmezliği. Nabız yüz yirmi dört, tansiyon seksen dört elli, satürasyon yüzde seksen altı."
+ },
+ "jr_pc_berk_180e90f1": {
+  "who": "j_berk",
+  "t": "yirmi dört yaşında erkek hasta, motosiklet kazası, kafa travması, gks yedi. Nabız yüz on iki, tansiyon yüz kırk sekiz doksan, satürasyon yüzde doksan iki."
+ },
+ "jr_pc_dilara_180e90f1": {
+  "who": "j_dilara",
+  "t": "yirmi dört yaşında erkek hasta, motosiklet kazası, kafa travması, gks yedi. Nabız yüz on iki, tansiyon yüz kırk sekiz doksan, satürasyon yüzde doksan iki."
+ },
+ "jr_pc_berk_8d67fba0": {
+  "who": "j_berk",
+  "t": "elli iki yaşında erkek hasta, diyaliz hastası, akciğer ödemi, bilinç bulanık. Nabız yüz dört, tansiyon yüz doksan altı yüz on iki, satürasyon yüzde seksen dört."
+ },
+ "jr_pc_dilara_8d67fba0": {
+  "who": "j_dilara",
+  "t": "elli iki yaşında erkek hasta, diyaliz hastası, akciğer ödemi, bilinç bulanık. Nabız yüz dört, tansiyon yüz doksan altı yüz on iki, satürasyon yüzde seksen dört."
+ },
+ "jr_pc_berk_6adda603": {
+  "who": "j_berk",
+  "t": "otuz üç yaşında erkek hasta, i̇skeleden düşme, sağ göğüs ağrısı. Nabız yüz on sekiz, tansiyon yüz on iki yetmiş iki, satürasyon yüzde doksan."
+ },
+ "jr_pc_dilara_6adda603": {
+  "who": "j_dilara",
+  "t": "otuz üç yaşında erkek hasta, i̇skeleden düşme, sağ göğüs ağrısı. Nabız yüz on sekiz, tansiyon yüz on iki yetmiş iki, satürasyon yüzde doksan."
+ },
+ "jr_pc_berk_2129ff53": {
+  "who": "j_berk",
+  "t": "yetmiş dört yaşında erkek hasta, ani bel ağrısı, bayılma. Nabız yüz on altı, tansiyon seksen altı elli iki, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_dilara_2129ff53": {
+  "who": "j_dilara",
+  "t": "yetmiş dört yaşında erkek hasta, ani bel ağrısı, bayılma. Nabız yüz on altı, tansiyon seksen altı elli iki, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_berk_733bae0e": {
+  "who": "j_berk",
+  "t": "kırk altı yaşında kadın hasta, sağ üst karın ağrısı, ateş. Nabız yüz dört, tansiyon yüz yirmi sekiz seksen, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_733bae0e": {
+  "who": "j_dilara",
+  "t": "kırk altı yaşında kadın hasta, sağ üst karın ağrısı, ateş. Nabız yüz dört, tansiyon yüz yirmi sekiz seksen, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_a81f3116": {
+  "who": "j_berk",
+  "t": "altmış bir yaşında erkek hasta, anürik akut böbrek hasarı, hiperkalemi, şok. Nabız yüz on sekiz, tansiyon seksen altı elli iki, satürasyon yüzde doksan bir."
+ },
+ "jr_pc_dilara_a81f3116": {
+  "who": "j_dilara",
+  "t": "altmış bir yaşında erkek hasta, anürik akut böbrek hasarı, hiperkalemi, şok. Nabız yüz on sekiz, tansiyon seksen altı elli iki, satürasyon yüzde doksan bir."
+ },
+ "jr_pc_berk_3d6cc5b1": {
+  "who": "j_berk",
+  "t": "yetmiş iki yaşında kadın hasta, ürosepsis, septik şok, periferik damar yolu yok. Nabız yüz yirmi altı, tansiyon yetmiş sekiz kırk dört, satürasyon yüzde doksan üç."
+ },
+ "jr_pc_dilara_3d6cc5b1": {
+  "who": "j_dilara",
+  "t": "yetmiş iki yaşında kadın hasta, ürosepsis, septik şok, periferik damar yolu yok. Nabız yüz yirmi altı, tansiyon yetmiş sekiz kırk dört, satürasyon yüzde doksan üç."
+ },
+ "jr_pc_berk_0e19ae08": {
+  "who": "j_berk",
+  "t": "elli sekiz yaşında erkek hasta, varis kanaması, hemorajik şok, kpr sonrası. Nabız yüz otuz sekiz, tansiyon yetmiş iki kırk, satürasyon yüzde doksan."
+ },
+ "jr_pc_dilara_0e19ae08": {
+  "who": "j_dilara",
+  "t": "elli sekiz yaşında erkek hasta, varis kanaması, hemorajik şok, kpr sonrası. Nabız yüz otuz sekiz, tansiyon yetmiş iki kırk, satürasyon yüzde doksan."
+ },
+ "jr_pc_berk_d88d072e": {
+  "who": "j_berk",
+  "t": "yetmiş dört yaşında kadın hasta, üç gündür kusma-ishal, halsizlik; troponin yüksek. Nabız yüz on iki, tansiyon doksan altı elli sekiz, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_dilara_d88d072e": {
+  "who": "j_dilara",
+  "t": "yetmiş dört yaşında kadın hasta, üç gündür kusma-ishal, halsizlik; troponin yüksek. Nabız yüz on iki, tansiyon doksan altı elli sekiz, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_berk_779d4b61": {
+  "who": "j_berk",
+  "t": "otuz sekiz yaşında erkek hasta, i̇nşaat iskelesinden dört metre düşme. Nabız yüz dört, tansiyon yüz on sekiz yetmiş iki, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_779d4b61": {
+  "who": "j_dilara",
+  "t": "otuz sekiz yaşında erkek hasta, i̇nşaat iskelesinden dört metre düşme. Nabız yüz dört, tansiyon yüz on sekiz yetmiş iki, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_41775b77": {
+  "who": "j_berk",
+  "t": "seksen bir yaşında erkek hasta, i̇ki gündür siyah dışkı, halsizlik, varfarin kullanıyor. Nabız yüz on sekiz, tansiyon doksan beş altmış, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_dilara_41775b77": {
+  "who": "j_dilara",
+  "t": "seksen bir yaşında erkek hasta, i̇ki gündür siyah dışkı, halsizlik, varfarin kullanıyor. Nabız yüz on sekiz, tansiyon doksan beş altmış, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_berk_0a8a8c2a": {
+  "who": "j_berk",
+  "t": "altmış sekiz yaşında kadın hasta, mutfakta bayılma, başını çarpmış. Nabız elli iki, tansiyon yüz sekiz altmış altı, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_0a8a8c2a": {
+  "who": "j_dilara",
+  "t": "altmış sekiz yaşında kadın hasta, mutfakta bayılma, başını çarpmış. Nabız elli iki, tansiyon yüz sekiz altmış altı, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_12390a16": {
+  "who": "j_berk",
+  "t": "yirmi dokuz yaşında kadın hasta, kusma, karın ağrısı, hızlı nefes; tip bir diyabet. Nabız yüz yirmi dört, tansiyon yüz iki altmış dört, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_12390a16": {
+  "who": "j_dilara",
+  "t": "yirmi dokuz yaşında kadın hasta, kusma, karın ağrısı, hızlı nefes; tip bir diyabet. Nabız yüz yirmi dört, tansiyon yüz iki altmış dört, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_14998cf8": {
+  "who": "j_berk",
+  "t": "seksen yedi yaşında kadın hasta, evde düşme, sağ kalçada ağrı, basamıyor. Nabız doksan altı, tansiyon yüz kırk sekiz seksen iki, satürasyon yüzde doksan dört."
+ },
+ "jr_pc_dilara_14998cf8": {
+  "who": "j_dilara",
+  "t": "seksen yedi yaşında kadın hasta, evde düşme, sağ kalçada ağrı, basamıyor. Nabız doksan altı, tansiyon yüz kırk sekiz seksen iki, satürasyon yüzde doksan dört."
+ },
+ "jr_pc_berk_5f6f5201": {
+  "who": "j_berk",
+  "t": "yirmi altı yaşında kadın hasta, sağ alt karın ağrısı, baş dönmesi. Nabız yüz yirmi iki, tansiyon doksan elli beş, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_5f6f5201": {
+  "who": "j_dilara",
+  "t": "yirmi altı yaşında kadın hasta, sağ alt karın ağrısı, baş dönmesi. Nabız yüz yirmi iki, tansiyon doksan elli beş, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_f679cc46": {
+  "who": "j_berk",
+  "t": "elli dokuz yaşında kadın hasta, sol yan ağrısı, titreme, yüksek ateş. Nabız yüz yirmi sekiz, tansiyon seksen dört kırk sekiz, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_dilara_f679cc46": {
+  "who": "j_dilara",
+  "t": "elli dokuz yaşında kadın hasta, sol yan ağrısı, titreme, yüksek ateş. Nabız yüz yirmi sekiz, tansiyon seksen dört kırk sekiz, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_berk_a99088c6": {
+  "who": "j_berk",
+  "t": "elli iki yaşında erkek hasta, ani nefes darlığı, göğüste batma; iki hafta önce kalça ameliyatı. Nabız yüz on sekiz, tansiyon yüz on beş yetmiş, satürasyon yüzde seksen dokuz."
+ },
+ "jr_pc_dilara_a99088c6": {
+  "who": "j_dilara",
+  "t": "elli iki yaşında erkek hasta, ani nefes darlığı, göğüste batma; iki hafta önce kalça ameliyatı. Nabız yüz on sekiz, tansiyon yüz on beş yetmiş, satürasyon yüzde seksen dokuz."
+ },
+ "jr_pc_berk_22f495ba": {
+  "who": "j_berk",
+  "t": "yetmiş bir yaşında erkek hasta, ani sağ kol-bacak güçsüzlüğü, konuşamıyor. Nabız yüz otuz sekiz, tansiyon yüz seksen beş yüz, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_dilara_22f495ba": {
+  "who": "j_dilara",
+  "t": "yetmiş bir yaşında erkek hasta, ani sağ kol-bacak güçsüzlüğü, konuşamıyor. Nabız yüz otuz sekiz, tansiyon yüz seksen beş yüz, satürasyon yüzde doksan altı."
+ },
+ "jr_bed_berk_1": {
+  "who": "j_berk",
+  "t": "Hocam, bir numaradaki hasta."
+ },
+ "jr_bed_berk_2": {
+  "who": "j_berk",
+  "t": "Hocam, iki numaradaki hasta."
+ },
+ "jr_bed_berk_3": {
+  "who": "j_berk",
+  "t": "Hocam, üç numaradaki hasta."
+ },
+ "jr_bed_berk_4": {
+  "who": "j_berk",
+  "t": "Hocam, dört numaradaki hasta."
+ },
+ "jr_bed_berk_5": {
+  "who": "j_berk",
+  "t": "Hocam, beş numaradaki hasta."
+ },
+ "jr_bed_berk_6": {
+  "who": "j_berk",
+  "t": "Hocam, altı numaradaki hasta."
+ },
+ "jr_bed_berk_7": {
+  "who": "j_berk",
+  "t": "Hocam, yedi numaradaki hasta."
+ },
+ "jr_bed_berk_8": {
+  "who": "j_berk",
+  "t": "Hocam, sekiz numaradaki hasta."
+ },
+ "jr_bed_dilara_1": {
+  "who": "j_dilara",
+  "t": "Hocam, bir numaradaki hasta."
+ },
+ "jr_bed_dilara_2": {
+  "who": "j_dilara",
+  "t": "Hocam, iki numaradaki hasta."
+ },
+ "jr_bed_dilara_3": {
+  "who": "j_dilara",
+  "t": "Hocam, üç numaradaki hasta."
+ },
+ "jr_bed_dilara_4": {
+  "who": "j_dilara",
+  "t": "Hocam, dört numaradaki hasta."
+ },
+ "jr_bed_dilara_5": {
+  "who": "j_dilara",
+  "t": "Hocam, beş numaradaki hasta."
+ },
+ "jr_bed_dilara_6": {
+  "who": "j_dilara",
+  "t": "Hocam, altı numaradaki hasta."
+ },
+ "jr_bed_dilara_7": {
+  "who": "j_dilara",
+  "t": "Hocam, yedi numaradaki hasta."
+ },
+ "jr_bed_dilara_8": {
+  "who": "j_dilara",
+  "t": "Hocam, sekiz numaradaki hasta."
+ },
+ "cg_me_req": {
+  "who": "deniz",
+  "t": "Hocam merhaba, ben acilden Doktor Deniz. Bir hastam için konsültasyon istiyorum."
+ },
+ "cg_kard_ans": {
+  "who": "c_kard",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_kard_cep": {
+  "who": "c_kard",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_kard_not": {
+  "who": "c_kard",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_kard_gel": {
+  "who": "c_kard",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_kard_notbed": {
+  "who": "c_kard",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Kardiyoloji açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_kard_own": {
+  "who": "c_kard",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; kardiyoloji servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_kard_stall": {
+  "who": "c_kard",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_kard_again": {
+  "who": "c_kard",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_kard_kase": {
+  "who": "c_kard",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_kard_kaseok": {
+  "who": "c_kard",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_dah_ans": {
+  "who": "c_dah",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_dah_cep": {
+  "who": "c_dah",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_dah_not": {
+  "who": "c_dah",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_dah_gel": {
+  "who": "c_dah",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_dah_notbed": {
+  "who": "c_dah",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Dahiliye açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_dah_own": {
+  "who": "c_dah",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; dahiliye servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_dah_stall": {
+  "who": "c_dah",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_dah_again": {
+  "who": "c_dah",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_dah_kase": {
+  "who": "c_dah",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_dah_kaseok": {
+  "who": "c_dah",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_nef_ans": {
+  "who": "c_nef",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_nef_cep": {
+  "who": "c_nef",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_nef_not": {
+  "who": "c_nef",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_nef_gel": {
+  "who": "c_nef",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_nef_notbed": {
+  "who": "c_nef",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Nefroloji açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_nef_own": {
+  "who": "c_nef",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; nefroloji servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_nef_stall": {
+  "who": "c_nef",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_nef_again": {
+  "who": "c_nef",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_nef_kase": {
+  "who": "c_nef",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_nef_kaseok": {
+  "who": "c_nef",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_gas_ans": {
+  "who": "c_gas",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_gas_cep": {
+  "who": "c_gas",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_gas_not": {
+  "who": "c_gas",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_gas_gel": {
+  "who": "c_gas",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_gas_notbed": {
+  "who": "c_gas",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Gastroenteroloji açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_gas_own": {
+  "who": "c_gas",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; gastroenteroloji servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_gas_stall": {
+  "who": "c_gas",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_gas_again": {
+  "who": "c_gas",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_gas_kase": {
+  "who": "c_gas",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_gas_kaseok": {
+  "who": "c_gas",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_end_ans": {
+  "who": "c_end",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_end_cep": {
+  "who": "c_end",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_end_not": {
+  "who": "c_end",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_end_gel": {
+  "who": "c_end",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_end_notbed": {
+  "who": "c_end",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Endokrinoloji açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_end_own": {
+  "who": "c_end",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; endokrinoloji servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_end_stall": {
+  "who": "c_end",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_end_again": {
+  "who": "c_end",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_end_kase": {
+  "who": "c_end",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_end_kaseok": {
+  "who": "c_end",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_gc_ans": {
+  "who": "c_gc",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_gc_cep": {
+  "who": "c_gc",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_gc_not": {
+  "who": "c_gc",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_gc_gel": {
+  "who": "c_gc",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_gc_notbed": {
+  "who": "c_gc",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Genel cerrahi açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_gc_own": {
+  "who": "c_gc",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; genel cerrahi servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_gc_stall": {
+  "who": "c_gc",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_gc_again": {
+  "who": "c_gc",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_gc_kase": {
+  "who": "c_gc",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_gc_kaseok": {
+  "who": "c_gc",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_bc_ans": {
+  "who": "c_bc",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_bc_cep": {
+  "who": "c_bc",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_bc_not": {
+  "who": "c_bc",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_bc_gel": {
+  "who": "c_bc",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_bc_notbed": {
+  "who": "c_bc",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Beyin cerrahi açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_bc_own": {
+  "who": "c_bc",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; beyin cerrahi servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_bc_stall": {
+  "who": "c_bc",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_bc_again": {
+  "who": "c_bc",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_bc_kase": {
+  "who": "c_bc",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_bc_kaseok": {
+  "who": "c_bc",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_orto_ans": {
+  "who": "c_orto",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_orto_cep": {
+  "who": "c_orto",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_orto_not": {
+  "who": "c_orto",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_orto_gel": {
+  "who": "c_orto",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_orto_notbed": {
+  "who": "c_orto",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Ortopedi açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_orto_own": {
+  "who": "c_orto",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; ortopedi servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_orto_stall": {
+  "who": "c_orto",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_orto_again": {
+  "who": "c_orto",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_orto_kase": {
+  "who": "c_orto",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_orto_kaseok": {
+  "who": "c_orto",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_uro_ans": {
+  "who": "c_uro",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_uro_cep": {
+  "who": "c_uro",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_uro_not": {
+  "who": "c_uro",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_uro_gel": {
+  "who": "c_uro",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_uro_notbed": {
+  "who": "c_uro",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Üroloji açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_uro_own": {
+  "who": "c_uro",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; üroloji servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_uro_stall": {
+  "who": "c_uro",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_uro_again": {
+  "who": "c_uro",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_uro_kase": {
+  "who": "c_uro",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_uro_kaseok": {
+  "who": "c_uro",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_plas_ans": {
+  "who": "c_plas",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_plas_cep": {
+  "who": "c_plas",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_plas_not": {
+  "who": "c_plas",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_plas_gel": {
+  "who": "c_plas",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_plas_notbed": {
+  "who": "c_plas",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Plastik cerrahi açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_plas_own": {
+  "who": "c_plas",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; plastik cerrahi servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_plas_stall": {
+  "who": "c_plas",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_plas_again": {
+  "who": "c_plas",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_plas_kase": {
+  "who": "c_plas",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_plas_kaseok": {
+  "who": "c_plas",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_nrl_ans": {
+  "who": "c_nrl",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_nrl_cep": {
+  "who": "c_nrl",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_nrl_not": {
+  "who": "c_nrl",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_nrl_gel": {
+  "who": "c_nrl",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_nrl_notbed": {
+  "who": "c_nrl",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Nöroloji açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_nrl_own": {
+  "who": "c_nrl",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; nöroloji servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_nrl_stall": {
+  "who": "c_nrl",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_nrl_again": {
+  "who": "c_nrl",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_nrl_kase": {
+  "who": "c_nrl",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_nrl_kaseok": {
+  "who": "c_nrl",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_gh_ans": {
+  "who": "c_gh",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_gh_cep": {
+  "who": "c_gh",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_gh_not": {
+  "who": "c_gh",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_gh_gel": {
+  "who": "c_gh",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_gh_notbed": {
+  "who": "c_gh",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Göğüs hastalıkları açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_gh_own": {
+  "who": "c_gh",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; göğüs hastalıkları servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_gh_stall": {
+  "who": "c_gh",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_gh_again": {
+  "who": "c_gh",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_gh_kase": {
+  "who": "c_gh",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_gh_kaseok": {
+  "who": "c_gh",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_gcr_ans": {
+  "who": "c_gcr",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_gcr_cep": {
+  "who": "c_gcr",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_gcr_not": {
+  "who": "c_gcr",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_gcr_gel": {
+  "who": "c_gcr",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_gcr_notbed": {
+  "who": "c_gcr",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Göğüs cerrahisi açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_gcr_own": {
+  "who": "c_gcr",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; göğüs cerrahisi servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_gcr_stall": {
+  "who": "c_gcr",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_gcr_again": {
+  "who": "c_gcr",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_gcr_kase": {
+  "who": "c_gcr",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_gcr_kaseok": {
+  "who": "c_gcr",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_kdc_ans": {
+  "who": "c_kdc",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_kdc_cep": {
+  "who": "c_kdc",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_kdc_not": {
+  "who": "c_kdc",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_kdc_gel": {
+  "who": "c_kdc",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_kdc_notbed": {
+  "who": "c_kdc",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Kalp damar cerrahisi açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_kdc_own": {
+  "who": "c_kdc",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; kalp damar cerrahisi servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_kdc_stall": {
+  "who": "c_kdc",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_kdc_again": {
+  "who": "c_kdc",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_kdc_kase": {
+  "who": "c_kdc",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_kdc_kaseok": {
+  "who": "c_kdc",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_yb_ans": {
+  "who": "c_yb",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_yb_cep": {
+  "who": "c_yb",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_yb_not": {
+  "who": "c_yb",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_yb_gel": {
+  "who": "c_yb",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_yb_notbed": {
+  "who": "c_yb",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Yoğun bakım açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_yb_own": {
+  "who": "c_yb",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; yoğun bakım servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_yb_stall": {
+  "who": "c_yb",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_yb_again": {
+  "who": "c_yb",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_yb_kase": {
+  "who": "c_yb",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_yb_kaseok": {
+  "who": "c_yb",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_enf_ans": {
+  "who": "c_enf",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_enf_cep": {
+  "who": "c_enf",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_enf_not": {
+  "who": "c_enf",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_enf_gel": {
+  "who": "c_enf",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_enf_notbed": {
+  "who": "c_enf",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Enfeksiyon açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_enf_own": {
+  "who": "c_enf",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; enfeksiyon servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_enf_stall": {
+  "who": "c_enf",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_enf_again": {
+  "who": "c_enf",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_enf_kase": {
+  "who": "c_enf",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_enf_kaseok": {
+  "who": "c_enf",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_kd_ans": {
+  "who": "c_kd",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_kd_cep": {
+  "who": "c_kd",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_kd_not": {
+  "who": "c_kd",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_kd_gel": {
+  "who": "c_kd",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_kd_notbed": {
+  "who": "c_kd",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Kadın doğum açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_kd_own": {
+  "who": "c_kd",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; kadın doğum servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_kd_stall": {
+  "who": "c_kd",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_kd_again": {
+  "who": "c_kd",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_kd_kase": {
+  "who": "c_kd",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_kd_kaseok": {
+  "who": "c_kd",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_cocuk_ans": {
+  "who": "c_cocuk",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_cocuk_cep": {
+  "who": "c_cocuk",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_cocuk_not": {
+  "who": "c_cocuk",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_cocuk_gel": {
+  "who": "c_cocuk",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_cocuk_notbed": {
+  "who": "c_cocuk",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Çocuk sağlığı açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_cocuk_own": {
+  "who": "c_cocuk",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; çocuk sağlığı servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_cocuk_stall": {
+  "who": "c_cocuk",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_cocuk_again": {
+  "who": "c_cocuk",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_cocuk_kase": {
+  "who": "c_cocuk",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_cocuk_kaseok": {
+  "who": "c_cocuk",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_cyb_ans": {
+  "who": "c_cyb",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_cyb_cep": {
+  "who": "c_cyb",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_cyb_not": {
+  "who": "c_cyb",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_cyb_gel": {
+  "who": "c_cyb",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_cyb_notbed": {
+  "who": "c_cyb",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Çocuk yoğun bakım açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_cyb_own": {
+  "who": "c_cyb",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; çocuk yoğun bakım servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_cyb_stall": {
+  "who": "c_cyb",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_cyb_again": {
+  "who": "c_cyb",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_cyb_kase": {
+  "who": "c_cyb",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_cyb_kaseok": {
+  "who": "c_cyb",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_cgas_ans": {
+  "who": "c_cgas",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_cgas_cep": {
+  "who": "c_cgas",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_cgas_not": {
+  "who": "c_cgas",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_cgas_gel": {
+  "who": "c_cgas",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_cgas_notbed": {
+  "who": "c_cgas",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Çocuk gastroenteroloji açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_cgas_own": {
+  "who": "c_cgas",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; çocuk gastroenteroloji servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_cgas_stall": {
+  "who": "c_cgas",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_cgas_again": {
+  "who": "c_cgas",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_cgas_kase": {
+  "who": "c_cgas",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_cgas_kaseok": {
+  "who": "c_cgas",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_ccr_ans": {
+  "who": "c_ccr",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_ccr_cep": {
+  "who": "c_ccr",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_ccr_not": {
+  "who": "c_ccr",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_ccr_gel": {
+  "who": "c_ccr",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_ccr_notbed": {
+  "who": "c_ccr",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Çocuk cerrahisi açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_ccr_own": {
+  "who": "c_ccr",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; çocuk cerrahisi servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_ccr_stall": {
+  "who": "c_ccr",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_ccr_again": {
+  "who": "c_ccr",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_ccr_kase": {
+  "who": "c_ccr",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_ccr_kaseok": {
+  "who": "c_ccr",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_kbb_ans": {
+  "who": "c_kbb",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_kbb_cep": {
+  "who": "c_kbb",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_kbb_not": {
+  "who": "c_kbb",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_kbb_gel": {
+  "who": "c_kbb",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_kbb_notbed": {
+  "who": "c_kbb",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Kulak burun boğaz açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_kbb_own": {
+  "who": "c_kbb",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; kulak burun boğaz servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_kbb_stall": {
+  "who": "c_kbb",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_kbb_again": {
+  "who": "c_kbb",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_kbb_kase": {
+  "who": "c_kbb",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_kbb_kaseok": {
+  "who": "c_kbb",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_goz_ans": {
+  "who": "c_goz",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_goz_cep": {
+  "who": "c_goz",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_goz_not": {
+  "who": "c_goz",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_goz_gel": {
+  "who": "c_goz",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_goz_notbed": {
+  "who": "c_goz",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Göz açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_goz_own": {
+  "who": "c_goz",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; göz servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_goz_stall": {
+  "who": "c_goz",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_goz_again": {
+  "who": "c_goz",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_goz_kase": {
+  "who": "c_goz",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_goz_kaseok": {
+  "who": "c_goz",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_psi_ans": {
+  "who": "c_psi",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_psi_cep": {
+  "who": "c_psi",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_psi_not": {
+  "who": "c_psi",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_psi_gel": {
+  "who": "c_psi",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_psi_notbed": {
+  "who": "c_psi",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Psikiyatri açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_psi_own": {
+  "who": "c_psi",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; psikiyatri servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_psi_stall": {
+  "who": "c_psi",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_psi_again": {
+  "who": "c_psi",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_psi_kase": {
+  "who": "c_psi",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_psi_kaseok": {
+  "who": "c_psi",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_ftr_ans": {
+  "who": "c_ftr",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_ftr_cep": {
+  "who": "c_ftr",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_ftr_not": {
+  "who": "c_ftr",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_ftr_gel": {
+  "who": "c_ftr",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_ftr_notbed": {
+  "who": "c_ftr",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Fizik tedavi açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_ftr_own": {
+  "who": "c_ftr",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; fizik tedavi servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_ftr_stall": {
+  "who": "c_ftr",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_ftr_again": {
+  "who": "c_ftr",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_ftr_kase": {
+  "who": "c_ftr",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_ftr_kaseok": {
+  "who": "c_ftr",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cg_hip_ans": {
+  "who": "c_hip",
+  "t": "Alo, efendim hocam."
+ },
+ "cg_hip_cep": {
+  "who": "c_hip",
+  "t": "Alo, efendim hocam. Elim doluydu, dahiliyi duyamadım."
+ },
+ "cg_hip_not": {
+  "who": "c_hip",
+  "t": "Hocam anlattığınıza göre bu tablo bizi ilgilendirmiyor. Konsültasyona gerek görmüyorum; başka bir şey olursa yine arayın."
+ },
+ "cg_hip_gel": {
+  "who": "c_hip",
+  "t": "Tamam hocam, tetkikleri sistemden açıyorum. Geliyorum, beş dakikaya oradayım."
+ },
+ "cg_hip_notbed": {
+  "who": "c_hip",
+  "t": "Hocam hastayı muayene ettim, tetkiklerine de baktım. Hiperbarik açısından acil bir patoloji yok, bizlik değil. Notumu sisteme yazdım; ilgili branşa danışın."
+ },
+ "cg_hip_own": {
+  "who": "c_hip",
+  "t": "Hocam baktım, tetkiklerini de inceledim. Hasta bizlik; hiperbarik servisine yatırıyoruz. Tedavisini ben düzenlerim."
+ },
+ "cg_hip_stall": {
+  "who": "c_hip",
+  "t": "Hocam, şu an bize ait bir tablo göremiyorum. Önce diğer branşlar bir görsün, tetkikler tamamlansın, sonra biz değerlendiririz."
+ },
+ "cg_hip_again": {
+  "who": "c_hip",
+  "t": "Hocam az önce baktım, notumu sisteme yazdım. Yeni bir gelişme varsa söyleyin."
+ },
+ "cg_hip_kase": {
+  "who": "c_hip",
+  "t": "Hocam, hastayı kaşeyle bize yatırmışsınız. Bir telefon edip konuşsaydık keşke. Peki, servise alıyoruz; ama bu hasta aslında bizlik değildi."
+ },
+ "cg_hip_kaseok": {
+  "who": "c_hip",
+  "t": "Hocam, kaşeli yatışı gördüm. Haklısınız, hasta zaten bizlikti; uzattık, kusura bakmayın. Servise alıyoruz."
+ },
+ "cs_abytrop_kard_call_0": {
+  "who": "c_kard",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_abytrop_kard_call_1": {
+  "who": "deniz",
+  "t": "Hocam acilden Deniz. Yetmiş dört yaşında kadın hasta; üç gündür kusma ve ishal var. Prerenal akut böbrek hasarı düşündük, kreatinin üç virgül dört. Troponin yüz seksen, kontrolde iki yüz on. Göğüs ağrısı yok."
+ },
+ "cs_abytrop_kard_call_2": {
+  "who": "c_kard",
+  "t": "EKG'de iskemik değişiklik var mı?"
+ },
+ "cs_abytrop_kard_call_3": {
+  "who": "deniz",
+  "t": "Sinüs taşikardisi var, ST değişikliği yok."
+ },
+ "cs_abytrop_kard_call_4": {
+  "who": "c_kard",
+  "t": "Tamam, eko cihazını alıp geliyorum, bir bakalım."
+ },
+ "cs_abytrop_kard_say_0": {
+  "who": "c_kard",
+  "t": "Hocam baktım. Ekoda duvar hareket bozukluğu yok, kasılma iyi. Hasta hipovolemik ve böbrek fonksiyonu bozuk; bu troponin yüksekliği sekonder, tip iki miyokard hasarı. Primer koroner olay düşünmüyorum."
+ },
+ "cs_abytrop_kard_say_1": {
+  "who": "deniz",
+  "t": "Kardiyoloji yatışı düşünmüyorsunuz yani."
+ },
+ "cs_abytrop_kard_say_2": {
+  "who": "c_kard",
+  "t": "Hayır hocam, bizlik değil. Dahiliyeye yatsın, sıvısını alsın; seri troponin ve EKG takibi yapılsın. Göğüs ağrısı olursa tekrar ararsınız."
+ },
+ "cs_abytrop_nef_call_0": {
+  "who": "c_nef",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_abytrop_nef_call_1": {
+  "who": "deniz",
+  "t": "Hocam acilden arıyorum. Yetmiş dört yaşında kadın, üç gündür kusma ishal, kreatinin bazalde sıfır virgül dokuz, şimdi üç virgül dört."
+ },
+ "cs_abytrop_nef_call_2": {
+  "who": "c_nef",
+  "t": "Potasyum kaç, idrar çıkışı var mı?"
+ },
+ "cs_abytrop_nef_call_3": {
+  "who": "deniz",
+  "t": "Potasyum beş virgül altı. İdrar az ama var, sonda taktık, saatlik takipteyiz."
+ },
+ "cs_abytrop_nef_call_4": {
+  "who": "c_nef",
+  "t": "Tamam, gelip bakayım."
+ },
+ "cs_abytrop_nef_say_0": {
+  "who": "c_nef",
+  "t": "Hocam prerenal akut böbrek hasarı, hipovolemiye bağlı. Acil diyaliz endikasyonu yok: ağır asidoz yok, potasyum beş virgül altı, sıvı yükü yok."
+ },
+ "cs_abytrop_nef_say_1": {
+  "who": "c_nef",
+  "t": "Dahiliye servisine yatsın. Sıvı replasmanı, nefrotoksik ilaçları kessinler, idrar çıkışını izlesinler. Ben konsültan olarak takip ederim."
+ },
+ "cs_abytrop_dah_call_0": {
+  "who": "c_dah",
+  "t": "Alo, efendim hocam. Serviste kod vardı, dahiliyi duyamadım."
+ },
+ "cs_abytrop_dah_call_1": {
+  "who": "deniz",
+  "t": "Hocam yetmiş dört yaşında kadın; prerenal akut böbrek hasarı ve troponin yüksekliği var. Kardiyoloji eko yaptı, sekonder dedi; nefroloji de dahiliye yatışını önerdi."
+ },
+ "cs_abytrop_dah_call_2": {
+  "who": "c_dah",
+  "t": "Notları sistemden görüyorum. Tamam, geliyorum."
+ },
+ "cs_abytrop_dah_say_0": {
+  "who": "c_dah",
+  "t": "Hocam notları okudum. Prerenal akut böbrek hasarı ve sekonder troponin yüksekliği. Hasta bizim, dahiliye servisine yatırıyoruz."
+ },
+ "cs_abytrop_dah_say_1": {
+  "who": "deniz",
+  "t": "Teşekkürler hocam. Sıvısı başladı, saatlik idrar takibindeyiz."
+ },
+ "cs_abytrop_dah_say_2": {
+  "who": "c_dah",
+  "t": "Tamam, sabah vizitte nefroloji de görsün. Elinize sağlık."
+ },
+ "cs_multitravma_bc_call_0": {
+  "who": "c_bc",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_multitravma_bc_call_1": {
+  "who": "deniz",
+  "t": "Hocam acilden arıyorum. Otuz sekiz yaşında erkek, iskeleden dört metre düşmüş. GKS on dört. Beyin tomografisinde sağ frontalde dört milimetrelik subdural hematom var."
+ },
+ "cs_multitravma_bc_call_2": {
+  "who": "c_bc",
+  "t": "Orta hat kayması var mı, antikoagülan kullanıyor mu?"
+ },
+ "cs_multitravma_bc_call_3": {
+  "who": "deniz",
+  "t": "Kayma yok, ilaç kullanmıyor. Pupiller izokorik."
+ },
+ "cs_multitravma_bc_call_4": {
+  "who": "c_bc",
+  "t": "Tamam, görüntülere bakıp geliyorum."
+ },
+ "cs_multitravma_bc_say_0": {
+  "who": "c_bc",
+  "t": "Hocam dört milimetre subdural, kayma yok; cerrahi endikasyon yok. Altı saat sonra kontrol tomografi, saatlik nörolojik takip."
+ },
+ "cs_multitravma_bc_say_1": {
+  "who": "deniz",
+  "t": "Hastayı siz mi alırsınız?"
+ },
+ "cs_multitravma_bc_say_2": {
+  "who": "c_bc",
+  "t": "Hayır hocam, hastanın ana sorunu batın. Genel cerrahi yatırsın, biz konsültan olarak izleriz. Bilinç düşerse hemen arayın."
+ },
+ "cs_multitravma_gc_call_0": {
+  "who": "c_gc",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_multitravma_gc_call_1": {
+  "who": "deniz",
+  "t": "Hocam otuz sekiz yaşında erkek, yüksekten düşme. Tomografide dalakta grade iki laserasyon var, aktif kaçak yok. İki litre sıvıdan sonra tansiyon yüz on sekize yetmiş iki, nabız doksan sekiz."
+ },
+ "cs_multitravma_gc_call_2": {
+  "who": "c_gc",
+  "t": "Hemoglobin kaç, kontrolü baktınız mı?"
+ },
+ "cs_multitravma_gc_call_3": {
+  "who": "deniz",
+  "t": "On iki virgül bir, bir saat sonra on bir virgül sekiz."
+ },
+ "cs_multitravma_gc_call_4": {
+  "who": "c_gc",
+  "t": "Geliyorum hocam."
+ },
+ "cs_multitravma_gc_say_0": {
+  "who": "c_gc",
+  "t": "Hocam dalak grade iki, hemodinami stabil, aktif kontrast kaçağı yok. Ameliyat düşünmüyoruz, non-operatif takip."
+ },
+ "cs_multitravma_gc_say_1": {
+  "who": "c_gc",
+  "t": "Hasta multitravma, ana branş biziz. Genel cerrahi yoğun bakımına alıyoruz; altı saatte bir hemoglobin. Beyin cerrahi ve ortopedi konsültan olarak izlesin."
+ },
+ "cs_multitravma_gc_say_2": {
+  "who": "deniz",
+  "t": "Tamam hocam, ortopediye de haber verdim."
+ },
+ "cs_multitravma_orto_call_0": {
+  "who": "c_orto",
+  "t": "Alo, efendim hocam. Ameliyattaydım, yeni çıktım."
+ },
+ "cs_multitravma_orto_call_1": {
+  "who": "deniz",
+  "t": "Hocam otuz sekiz yaşında erkek, yüksekten düşme; sağ femur cisim kırığı var, distal nabızlar alınıyor."
+ },
+ "cs_multitravma_orto_call_2": {
+  "who": "c_orto",
+  "t": "Açık kırık mı? Kompartman bulgusu var mı?"
+ },
+ "cs_multitravma_orto_call_3": {
+  "who": "deniz",
+  "t": "Kapalı, kompartman bulgusu yok. Ateli biz yaptık."
+ },
+ "cs_multitravma_orto_call_4": {
+  "who": "c_orto",
+  "t": "Tamam, geliyorum."
+ },
+ "cs_multitravma_orto_say_0": {
+  "who": "c_orto",
+  "t": "Hocam femur cisim kırığı, kapalı, nörovasküler sağlam. Şimdilik iskelet traksiyonu, yirmi dört saat içinde intramedüller çivi planlarız."
+ },
+ "cs_multitravma_orto_say_1": {
+  "who": "deniz",
+  "t": "Hastayı ortopediye mi yatıralım?"
+ },
+ "cs_multitravma_orto_say_2": {
+  "who": "c_orto",
+  "t": "Hayır hocam, dalak laserasyonu ve kafa travması varken ana branş genel cerrahi olmalı. Biz ortak takip ederiz, ameliyatı oradan planlarız."
+ },
+ "cs_gisvarfarin_gas_call_0": {
+  "who": "c_gas",
+  "t": "Alo, efendim hocam. Endoskopi ünitesindeydim, buyurun."
+ },
+ "cs_gisvarfarin_gas_call_1": {
+  "who": "deniz",
+  "t": "Hocam seksen bir yaşında erkek, varfarin kullanıyor. İki gündür melena var, hemoglobin yediye düşmüş, INR dört virgül sekiz. Glasgow-Blatchford skoru yüksek."
+ },
+ "cs_gisvarfarin_gas_call_2": {
+  "who": "c_gas",
+  "t": "Hemodinamisi nasıl, kan istediniz mi?"
+ },
+ "cs_gisvarfarin_gas_call_3": {
+  "who": "deniz",
+  "t": "Nabız yüz on sekiz, tansiyon doksan beşe altmış. İki ünite eritrosit, protrombin kompleks konsantresi ve K vitamini verdik. PPİ infüzyonu başladı."
+ },
+ "cs_gisvarfarin_gas_call_4": {
+  "who": "c_gas",
+  "t": "Çok iyi. Endoskopiyi hazırlatıyorum, hemen geliyorum."
+ },
+ "cs_gisvarfarin_gas_say_0": {
+  "who": "c_gas",
+  "t": "Hocam bulbusta sızıntı yapan ülser vardı, adrenalin ve klipsle durdurduk. Hasta bizim; gastroenteroloji servisine yatıyor."
+ },
+ "cs_gisvarfarin_gas_say_1": {
+  "who": "c_gas",
+  "t": "Yüksek doz PPİ infüzyonu, yetmiş iki saat yakın takip. Helikobakter biyopsisi de aldık."
+ },
+ "cs_gisvarfarin_gas_say_2": {
+  "who": "deniz",
+  "t": "Antikoagülanı ne yapalım hocam?"
+ },
+ "cs_gisvarfarin_gas_say_3": {
+  "who": "c_gas",
+  "t": "Şimdilik kesik kalsın. Kanama durdu; kardiyoloji ile birlikte birkaç gün içinde yeniden başlarız."
+ },
+ "cs_gisvarfarin_kard_call_0": {
+  "who": "c_kard",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_gisvarfarin_kard_call_1": {
+  "who": "deniz",
+  "t": "Hocam seksen bir yaşında erkek, AF nedeniyle varfarin kullanıyor; üst GİS kanaması var, hemoglobin yedi. Troponin doksan beşten yüz yirmiye çıktı, EKG'de yaygın bir milimetre ST çökmesi var."
+ },
+ "cs_gisvarfarin_kard_call_2": {
+  "who": "c_kard",
+  "t": "Göğüs ağrısı tarifliyor mu?"
+ },
+ "cs_gisvarfarin_kard_call_3": {
+  "who": "deniz",
+  "t": "Yok, yalnız halsizlik ve baş dönmesi."
+ },
+ "cs_gisvarfarin_kard_call_4": {
+  "who": "c_kard",
+  "t": "Tamam, bakmaya geliyorum."
+ },
+ "cs_gisvarfarin_kard_say_0": {
+  "who": "c_kard",
+  "t": "Hocam bu tablo anemiye bağlı; tip iki miyokard hasarı. Ekoda yeni duvar hareket bozukluğu yok. Önce kanama durmalı."
+ },
+ "cs_gisvarfarin_kard_say_1": {
+  "who": "c_kard",
+  "t": "Bizlik değil. Transfüzyonla hemoglobini sekiz civarında tutun, hız kontrolünü sıvı ve kanla sağlarız. Antikoagülanı kanama kontrol altına alınınca yeniden değerlendiririz."
+ },
+ "cs_senkopaf_nrl_call_0": {
+  "who": "c_nrl",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_senkopaf_nrl_call_1": {
+  "who": "deniz",
+  "t": "Hocam altmış sekiz yaşında kadın, mutfakta bayılmış, başını çarpmış. Beyin tomografisi normal."
+ },
+ "cs_senkopaf_nrl_call_2": {
+  "who": "c_nrl",
+  "t": "Nöbet tarifliyorlar mı? Nörolojik defisit var mı?"
+ },
+ "cs_senkopaf_nrl_call_3": {
+  "who": "deniz",
+  "t": "Kasılma yok, idrar kaçırma yok. Muayene normal. Monitörde AF ve duraklamalar görüyoruz."
+ },
+ "cs_senkopaf_nrl_call_4": {
+  "who": "c_nrl",
+  "t": "Yine de gelip bakayım."
+ },
+ "cs_senkopaf_nrl_say_0": {
+  "who": "c_nrl",
+  "t": "Hocam nörolojik muayene tamamen normal, nöbet öyküsü yok. Monitördeki duraklamalarla bu kardiyak senkop."
+ },
+ "cs_senkopaf_nrl_say_1": {
+  "who": "c_nrl",
+  "t": "Bizlik değil, kardiyolojiye danışın. Nöroloji yatışı gerekmiyor."
+ },
+ "cs_senkopaf_kard_call_0": {
+  "who": "c_kard",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_senkopaf_kard_call_1": {
+  "who": "deniz",
+  "t": "Hocam altmış sekiz yaşında kadın, senkop. EKG'de yeni AF, hız yüz elliye çıkıyor, aralarda üç virgül sekiz saniyelik duraklamalar var."
+ },
+ "cs_senkopaf_kard_call_2": {
+  "who": "c_kard",
+  "t": "Hız kontrolü için bir şey verdiniz mi?"
+ },
+ "cs_senkopaf_kard_call_3": {
+  "who": "deniz",
+  "t": "Vermedik, duraklamalar yüzünden bekledik. Transkutan pace pedleri takılı."
+ },
+ "cs_senkopaf_kard_call_4": {
+  "who": "c_kard",
+  "t": "Çok doğru. Hemen geliyorum."
+ },
+ "cs_senkopaf_kard_say_0": {
+  "who": "c_kard",
+  "t": "Hocam taşi-bradi sendromu, hasta sinüs düğümü hastalığı. Hız kontrol ilacı verilseydi duraklamalar uzardı, iyi ki beklemişsiniz."
+ },
+ "cs_senkopaf_kard_say_1": {
+  "who": "c_kard",
+  "t": "Hasta bizim; koroner yoğun bakıma alıyoruz, geçici pace hazır. Kalıcı pacemaker planlanacak. Antikoagülasyonu da biz başlatırız."
+ },
+ "cs_dkapank_gc_call_0": {
+  "who": "c_gc",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_dkapank_gc_call_1": {
+  "who": "deniz",
+  "t": "Hocam acilden Deniz. Yirmi dokuz yaşında tip bir diyabetli kadın, diyabetik ketoasidoz. Karın ağrısı ve kusması var, lipaz normalin dört katı."
+ },
+ "cs_dkapank_gc_call_2": {
+  "who": "c_gc",
+  "t": "Batında defans var mı? Tomografi çektiniz mi?"
+ },
+ "cs_dkapank_gc_call_3": {
+  "who": "deniz",
+  "t": "Defans yok, yaygın hassasiyet var. Tomografide ödematöz pankreatit, nekroz ve koleksiyon yok."
+ },
+ "cs_dkapank_gc_call_4": {
+  "who": "c_gc",
+  "t": "Tamam, bakıp yazayım."
+ },
+ "cs_dkapank_gc_say_0": {
+  "who": "c_gc",
+  "t": "Hocam cerrahi bir sorun yok. Ödematöz pankreatit, büyük ihtimalle ketoasidoza ve hipertrigliseridemiye bağlı. Ameliyat gerektirmez."
+ },
+ "cs_dkapank_gc_say_1": {
+  "who": "c_gc",
+  "t": "Bizlik değil. Ketoasidoz tedavisiyle birlikte sıvı ve analjezi; trigliseridini de baktırın. Batın kötüleşirse tekrar ararsınız."
+ },
+ "cs_dkapank_end_call_0": {
+  "who": "c_end",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_dkapank_end_call_1": {
+  "who": "deniz",
+  "t": "Hocam yirmi dokuz yaşında tip bir diyabetli; insülini üç gündür kesmiş. pH yedi virgül on bir, bikarbonat yedi, ketonu pozitif, potasyum üç virgül dokuz. Eşlik eden ödematöz pankreatit var."
+ },
+ "cs_dkapank_end_call_2": {
+  "who": "c_end",
+  "t": "Potasyum düşükken insüline başlamadınız değil mi?"
+ },
+ "cs_dkapank_end_call_3": {
+  "who": "deniz",
+  "t": "Başlamadık hocam. Sıvı ve potasyum replasmanı gidiyor, potasyum üç buçuğun üstüne çıkınca infüzyon başlayacağız."
+ },
+ "cs_dkapank_end_call_4": {
+  "who": "c_end",
+  "t": "Çok doğru. Geliyorum."
+ },
+ "cs_dkapank_end_say_0": {
+  "who": "c_end",
+  "t": "Hocam ağır ketoasidoz, üstüne hipertrigliseridemiye bağlı pankreatit. Hasta bizim, endokrinoloji yoğun bakım yatağına alıyoruz."
+ },
+ "cs_dkapank_end_say_1": {
+  "who": "c_end",
+  "t": "İnsülin infüzyonu trigliseridi de düşürür. Glukoz iki yüz elliye inince dekstroz ekleyin, anyon açığı kapanana kadar infüzyon kesilmesin."
+ },
+ "cs_kalcayasli_orto_call_0": {
+  "who": "c_orto",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_kalcayasli_orto_call_1": {
+  "who": "deniz",
+  "t": "Hocam seksen yedi yaşında kadın, evde düşmüş. Sağ bacak kısa ve dış rotasyonda, grafide femur boyun kırığı var."
+ },
+ "cs_kalcayasli_orto_call_2": {
+  "who": "c_orto",
+  "t": "Ek hastalıkları? Kan sulandırıcı kullanıyor mu?"
+ },
+ "cs_kalcayasli_orto_call_3": {
+  "who": "deniz",
+  "t": "Hipertansiyon, kalp yetmezliği. Apiksaban kullanıyor, son dozu dün akşam. Sodyumu yüz yirmi dört."
+ },
+ "cs_kalcayasli_orto_call_4": {
+  "who": "c_orto",
+  "t": "Geliyorum. Dahiliye ve kardiyolojiden ameliyat öncesi görüş de alın lütfen."
+ },
+ "cs_kalcayasli_orto_say_0": {
+  "who": "c_orto",
+  "t": "Hocam deplase boyun kırığı, parsiyel protez planlıyoruz. Hasta bizim, ortopedi servisine yatıyor."
+ },
+ "cs_kalcayasli_orto_say_1": {
+  "who": "c_orto",
+  "t": "Kırk sekiz saat içinde ameliyat hedefliyoruz. Apiksaban kesik kalsın, sodyum düzelsin. Dahiliye ve kardiyoloji notlarını bekliyorum."
+ },
+ "cs_kalcayasli_dah_call_0": {
+  "who": "c_dah",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_kalcayasli_dah_call_1": {
+  "who": "deniz",
+  "t": "Hocam seksen yedi yaşında kadın, femur boyun kırığı, ortopedi yatıracak. Ameliyat öncesi görüş istiyorum; sodyum yüz yirmi dört, kalp yetmezliği var."
+ },
+ "cs_kalcayasli_dah_call_2": {
+  "who": "c_dah",
+  "t": "Diüretik kullanıyor mu? Bilinci nasıl?"
+ },
+ "cs_kalcayasli_dah_call_3": {
+  "who": "deniz",
+  "t": "Hidroklorotiyazid kullanıyor. Bilinci açık, konfüzyon yok."
+ },
+ "cs_kalcayasli_dah_call_4": {
+  "who": "c_dah",
+  "t": "Tamam, bakıp öneri yazayım."
+ },
+ "cs_kalcayasli_dah_say_0": {
+  "who": "c_dah",
+  "t": "Hocam tiyazide bağlı kronik hiponatremi. Tiyazidi kesin, günde en fazla sekiz milimol düzeltin; hızlı düzeltme ozmotik demiyelinizasyon yapar."
+ },
+ "cs_kalcayasli_dah_say_1": {
+  "who": "c_dah",
+  "t": "Bizlik değil, ortopediye yatsın; ben konsültan olarak takip ederim. Sodyum yüz otuzun üstüne çıkınca anestezi açısından engel kalmaz."
+ },
+ "cs_kalcayasli_kard_call_0": {
+  "who": "c_kard",
+  "t": "Alo, efendim hocam. Anjiyodaydım, buyurun."
+ },
+ "cs_kalcayasli_kard_call_1": {
+  "who": "deniz",
+  "t": "Hocam seksen yedi yaşında, kalp yetmezliği ve AF'si olan hasta, femur boyun kırığıyla ortopediye yatacak. Ameliyat öncesi değerlendirme istiyoruz."
+ },
+ "cs_kalcayasli_kard_call_2": {
+  "who": "c_kard",
+  "t": "Son ekosu ne zaman? Efor kapasitesi?"
+ },
+ "cs_kalcayasli_kard_call_3": {
+  "who": "deniz",
+  "t": "Bir yıl önce EF yüzde kırk beşmiş. Ev içinde yürüyormuş, istirahatte nefes darlığı yok."
+ },
+ "cs_kalcayasli_kard_call_4": {
+  "who": "c_kard",
+  "t": "Tamam, eko cihazıyla geliyorum."
+ },
+ "cs_kalcayasli_kard_say_0": {
+  "who": "c_kard",
+  "t": "Hocam ekoda yeni bir şey yok, kompanse. Orta risk; ameliyatı ertelemek için kardiyak bir neden görmüyorum."
+ },
+ "cs_kalcayasli_kard_say_1": {
+  "who": "c_kard",
+  "t": "Bizlik değil, ortopediye yatsın. Beta blokerine devam, sıvıyı dikkatli verin. Apiksabanı ameliyattan kırk sekiz saat sonra yeniden başlarız."
+ },
+ "cs_ektopikkons_gc_call_0": {
+  "who": "c_gc",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_ektopikkons_gc_call_1": {
+  "who": "deniz",
+  "t": "Hocam yirmi altı yaşında kadın, sağ alt kadran ağrısı, apandisit olabilir. Tansiyon doksana elli beş."
+ },
+ "cs_ektopikkons_gc_call_2": {
+  "who": "c_gc",
+  "t": "Beta hCG baktınız mı hocam?"
+ },
+ "cs_ektopikkons_gc_call_3": {
+  "who": "deniz",
+  "t": "Şey... istedik, sonuç daha çıkmadı."
+ },
+ "cs_ektopikkons_gc_call_4": {
+  "who": "c_gc",
+  "t": "Önce onu bir görelim ama geliyorum."
+ },
+ "cs_ektopikkons_gc_say_0": {
+  "who": "c_gc",
+  "t": "Hocam beta hCG pozitif çıktı, uterus boş, karında serbest sıvı var. Bu rüptüre ektopik gebelik."
+ },
+ "cs_ektopikkons_gc_say_1": {
+  "who": "c_gc",
+  "t": "Bizlik değil, hemen kadın doğumu arayın. Doğurganlık çağındaki her karın ağrısında önce gebelik testi, sonra cerrahi konsültasyon."
+ },
+ "cs_ektopikkons_kd_call_0": {
+  "who": "c_kd",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_ektopikkons_kd_call_1": {
+  "who": "deniz",
+  "t": "Hocam yirmi altı yaşında kadın, son adet yedi hafta önce. Beta hCG üç bin iki yüz, uterus içinde kese yok, karında serbest sıvı var. Tansiyon doksana elli beş, nabız yüz yirmi."
+ },
+ "cs_ektopikkons_kd_call_2": {
+  "who": "c_kd",
+  "t": "Rüptüre ektopik. Kan grubu, çapraz karşılaştırma, iki geniş damar yolu. Ameliyathaneyi arıyorum, koşarak geliyorum!"
+ },
+ "cs_ektopikkons_kd_say_0": {
+  "who": "c_kd",
+  "t": "Hocam rüptüre sağ tubal ektopik, hasta bizim. Doğrudan ameliyathaneye alıyoruz, laparoskopik salpenjektomi."
+ },
+ "cs_ektopikkons_kd_say_1": {
+  "who": "c_kd",
+  "t": "Iki ünite eritrosit hazırlansın. Rh negatifse anti-D yapacağız. Hızlı davrandınız, eline sağlık."
+ },
+ "cs_tassepsis_uro_call_0": {
+  "who": "c_uro",
+  "t": "Alo, efendim hocam. Ameliyattan çıktım, buyurun."
+ },
+ "cs_tassepsis_uro_call_1": {
+  "who": "deniz",
+  "t": "Hocam elli dokuz yaşında kadın, sol yan ağrısı ve kırk derece ateş. Tomografide sol üreterde dokuz milimetre taş ve hidronefroz var. Laktat dört, noradrenalin başladık."
+ },
+ "cs_tassepsis_uro_call_2": {
+  "who": "c_uro",
+  "t": "Obstrüktif pyelonefrit, septik şok. Antibiyotik başladınız mı?"
+ },
+ "cs_tassepsis_uro_call_3": {
+  "who": "deniz",
+  "t": "Kültürleri aldık, piperasilin tazobaktam gitti."
+ },
+ "cs_tassepsis_uro_call_4": {
+  "who": "c_uro",
+  "t": "Çok iyi. Geliyorum, girişim gerekecek."
+ },
+ "cs_tassepsis_uro_say_0": {
+  "who": "c_uro",
+  "t": "Hocam enfekte, tıkalı böbrek; bu acil drenaj demek. Taşı şimdi kırmayacağız, önce JJ stent ya da nefrostomi ile drene edeceğiz."
+ },
+ "cs_tassepsis_uro_say_1": {
+  "who": "c_uro",
+  "t": "Hasta bizim, üroloji yatırıyor. Girişim sonrası hemodinamiye göre yoğun bakımla birlikte izleriz. Taş tedavisi enfeksiyon geçince."
+ },
+ "cs_tassepsis_enf_call_0": {
+  "who": "c_enf",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_tassepsis_enf_call_1": {
+  "who": "deniz",
+  "t": "Hocam elli dokuz yaşında, obstrüktif pyelonefrite bağlı septik şok. Antibiyotik önerisi istiyorum."
+ },
+ "cs_tassepsis_enf_call_2": {
+  "who": "c_enf",
+  "t": "Kaynak kontrolü planlandı mı? Üroloji haberdar mı?"
+ },
+ "cs_tassepsis_enf_call_3": {
+  "who": "deniz",
+  "t": "Ürolojiyi de arıyorum."
+ },
+ "cs_tassepsis_enf_call_4": {
+  "who": "c_enf",
+  "t": "Tamam, kısaca bakıp yazayım."
+ },
+ "cs_tassepsis_enf_say_0": {
+  "who": "c_enf",
+  "t": "Hocam antibiyotiğiniz uygun, kültür sonucuna göre daraltırız. Asıl tedavi drenaj; üroloji hemen girişim yapmalı."
+ },
+ "cs_tassepsis_enf_say_1": {
+  "who": "c_enf",
+  "t": "Bizlik değil, yatış ürolojiye. Konsültasyon notumu yazdım, kültür çıkınca bakarım."
+ },
+ "cs_perv_kard_call_0": {
+  "who": "c_kard",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_perv_kard_call_1": {
+  "who": "deniz",
+  "t": "Hocam elli iki yaşında erkek, kalça protezinden iki hafta sonra ani nefes darlığı. BT anjiyoda bilateral ana pulmoner arterlerde trombüs var. Tansiyon yüz on beşe yetmiş, troponin hafif yüksek."
+ },
+ "cs_perv_kard_call_2": {
+  "who": "c_kard",
+  "t": "Sağ ventrikül nasıl? Tromboliz düşünüyorsunuz mu?"
+ },
+ "cs_perv_kard_call_3": {
+  "who": "deniz",
+  "t": "Tomografide sağ ventrikül genişlemiş. Hipotansiyon yok, heparin başladık."
+ },
+ "cs_perv_kard_call_4": {
+  "who": "c_kard",
+  "t": "Eko ile geliyorum."
+ },
+ "cs_perv_kard_say_0": {
+  "who": "c_kard",
+  "t": "Hocam orta-yüksek riskli pulmoner emboli. Hipotansiyon yok, bu yüzden şimdi sistemik tromboliz endikasyonu yok; heparine devam."
+ },
+ "cs_perv_kard_say_1": {
+  "who": "c_kard",
+  "t": "Bizlik değil, göğüs hastalıkları yoğun bakımına yatsın, yakın monitör. Hemodinami bozulursa kurtarma trombolizi için hemen ararsınız."
+ },
+ "cs_perv_gh_call_0": {
+  "who": "c_gh",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_perv_gh_call_1": {
+  "who": "deniz",
+  "t": "Hocam elli iki yaşında erkek, ameliyat sonrası masif pulmoner emboli, sağ ventrikül zorlanması var ama tansiyonu korunuyor. Kardiyoloji ekoyu yaptı, tromboliz şimdilik yok dedi."
+ },
+ "cs_perv_gh_call_2": {
+  "who": "c_gh",
+  "t": "Oksijen ihtiyacı ne kadar?"
+ },
+ "cs_perv_gh_call_3": {
+  "who": "deniz",
+  "t": "Rezervuarlı maskeyle satürasyon doksan bir."
+ },
+ "cs_perv_gh_call_4": {
+  "who": "c_gh",
+  "t": "Tamam, geliyorum."
+ },
+ "cs_perv_gh_say_0": {
+  "who": "c_gh",
+  "t": "Hocam orta-yüksek riskli pulmoner emboli, hasta bizim. Göğüs hastalıkları yoğun bakımına alıyoruz."
+ },
+ "cs_perv_gh_say_1": {
+  "who": "c_gh",
+  "t": "Heparin infüzyonuna devam, ilk kırk sekiz saat yakın izlem. Kötüleşirse kurtarma trombolizi; ortopediye de haber verin, protez tarafında kanama izlensin."
+ },
+ "cs_perv_kdc_call_0": {
+  "who": "c_kdc",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_perv_kdc_call_1": {
+  "who": "deniz",
+  "t": "Hocam masif pulmoner embolili bir hasta için görüş istiyorum."
+ },
+ "cs_perv_kdc_call_2": {
+  "who": "c_kdc",
+  "t": "Hemodinamisi nasıl? Tromboliz kontrendike mi?"
+ },
+ "cs_perv_kdc_call_3": {
+  "who": "deniz",
+  "t": "Tansiyon korunuyor, tromboliz kontrendikasyonu yok."
+ },
+ "cs_perv_kdc_call_4": {
+  "who": "c_kdc",
+  "t": "Yine de bakayım, geliyorum."
+ },
+ "cs_perv_kdc_say_0": {
+  "who": "c_kdc",
+  "t": "Hocam cerrahi embolektomi; şok tablosundaki ya da trombolizin kontrendike olduğu hastalar için. Bu hastada endikasyon yok."
+ },
+ "cs_perv_kdc_say_1": {
+  "who": "c_kdc",
+  "t": "Bizlik değil. Göğüs hastalıkları yatırsın, kötüleşirse tekrar konuşuruz."
+ },
+ "cs_inmeaf_nrl_call_0": {
+  "who": "c_nrl",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_inmeaf_nrl_call_1": {
+  "who": "deniz",
+  "t": "Hocam inme kodu! Yetmiş bir yaşında erkek, kırk dakika önce başlayan sağ hemipleji ve afazi. NIHSS on dört. BT'de kanama yok, BT anjiyoda sol orta serebral arter M1 tıkalı. Yeni AF var."
+ },
+ "cs_inmeaf_nrl_call_2": {
+  "who": "c_nrl",
+  "t": "Antikoagülan kullanıyor mu? Glukozu?"
+ },
+ "cs_inmeaf_nrl_call_3": {
+  "who": "deniz",
+  "t": "Kullanmıyor, glukoz yüz kırk. Tansiyon yüz seksen beşe yüz."
+ },
+ "cs_inmeaf_nrl_call_4": {
+  "who": "c_nrl",
+  "t": "Tamam, trombolizi hazırlayın, girişimsel radyolojiyi arıyorum, koşuyorum!"
+ },
+ "cs_inmeaf_nrl_say_0": {
+  "who": "c_nrl",
+  "t": "Hocam büyük damar tıkanıklığı; alteplazı başladık, trombektomiye alıyoruz. Hasta bizim, nöroloji yoğun bakımına yatacak."
+ },
+ "cs_inmeaf_nrl_say_1": {
+  "who": "c_nrl",
+  "t": "Tansiyonu ilk yirmi dört saat yüz seksene yüz beşin altında tutalım. AF'nin antikoagülasyonunu enfarkt boyutuna göre birkaç gün sonra kardiyolojiyle planlarız."
+ },
+ "cs_inmeaf_kard_call_0": {
+  "who": "c_kard",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_inmeaf_kard_call_1": {
+  "who": "deniz",
+  "t": "Hocam inme kodu alan yetmiş bir yaşında hasta, yeni başlangıçlı AF, hız yüz kırk. Nöroloji trombolizi başladı."
+ },
+ "cs_inmeaf_kard_call_2": {
+  "who": "c_kard",
+  "t": "Tansiyonu nasıl? Kalp yetmezliği bulgusu var mı?"
+ },
+ "cs_inmeaf_kard_call_3": {
+  "who": "deniz",
+  "t": "Yüz yetmiş sekize doksan sekiz. Akciğer temiz."
+ },
+ "cs_inmeaf_kard_call_4": {
+  "who": "c_kard",
+  "t": "Tamam, hız kontrolü için bakayım, geliyorum."
+ },
+ "cs_inmeaf_kard_say_0": {
+  "who": "c_kard",
+  "t": "Hocam kardiyoembolik inme gibi duruyor. Hız kontrolü için metoprolol önerdim, kardiyoversiyon yapmıyoruz."
+ },
+ "cs_inmeaf_kard_say_1": {
+  "who": "c_kard",
+  "t": "Bizlik değil, nörolojiye yatsın. Antikoagülasyon zamanlamasını nörolojiyle birlikte yaparız; holter ve transözofageal eko daha sonra."
  }
 }

@@ -1,0 +1,12 @@
+{
+ "j_berk": {
+  "voice_id": "emre",
+  "speed": 1.14,
+  "seed": 401
+ },
+ "j_dilara": {
+  "voice_id": "asli",
+  "speed": 1.1,
+  "seed": 402
+ }
+}

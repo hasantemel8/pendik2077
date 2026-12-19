@@ -216,6 +216,12 @@ export function buildInterior(G) {
   }
   const scrFrame = new THREE.MeshStandardMaterial({ color: 0x1b1f24, roughness: 0.5, metalness: 0.4 });
   const curtainMat = new THREE.MeshStandardMaterial({ color: 0x67b3c6, roughness: 0.85, side: THREE.DoubleSide, transparent: true, opacity: 0.94 });
+  const hwG = { rail: new THREE.BoxGeometry(1.7, 0.16, 0.06), port: new THREE.CylinderGeometry(0.025, 0.025, 0.04, 12), flow: new THREE.CylinderGeometry(0.03, 0.03, 0.16, 12),
+    can: new THREE.CylinderGeometry(0.07, 0.065, 0.22, 16), glove: new THREE.BoxGeometry(0.26, 0.13, 0.1), gel: new THREE.BoxGeometry(0.1, 0.22, 0.09), sharps: new THREE.BoxGeometry(0.26, 0.3, 0.18) };
+  const hwM = { rail: new THREE.MeshStandardMaterial({ color: 0xd8dde2, roughness: 0.4, metalness: 0.3 }), o2: new THREE.MeshStandardMaterial({ color: 0x2fa84f }), air: new THREE.MeshStandardMaterial({ color: 0x222831 }),
+    vac: new THREE.MeshStandardMaterial({ color: 0xf2d22e }), flow: new THREE.MeshPhysicalMaterial({ color: 0xbfe8c8, roughness: 0.1, transmission: 0.5, transparent: true, opacity: 0.8 }),
+    can: new THREE.MeshPhysicalMaterial({ color: 0xe8f2f6, roughness: 0.15, transmission: 0.6, transparent: true, opacity: 0.7 }), glove: new THREE.MeshStandardMaterial({ color: 0x3f6fd8, roughness: 0.7 }),
+    gel: new THREE.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.5 }), sharps: new THREE.MeshStandardMaterial({ color: 0xf2c418, roughness: 0.6 }) };
   for (let i = 0; i < 8; i++) {
     const x = 44.5 + i * 6.1, z = z0 + 2.2;
     const b = new THREE.Group(); b.position.set(x, 0, z); b.rotation.y = Math.PI; g.add(b);
@@ -227,7 +233,7 @@ export function buildInterior(G) {
     if (i < 7) { const c = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.5), curtainMat); c.rotation.y = Math.PI / 2; c.position.set(x + 3.05, 1.45, z + 1.4); g.add(c);
       const rail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 4.3), metal); rail.position.set(x + 3.05, 2.75, z + 1.4); g.add(rail);
       W.addBox(x + 3.0, x + 3.1, z - 0.6, z + 3.4, 2.5, 0, 'int'); }
-    const alarm = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.2, 0.05, 0.05), toneMapped: false })); alarm.position.set(0, 2.9, 1.25); b.add(alarm);
+    const alarm = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.2, 0.05, 0.05), toneMapped: false })); alarm.position.set(-1.05, 2.55, 1.6); b.add(alarm);   // alarm lambası levhanın yanında, yazının önünde değil
     const pt = humanModel('ped', { skin: [0xf1c7a5, 0xc58c62, 0xe0ac86][i % 3], shirt: 0x8fb7d8, pants: 0x8fb7d8, shoes: 0xdddddd, hair: 0x333333 });
     // yatan hasta: ayaklar yatağın ayak ucunda, baş monitör tarafında (yatak grubunun +z'si), sırtüstü
     const lie = new THREE.Group(); lie.rotation.y = Math.PI; b.add(lie);
@@ -237,10 +243,20 @@ export function buildInterior(G) {
     const scrMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: monTex, roughness: 0.35 });
     const scrM = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.69), scrMat); scrM.position.set(x, 2.15, z0 + 0.16); g.add(scrM);
     const scrB = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.8, 0.08), scrFrame); scrB.position.set(x, 2.15, z0 + 0.1); g.add(scrB);
+    i === 0 ? sign('YATAK 1 · RESÜSİTASYON', '#ff2040', x, 2.88, z0 + 0.16, 3.4, 0.48) : sign(`YATAK ${i + 1}`, '#ff2040', x, 2.88, z0 + 0.16, 1.7, 0.48);   // yatak numarası (monitörün üstünde)
     const kit = monitorKit(b, pt, bedTop);
     const ceilTex = canvasTex(256, 160, () => {});
     const ceilScr = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.38), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: ceilTex, roughness: 0.35 }));
     ceilScr.position.set(x + 0.6, ceil - 0.83, z0 + 1.013); g.add(ceilScr);
+    // baş duvarı: medikal gaz paneli (O₂ / hava / vakum), aspiratör kavanozu, O₂ debimetresi, eldiven kutusu, el antiseptiği, kesici-delici atık kutusu
+    { const wz = z0 + 0.06;
+      const rail = new THREE.Mesh(hwG.rail, hwM.rail); rail.position.set(x, 1.48, wz); g.add(rail);
+      for (const [dx, m] of [[-0.35, hwM.o2], [-0.15, hwM.air], [0.05, hwM.vac], [0.25, hwM.o2]]) { const o = new THREE.Mesh(hwG.port, m); o.rotation.x = Math.PI / 2; o.position.set(x + dx, 1.48, wz + 0.05); g.add(o); }
+      const fl = new THREE.Mesh(hwG.flow, hwM.flow); fl.position.set(x + 0.62, 1.36, wz + 0.07); g.add(fl);
+      const can = new THREE.Mesh(hwG.can, hwM.can); can.position.set(x - 0.68, 1.3, wz + 0.09); g.add(can);
+      const glove = new THREE.Mesh(hwG.glove, hwM.glove); glove.position.set(x + 1.35, 1.55, wz + 0.05); g.add(glove);
+      const gel = new THREE.Mesh(hwG.gel, hwM.gel); gel.position.set(x - 1.35, 1.25, wz + 0.05); g.add(gel);
+      const sh = new THREE.Mesh(hwG.sharps, hwM.sharps); sh.position.set(x + 2.35, 1.05, wz + 0.1); g.add(sh); }
     beds.push({ group: b, alarm, patient: pt, world: new THREE.Vector3(x, 0, z + 2.0), state: 'ok', screen: scrMat, monTex, ceilTex, kit, flash: false, monT: Math.random() * 0.1 });
   }
 

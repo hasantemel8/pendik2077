@@ -104,13 +104,16 @@ export function placeStreetProps(G) {
 // Hastane içi cihazlar (aynı hat): ACİL yatak yanları, bekleme alanı, lobi arka duvarı.
 // [tür, x, z, ry(+z ön yüzün baktığı yön), ayak izi w,d]
 const HP = [
-  ['ultrason', 50.6, -64.6, 0.25, 0.8, 0.9], ['ultrason', 75.0, -64.6, -0.25, 0.8, 0.9],
-  ['ventilator', 42.6, -65.2, 0.4, 0.7, 0.7], ['ventilator', 62.9, -65.2, 0.3, 0.7, 0.7], ['ventilator', 85.3, -65.2, -0.3, 0.7, 0.7],
+  // kırmızı alan yatak bölmeleri (yatak merkezi x = 44.5 + 6,1·i, baş ucu duvarda z ≈ −66,9): cihazlar yatağın üstüne değil
+  // bölmenin içine, gerçek acildeki gibi yerleşir. Ventilatör baş ucunda serum askısı tarafında, USG monitör tarafında,
+  // oksijen tüpü baş duvarında; koridor (z > −63,5) boş kalır.
+  ...[0, 3, 6].map((i) => ['ventilator', 44.5 + 6.1 * i + 1.65, -66.6, -1.15, 0.7, 0.7]),
+  ...[1, 5].map((i) => ['ultrason', 44.5 + 6.1 * i - 1.7, -65.5, 1.2, 0.8, 0.9]),
   ['otomat', 73.6, -32.9, Math.PI, 1.1, 0.95], ['otomat', -9.6, -67.4, 0, 1.1, 0.95], ['otomat', -10.9, -67.4, 0, 1.1, 0.95],
   // tekerlekli sandalyeler (bekleme / lobi), oksijen tüpleri (yatak başları), acil müdahale arabaları
   ['sandalye', 70.8, -34.4, 2.6, 0.7, 1.0], ['sandalye', -4.8, -66.6, 0.3, 0.7, 1.0], ['sandalye', 22.0, -34.2, Math.PI, 0.7, 1.0],
-  ['oksijen', 53.0, -65.4, 0.2, 0.5, 0.5], ['oksijen', 77.5, -65.4, -0.2, 0.5, 0.5], ['oksijen', 88.0, -65.4, 0.0, 0.5, 0.5],
-  ['ilac', 39.6, -64.8, 0.5, 0.75, 0.55], ['ilac', 66.0, -65.0, 0.0, 0.75, 0.55],
+  ...[2, 4, 7].map((i) => ['oksijen', 44.5 + 6.1 * i - 1.95, -67.45, 0.4, 0.5, 0.5]),
+  ['ilac', 39.6, -64.8, 0.5, 0.75, 0.55], ['ilac', 44.5 + 6.1 * 4 + 2.2, -64.4, -Math.PI / 2, 0.75, 0.55],
 ];
 const HP_GLOW = { ultrason: 0.35, ventilator: 0.35, otomat: 0.7, atik: 0.12, sandalye: 0.15, oksijen: 0.2, ilac: 0.2 };
 

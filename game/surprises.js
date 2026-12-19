@@ -837,9 +837,9 @@ export function initSurprises(G, scene) {
     G.hud.toast('ANKESÖRLÜ TELEFON', PHONE_IDLE[i], '');
   }
   const JOBS = [
-    { who: 'Boğuk bir ses', text: '"Doktor… Seni tanıyoruz. Yakındaki işaretli yerde bir zarf var. Al, öbür işarete bırak. Soru sorma, polise de görünme. İki dakikan var."', pay: 650, street: 2 },
-    { who: 'Telaşlı bir kadın', text: '"Hocam siz misiniz? Allah razı olsun! Kardeşimin ilaçları yolda kaldı, paket şuracıkta. Lütfen eczacı Nuri Bey\'e yetiştirin, vakit az!"', pay: 300, hosp: 3 },
-    { who: 'Kısık bir ses', text: '"Marvard\'ın gece doktoru… Başhekimin dosyası elimizde. Zarfı al, işaretli banka bırak. Konuşmayacaksın."', pay: 900, street: 3 },
+    { who: 'Boğuk bir ses', text: '"Doktor… Seni tanıyoruz. Yakındaki işaretli yerde bir zarf var. Al, öbür işarete bırak. Soru sorma, polise de görünme. İki dakikan var."', pay: 650, street: 2, to: { name: 'Kapüşonlu adam', c: { shirt: 0x1d1f24, pants: 0x16181d, hair: 0x111111 }, say: '"Zarf bende. Seni hiç görmedin, ben de seni." Cebinden katlanmış banknotları uzattı.' } },
+    { who: 'Telaşlı bir kadın', text: '"Hocam siz misiniz? Allah razı olsun! Kardeşimin ilaçları yolda kaldı, paket şuracıkta. Lütfen eczacı Nuri Bey\'e yetiştirin, vakit az!"', pay: 300, hosp: 3, to: { name: 'Eczacı Nuri Bey', c: { shirt: 0xf1f1ee, pants: 0x3a3d44, hair: 0xb8b8b4 }, say: '"Geldin mi evladım! İlaçlar tamam, hemen kardeşine yetiştiriyorum. Allah razı olsun." Elini sıktı, avucuna para bıraktı.' } },
+    { who: 'Kısık bir ses', text: '"Marvard\'ın gece doktoru… Başhekimin dosyası elimizde. Zarfı al, işaretli banka bırak. Konuşmayacaksın."', pay: 900, street: 3, to: { name: 'Takım elbiseli adam', c: { shirt: 0x24282f, pants: 0x1b1e24, hair: 0x2a2a2a }, say: '"Dosya bizde kalır. Sen de unutursun doktor." Zarfı ceketinin içine koydu, yerine kalın bir zarf uzattı.' } },
   ];
   function answerCall(it) {
     it.ringing = false; call = null;
@@ -1404,15 +1404,27 @@ export function initSurprises(G, scene) {
     if (!job) return;
     if (G.missions && G.missions.active) { G.hud.toast('TELEFON İŞİ', 'Başka bir işe daldın, zarf işi yattı.', 'bad'); jobEnd(); return; }
     job.t -= dt; const pp = ppos();
+    const T = job.J.to;
+    if (T && job.st === 'drop' && !job.rcv && Math.hypot(pp.x - job.B.x, pp.z - job.B.z) < 70) {   // teslim alacak kişi işarette bekler
+      const r = spawnPed(job.B.x + 0.8, job.B.z + 0.8, T.c); if (r) { job.rcv = r; r.ctrl = () => { const q = ppos(); r.yaw = Math.atan2(q.x - r.pos.x, q.z - r.pos.z); return { sp: 0, anim: 'Idle' }; }; }
+    }
     G.hud.mission('GİZEMLİ ARAMA', job.st === 'pick' ? 'Zarfı al (sarı işaret).' : 'Zarfı teslim et (yeşil işaret). Polise görünme.', job.t);
     if (job.st === 'pick' && G.dwell(job.A, 2.2).ok) { job.st = 'drop'; root.remove(job.env); job.mk.remove(); job.mk = makeMarker(G, job.B, '#3bff7a', 1.8); G.audio.pickup && G.audio.pickup(); G.hud.toast('ZARF', 'Zarf elinde. İçinde ne var, bilmek istemiyorsun. Yeşil işarete götür.', ''); }
     else if (job.st === 'drop' && G.dwell(job.B, 2.2).ok) {
       G.money += job.J.pay; G.audio.money(); if (job.J.street) rep('street', job.J.street); if (job.J.hosp) rep('hosp', job.J.hosp);
-      G.hud.big('İŞ TAMAM', `Bir ses: "Aferin doktor." Banktaki zarfın altından ${TL(job.J.pay)} çıktı.`, 'good', 3.5); jobEnd(); return;
+      const r = job.rcv;
+      if (r && !r.dead && G.peds.includes(r)) {   // alan kişi zarfı/paketi alıp uzaklaşır, gözden kaybolunca silinir
+        G.hud.big('TESLİM EDİLDİ', `${T.name}: ${T.say} (${TL(job.J.pay)})`, 'good', 4.5);
+        const a = Math.atan2(r.pos.x - pp.x, r.pos.z - pp.z), aw = new V(r.pos.x + Math.sin(a) * 60, 0, r.pos.z + Math.cos(a) * 60), t0 = G.t; let wait = 1.2;
+        r.ctrl = (d2) => { if (wait > 0) { wait -= d2 || 0.016; return { sp: 0, anim: 'Idle' }; } r.yaw = Math.atan2(aw.x - r.pos.x, aw.z - r.pos.z); return { sp: 1.6, anim: 'Walk' }; };
+        const iv = setInterval(() => { if (!G.peds.includes(r)) { clearInterval(iv); return; } if (r.pos.distanceTo(ppos()) > 32 || G.t - t0 > 60) { clearInterval(iv); killPed(r); } }, 500);
+        job.rcv = null;
+      } else G.hud.big('İŞ TAMAM', `Bir ses: "Aferin doktor." Banktaki zarfın altından ${TL(job.J.pay)} çıktı.`, 'good', 3.5);
+      jobEnd(); return;
     }
     if (job.t <= 0) { G.hud.toast('TELEFON İŞİ', 'Süre doldu. Telefondaki ses bir daha aramayacak.', 'bad'); jobEnd(); }
   }
-  function jobEnd() { if (!job) return; job.mk && job.mk.remove(); if (job.st === 'pick') root.remove(job.env); job = null; if (!(G.missions && G.missions.active)) G.hud.mission(null); }
+  function jobEnd() { if (!job) return; job.mk && job.mk.remove(); if (job.rcv) killPed(job.rcv); if (job.st === 'pick') root.remove(job.env); job = null; if (!(G.missions && G.missions.active)) G.hud.mission(null); }
 
   /* ---------------- olay yöneticisi ---------------- */
   let evT = 45, lastName = null;

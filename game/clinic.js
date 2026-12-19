@@ -4,11 +4,13 @@ import { ecgWave } from './util.js';
 // SORU-CEVAP MODU: hemşire istasyonunda (ya da menüden) 10 soruluk zamanlı tur.
 // Zorluk: cases_hard.js varsa çeldiriciler onunla değişir (doğru cevap uzunluğuyla ele vermesin).
 import { CASES, QUIZ } from './cases.js';
+import { makeOrder, orderHtml, addOrder, cancelOrder, ORDER_CSS } from './orders.js';
+import { DEPTS, byNumber, caseData, TEXT, gen, speak, visit, update as consultUpdate } from './consult.js';
 
 let HARD = null, HARD_QUIZ = null;
 import('./cases_hard.js').then((m) => { HARD = m.HARD; HARD_QUIZ = m.HARD_QUIZ; }).catch(() => {});
 
-const CSS = `
+const CSS = ORDER_CSS + `
 #clinic{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(6,14,24,.78),rgba(2,3,8,.92));backdrop-filter:blur(4px);font-family:Rajdhani,sans-serif;color:#e6f4f8}
 #clinic.hidden{display:none}
 #clinic .card{position:relative;width:min(1040px,95vw);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#0d1726 0%,#09101b 100%);border:1px solid rgba(120,220,255,.35);border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.4) inset;animation:cpop .22s ease-out}
@@ -68,6 +70,28 @@ const CSS = `
 #clinic kbd{font:700 11px Orbitron;color:#06121a;background:#8fd8ee;padding:2px 6px;border-radius:4px}
 #menu .alt{font:800 16px Orbitron;letter-spacing:.2em;padding:10px 26px;color:var(--cy);background:transparent;border:2px solid var(--cy);cursor:pointer}
 #menu .alt:hover{background:rgba(25,240,255,.15)} #menu .alt:disabled{opacity:.4}
+#clinic .cnotes{display:flex;flex-direction:column;gap:6px;margin:8px 0 10px;max-height:34vh;overflow:auto}
+#clinic .cn{border:1px solid rgba(120,220,255,.18);border-left:4px solid #ff5a6e;border-radius:6px;padding:7px 10px;background:rgba(10,20,32,.6);font-size:14px;line-height:1.35}
+#clinic .cn.own{border-left-color:#3dff9a} #clinic .cn.way{border-left-color:#ffc233} #clinic .cn b{color:#e8f6ff} #clinic .cn i{float:right;font:800 11px Orbitron;color:#ff8a9a;font-style:normal} #clinic .cn.own i{color:#3dff9a} #clinic .cn.way i{color:#ffc233}
+#clinic .cn div{opacity:.85;margin-top:3px}
+#clinic .cphone{position:absolute;inset:0;z-index:5;background:rgba(2,6,12,.94);display:flex;gap:18px;padding:18px;align-items:stretch;justify-content:center}
+#clinic .cphone .ph{width:300px;flex:none;background:#0b1118;border:2px solid #2a3a4a;border-radius:28px;padding:16px 14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 0 40px rgba(25,240,255,.08)}
+#clinic .cphone .scr{background:#03080c;border-radius:14px;padding:10px;flex:1;min-height:200px;display:flex;flex-direction:column}
+#clinic .cphone .num{font:700 26px Orbitron;color:#e8f6ff;text-align:center;letter-spacing:2px;min-height:34px}
+#clinic .cphone .st{font:600 13px Rajdhani;color:#8fe8ff;text-align:center;min-height:18px}
+#clinic .cphone .tr{flex:1;overflow:auto;max-height:36vh;margin-top:6px;font-size:13px;line-height:1.35}
+#clinic .cphone .tr .ln{margin:5px 0;padding:5px 7px;border-radius:7px;background:rgba(25,240,255,.07)} #clinic .cphone .tr .ln.me{background:rgba(255,194,51,.09)} #clinic .cphone .tr .ln.ece{background:rgba(255,122,200,.09)}
+#clinic .cphone .tr b{display:block;font:800 10px Orbitron;opacity:.8}
+#clinic .cphone .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#clinic .cphone .pad button{height:42px;border-radius:21px;border:1px solid #2a3a4a;background:#141d27;color:#e8f6ff;font:700 19px Orbitron;cursor:pointer}
+#clinic .cphone .pad button[data-k="✆"]{background:#13633a;border-color:#1f9a58} #clinic .cphone .pad button:hover{filter:brightness(1.3)}
+#clinic .cphone .cls{height:34px;border-radius:17px;border:1px solid #6a2a34;background:#3a1219;color:#ffd0d6;font:700 13px Orbitron;cursor:pointer}
+#clinic .cphone .reh{flex:1;max-width:520px;overflow:auto;font-size:13px}
+#clinic .cphone .reh table{width:100%;border-collapse:collapse;margin:6px 0}
+#clinic .cphone .reh td{padding:4px 6px;border-bottom:1px solid rgba(120,220,255,.08)} #clinic .cphone .reh td.n{font:700 12px Orbitron;color:#8fe8ff;cursor:pointer;white-space:nowrap} #clinic .cphone .reh td.n:hover{color:#fff;text-decoration:underline}
+#clinic .kase{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:52vh;overflow:auto;margin-top:8px}
+#clinic .kase button{text-align:left;padding:7px 10px;border-radius:6px;border:1px solid rgba(255,154,60,.3);background:rgba(40,22,8,.6);color:#ffe2c8;font:600 14px Rajdhani;cursor:pointer}
+#clinic .kase button:hover{background:rgba(90,48,14,.8)}
 @media (max-width:760px){#clinic .body{grid-template-columns:1fr}#clinic .side{border-right:0;border-bottom:1px solid rgba(120,220,255,.12)}#clinic .opts,#clinic .dispo{grid-template-columns:1fr}}
 `;
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -96,7 +120,7 @@ const CONSULT = {
   a12: DAH, z5: NEF, ab_spin: NEF, ab_ari: NEF, a11: YB, x21: YB, y36: YB, y37: YB,
   s1: GH, y22: GH, s6: DAH, n2: BC, x3: BC, tr3: BC, y3: BC, x1: NRL, k8: KDC, x35: KDC,
   x32: GC, x34: GC, x31: GC, x33: GC, y9: GC, x36: GC, x28: GC, x29: GAS, x26: GAS,
-  z37: KD, y41: KD, x25: HIP, x12: END, m1: END, y10: ENF, y50: GCR, ab_pil: CGAS,
+  z37: KD, y41: KD, x25: HIP, x_co: HIP, x12: END, m1: END, y10: ENF, y50: GCR, ab_pil: CGAS,
   // hikâye / iki hayat vakaları
   'HİKÂYE · TOLGA': KDC, 'HİKÂYE · SAHTE RAKI': NEF, 'HİKÂYE · FERHAT': YB, 'HİKÂYE · KARTAL': KDC, 'HİKÂYE · E-5 KAZASI': GC,
   'HİKÂYE · ELİF': 'Çocuk Yoğun Bakım', gsw1: KDC, gsw2: GCR,
@@ -178,7 +202,8 @@ export function createClinic(G) {
   }
   const armed = () => performance.now() >= armT;
   function close() { G.input.clearKeys && G.input.clearKeys(); root.classList.add('hidden'); G.modal = false; G.clinicOpen = false; keyFn = null; clearInterval(timer); cancelAnimationFrame(monRAF); }
-  addEventListener('keydown', (e) => { if (!G.clinicOpen) return; e.stopImmediatePropagation(); e.preventDefault(); if (e.repeat) return; if (e.code === 'Escape') { close(); return; } if (armed() && keyFn) keyFn(e); }, true);
+  addEventListener('keydown', (e) => { if (!G.clinicOpen) return; e.stopImmediatePropagation(); if (e.target && e.target.tagName === 'INPUT' && e.code !== 'Escape' && e.code !== 'Enter') return;   // order arama kutusuna yazı
+    e.preventDefault(); if (e.repeat) return; if (e.code === 'Escape') { close(); return; } if (armed() && keyFn) keyFn(e); }, true);
   const onClick = (sel, fn) => card.querySelectorAll(sel).forEach((el) => el.addEventListener('click', () => { if (armed()) fn(+el.dataset.i, el); }));
   const keyIndex = (e, n) => { const k = e.code.startsWith('Digit') ? +e.code.slice(5) - 1 : 'ABCDE'.indexOf(e.key.toUpperCase()); return k >= 0 && k < n ? k : -1; };
 
@@ -238,6 +263,8 @@ export function createClinic(G) {
     // görüntü, eski oyundaki gibi ilgili adımda gösterilir (tanıyı öyküde ele vermesin)
     const ctHtml = ct ? `<div class="ecg"><span>${esc(ct[1].toLocaleUpperCase('tr-TR'))}</span><img src="img/med/${ct[0]}.jpg" alt="BT"><em>Büyütmek için tıkla</em></div>` : '';
     const ctAt = c.img ? (c.img.at ?? 0) : -1;
+    if (p.kind === 'bed' && (!p.ord || p.ord.cid !== c.id)) { p.ord = makeOrder(c, Math.random() < 0.5 ? 'Asistan Berk' : 'Asistan Dilara'); p.ord.cid = c.id; }
+    const ord = p.kind === 'bed' ? p.ord : null;
     const auto = AUTO_NOTE[c.dispo] ? c.dispo : null, nBar = steps.length + (auto ? 0 : 1);
     const res = []; let step = 0;
     const shell = (inner, right) => `${top(`VAKA DOSYASI · ${esc(c.id || '')}`, `<span class="pill ${tc}">TRİYAJ ${tl}</span>${right || ''}`)}<div class="body">${side(c, p)}<div class="main">${inner}</div></div>`;
@@ -246,13 +273,35 @@ export function createClinic(G) {
         <div class="cc">${esc(c.cc)}</div>
         <div class="quote">${esc(c.quote)}</div>
         <div class="story">${esc(c.story)}</div>${ecg}
-        <div class="nav"><span><kbd>Esc</kbd> sonra bak</span><button class="go">DEĞERLENDİR ▸</button></div>`),
-      (e) => { if (e.code === 'Enter' || e.code === 'Space') ask(); });
-      card.querySelector('button.go').onclick = () => armed() && ask();
+        <div class="nav"><span><kbd>Esc</kbd> sonra bak${ord ? ' · <kbd>O</kbd> order' : ''}</span><span>${ord ? `<button class="go ordb" style="margin-right:8px">ORDER (${ord.list.length}) ▸</button>` : ''}<button class="go ev">DEĞERLENDİR ▸</button></span></div>`),
+      (e) => { if (e.code === 'Enter' || e.code === 'Space') ask(); else if (ord && e.code === 'KeyO') orders(); });
+      card.querySelector('button.ev').onclick = () => armed() && ask();
+      const ob = card.querySelector('button.ordb'); if (ob) ob.onclick = () => armed() && orders();
       startMonitor(c.vit && c.vit[0]);
     };
+    // order: asistanın yazdığı istemler; eksiği arayıp ekle
+    const orders = () => {
+      const tmp = document.createElement('div');
+      open(shell(orderHtml(ord)), (e) => { if (e.code === 'Enter') { const b = card.querySelector('.oh'); if (b) b.click(); } });
+      const inp = card.querySelector('#ordq'); setTimeout(() => inp && inp.focus(), 60);
+      const bind = () => card.querySelectorAll('.oh').forEach((b) => (b.onclick = () => add(b.textContent)));
+      inp.addEventListener('input', () => { tmp.innerHTML = orderHtml(ord, inp.value); card.querySelector('.ohits').innerHTML = tmp.querySelector('.ohits').innerHTML; bind(); });
+      card.querySelector('button.back').onclick = () => intro();
+      card.querySelectorAll('.ox').forEach((b) => (b.onclick = () => {
+        const r = cancelOrder(ord, +b.dataset.x); if (!r) return;
+        if (r[0] === 'harm') { G.money += 80; G.audio.money && G.audio.money(); G.repAdd && G.repAdd('hosp', 2); G.hud.toast('ORDER', `Yakaladın: "${r[1]}" iptal. ${r[2]}. ${ord.by.replace('Asistan ', '')} sağ ol hocam dedi · +₺80`, 'good'); }
+        else if (r[0] === 'need') { G.money = Math.max(0, G.money - 15); G.audio.fail && G.audio.fail(); G.hud.toast('ORDER', `"${r[1]}" bu hastada gerekliydi, iptal etmemeliydin · −₺15 (yeniden ekleyebilirsin)`, 'bad'); }
+        armT = 0; orders(); }));
+      bind();
+      function add(item) {
+        const r = addOrder(ord, item);
+        if (r === 'found') { G.money += 60; G.audio.money && G.audio.money(); G.repAdd && G.repAdd('hosp', 1); G.hud.toast('ORDER', `İyi yakaladın: ${ord.by} "${item}" istemini unutmuştu · +₺60`, 'good'); }
+        else if (r === 'wrong') { G.money = Math.max(0, G.money - 10); G.audio.fail && G.audio.fail(); G.hud.toast('ORDER', `"${item}" bu hastada gereksiz · −₺10`, 'bad'); }
+        armT = 0; orders();
+      }
+    };
     const ask = () => {
-      if (step >= steps.length) return auto ? finish('yatis') : dispo();
+      if (step >= steps.length) return auto ? finish('yatis') : p.kind === 'poli' ? dispo() : consultPanel();
       const s = steps[step], opts = optionsFor(s, hard && hard[step]);
       // hastane itibarı: Başhekim adayı (80+) her soruda bir yanlış şıkkı eler; Uzman (60+) yalnız arada bir (yaklaşık her üç soruda bir)
       const hosp = G.rep ? G.rep.hosp : 0;
@@ -298,9 +347,117 @@ export function createClinic(G) {
       startMonitor(c.vit && c.vit[0]);
       onClick('button.o', (i) => finish(keys[i]));
     };
+
+    /* ---------- KONSÜLTASYON: telefon, konsültanın gelmesi, kabul / ret, kaşeyle yatış ---------- */
+    const CD = caseData(c), wantDept = () => (okDispo(c) === 'taburcu' ? null : consultOf(c));
+    const cons = () => { if (!p.cs || p.cs.cid !== c.id) p.cs = { cid: c.id, notes: [], asked: new Set(), late: {}, way: null, kase: null, kaseOk: false, res: null, stall: null, unans: 0, t0: 0 }; return p.cs; };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const consultPanel = () => {
+      const S = cons(); S.res = res.slice();
+      const acc = S.notes.filter((n) => n.own);
+      // kaşe: bölüm hastayı kabul ettiyse anlamı yok; yalnız konsültan işi uzatınca ya da uzun süre cevap gelmeyince açılır
+      const waitLong = S.unans >= 2 || (S.t0 && performance.now() - S.t0 > 180000 && !S.notes.length);
+      const kaseOn = !acc.length && (S.stall || waitLong), kaseWhy = S.stall ? `${S.stall.name} işi uzattı` : waitLong ? 'Konsültasyona uzun süredir cevap yok' : '';
+      open(shell(`
+        ${stepBar(steps.length + 1, steps.length, res)}
+        <div class="sub" style="margin-bottom:4px">KARAR · KONSÜLTASYON</div>
+        <div class="ques">Gereken bölümleri telefonla ara; konsültan gelip hastayı görsün. Hastayı kabul eden bölüme yatır, ya da acilden taburcu et.</div>
+        <div class="cnotes">${S.way ? `<div class="cn way"><b>${esc(S.way.name)} · ${esc(S.way.dr)}</b><i>YOLDA</i><div>Konsültan acile geliyor.</div></div>` : ''}${S.notes.map((n) => `<div class="cn ${n.own ? 'own' : ''}"><b>${esc(n.d.name)} · ${esc(n.d.dr)}</b><i>${n.own ? 'YATIŞ KABUL' : n.stall ? 'İŞİ UZATIYOR' : 'BİZLİK DEĞİL'}</i>${n.exam ? `<div>${esc(n.exam)}</div>` : ''}<div>“${esc(n.sum)}”</div></div>`).join('') || (S.way ? '' : '<div class="sub" style="opacity:.7">Henüz konsültasyon notu yok. Rehber telefonda.</div>')}</div>
+        <div class="opts">
+          <button class="o" data-a="tel"><b>✆</b><span>Telefon: konsültan ara<small style="display:block;opacity:.7">Rehber · dahili / nöbetçi cep</small></span></button>
+          ${acc.map((n) => `<button class="o" data-a="yat" data-d="${esc(n.d.name)}"><b>▸</b><span>${esc(n.d.name)} servisine yatır<small style="display:block;opacity:.7">${esc(n.d.dr)} hastayı kabul etti</small></span></button>`).join('')}
+          ${acc.length ? '' : `<button class="o" data-a="kase"${kaseOn ? '' : ' disabled style="opacity:.38"'}><b>✎</b><span>Kaşeyle yatır<small style="display:block;opacity:.7">${kaseOn ? esc(kaseWhy) + ' · bölüme zorla yatış' : 'Konsültan işi uzatırsa ya da uzun süre cevap vermezse açılır'}</small></span></button>`}
+          <button class="o" data-a="tab"><b>⌂</b><span>Acilden taburcu<small style="display:block;opacity:.7">Önerilerle eve, poliklinik kontrolü</small></span></button>
+        </div>
+        <div class="nav"><span><kbd>T</kbd> telefon · <kbd>Esc</kbd> sonra dön (notlar kalır)</span></div>`),
+      (e) => { if (e.code === 'KeyT') phone(); });
+      startMonitor(c.vit && c.vit[0]);
+      card.querySelectorAll('.opts button.o').forEach((b) => b.addEventListener('click', () => { if (!armed() || b.disabled) return; const a = b.dataset.a;
+        if (a === 'tel') phone(); else if (a === 'yat') { p.cs.res = null; finish('kons:' + b.dataset.d); } else if (a === 'kase') kasePick(); else { p.cs.res = null; finish('taburcu'); } }));
+    };
+    const kasePick = () => {
+      const box = document.createElement('div'); box.className = 'cphone'; box.style.flexDirection = 'column'; box.style.justifyContent = 'flex-start';
+      box.innerHTML = `<div class="sub">KAŞEYLE YATIŞ · hangi bölüme?</div><div class="story" style="opacity:.8">Konsültan görmeden hasta o bölümün yatış listesine girer; bölüm sonradan gelip hastayı devralır.</div>
+        <div class="kase">${DEPTS.map((d, i) => `<button data-i="${i}">${esc(d.name)}</button>`).join('')}</div><button class="cls" style="margin-top:8px;max-width:200px">Vazgeç</button>`;
+      card.appendChild(box);
+      box.querySelector('.cls').onclick = () => box.remove();
+      box.querySelectorAll('.kase button').forEach((b) => (b.onclick = async () => {
+        const d = DEPTS[+b.dataset.i], S = cons(); S.kase = d; S.kaseOk = d.name === wantDept(); S.res = null; box.innerHTML = '<div class="tr" style="max-width:640px;margin:auto;width:100%"></div>';
+        await speak([TEXT.eceKase], { el: box.firstChild });
+        const own = S.kaseOk;
+        finish('kons:' + d.name);
+        visit(p, d, { sad: true, onArrive: () => speak([gen(d, own ? 'kaseok' : 'kase')], { d }) });
+      }));
+      keyFn = (e) => { if (e.code === 'Backspace') box.remove(); };
+    };
+    const phone = () => {
+      const S = cons(), skip = { on: false }; let num = '', inCall = false, hung = false;
+      const ov = document.createElement('div'); ov.className = 'cphone';
+      ov.innerHTML = `<div class="ph"><div class="scr"><div class="num">&nbsp;</div><div class="st">Numarayı tuşla</div><div class="tr"></div></div>
+        <div class="pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✆'].map((k) => `<button data-k="${k}">${k}</button>`).join('')}</div><button class="cls">Telefonu kapat</button></div>
+        <div class="reh"><div class="sub">HASTANE REHBERİ · NÖBETÇİ LİSTESİ</div><table><tr><td style="opacity:.6">Bölüm</td><td style="opacity:.6">Dahili</td><td style="opacity:.6">Nöbetçi cep</td></tr>${DEPTS.map((d) => `<tr><td>${esc(d.name)}<small style="opacity:.6"> · ${esc(d.dr)}</small></td><td class="n" data-n="${d.dah}">${d.dah}</td><td class="n" data-n="${d.cep}">${d.cep.slice(0, 3)} ${d.cep.slice(3)}</td></tr>`).join('')}</table>
+        <div class="sub" style="opacity:.7">Numaraya tıkla ya da tuşla (klavye rakamları), <kbd>Enter</kbd> ara. Dahili açılmazsa nöbetçinin cebini dene.</div></div>`;
+      card.appendChild(ov);
+      const numEl = ov.querySelector('.num'), stEl = ov.querySelector('.st'), tr = ov.querySelector('.tr');
+      const show = () => (numEl.innerHTML = num ? (num.length > 4 ? num.slice(0, 3) + ' ' + num.slice(3) : num) : '&nbsp;');
+      const press = (k) => { if (inCall) { if (k === '✆') skip.on = true; return; } if (k === '⌫') num = num.slice(0, -1); else if (k === '✆') return call(); else if (num.length < 7) { num += k; G.audio.beep && G.audio.beep(900 + (+k) * 40, 0.06, 0.05); } show(); };
+      const shut = () => { if (inCall) { hung = true; skip.on = true; G.vo && G.vo.stop && G.vo.stop(0.05); } ov.remove(); consultPanel(); };   // görüşme sürerken: telefonu kapat
+      ov.querySelectorAll('.pad button').forEach((b) => (b.onclick = () => press(b.dataset.k)));
+      ov.querySelectorAll('td.n').forEach((t) => (t.onclick = () => { if (inCall) return; num = t.dataset.n; show(); }));
+      ov.querySelector('.cls').onclick = shut;
+      keyFn = (e) => { const m = /^(Digit|Numpad)(\d)$/.exec(e.code); if (m) press(m[2]); else if (e.code === 'Backspace') press('⌫'); else if (e.code === 'Enter' || e.code === 'NumpadEnter') { if (inCall) skip.on = true; else call(); } else if (e.code === 'KeyT') shut(); };
+      const ring = async (n) => { for (let i = 0; i < n; i++) { G.audio.beep && G.audio.beep(425, 0.9, 0.05); await wait(1700); } };
+      async function call() {
+        if (inCall || num.length < 4) { stEl.textContent = 'Dahili 4, cep 7 hane'; return; }
+        inCall = true; const [d, via] = byNumber(num); tr.innerHTML = ''; if (!S.t0) S.t0 = performance.now();
+        stEl.textContent = 'Aranıyor…';
+        if (!d) { await ring(1); stEl.textContent = 'Aradığınız numara kullanılmamaktadır.'; G.audio.fail && G.audio.fail(); inCall = false; num = ''; show(); return; }
+        const cd = CD && CD.c[d.v];
+        if (S.late[d.v] == null) S.late[d.v] = cd ? !!cd.late : Math.random() < 0.3;
+        if (via === 'dah' && S.late[d.v]) { await ring(4); if (hung) return; stEl.textContent = `${d.name} · dahili cevap vermiyor`; S.unans++; await speak([TEXT.eceNoAns], { el: tr, skip }); if (hung) return; inCall = false; num = ''; show(); return; }
+        await ring(via === 'cep' ? 2 : 1); if (hung) return; stEl.textContent = `Bağlandı · ${d.dr} (${d.name})`;
+        if (S.asked.has(d.v) || (S.way && S.way.v === d.v)) { await speak([gen(d, 'again')], { phone: true, d, el: tr, skip }); inCall = false; stEl.textContent = 'Görüşme bitti'; return; }
+        const right = d.name === wantDept();
+        // doğru bölüm de bazen işi uzatır ("önce diğer branşlar görsün"): o zaman kaşe hakkı doğar
+        const stall = !cd && right && !S.stall && Math.random() < 0.3;
+        // yatacak hastada yanlış branş çoğu zaman telefonda reddetmez: gelir, muayene eder, sonra "bizlik değil" der (gerçek acil gibi)
+        const comeNot = !cd && !right && !stall && !!wantDept() && Math.random() < 0.6 && !!d.g.notbed;
+        const lines = cd ? cd.call : [gen(d, via === 'cep' && S.late[d.v] ? 'cep' : 'ans'), TEXT.meReq, gen(d, stall ? 'stall' : right || comeNot ? 'gel' : 'not')];
+        await speak(lines, { phone: true, d, el: tr, skip });
+        if (hung) return;   // yarıda kapattın: konsültasyon istenmiş sayılmaz
+        S.asked.add(d.v); inCall = false; stEl.textContent = 'Görüşme bitti';
+        if (stall) { S.stall = d; S.notes.push({ d, own: false, stall: true, exam: '', sum: d.g.stall }); await wait(900); ov.remove(); consultPanel(); return; }
+        if (!cd && !right && !comeNot) { S.notes.push({ d, own: false, exam: '', sum: d.g.not, tel: true }); await wait(900); ov.remove(); consultPanel(); return; }
+        // konsültan geliyor: kart kapanır, oyuncu acilde bekler; konsültan yatağın başına gelip konuşur
+        S.way = d; await wait(700); close();
+        const own = cd ? !!cd.own : !comeNot;
+        visit(p, d, { onArrive: async () => {
+          G.hud && G.hud.toast && G.hud.toast(`${d.dr} hastayı değerlendiriyor`, cd ? cd.exam : 'Muayene ediyor, tetkikleri inceliyor.', '');
+          await wait(2600);
+          const say = cd ? cd.say : [gen(d, comeNot ? 'notbed' : 'own')];
+          await speak(say, { d });
+          const last = [...say].reverse().find((l) => l[0] === 'c');
+          if (p.cs === S) { S.way = null; S.notes.push({ d, own, exam: cd ? cd.exam : '', sum: last ? last[1] : '' }); }
+          if (p.cs === S && !G.modal && p.c === c) startCase(p);
+          else { const bi = G.interior && G.interior.beds ? G.interior.beds.indexOf(p.bed) + 1 : 0, yer = bi > 0 ? `${bi} numaradaki hastaya` : 'hastaya';
+            G.hud && G.hud.toast && G.hud.toast('HEMŞİRE ECE', `Hocam, ${yer} ${d.name} baktı: ${own ? 'yatışını kabul etti, servise yatırabilirsiniz' : 'bizlik değil dedi'}. Notu dosyada. (E ile dosyayı açın)`, own ? 'good' : ''); }
+        } });
+      }
+    };
+    const consEval = () => {
+      const S = p.cs && p.cs.cid === c.id ? p.cs : null; if (!S || p.kind === 'poli') return { money: 0, html: '' };
+      const it = []; let m = 0;
+      if (CD) for (const [v, e] of Object.entries(CD.c)) { const dd = DEPTS.find((x) => x.v === v); if (!dd) continue;
+        if (e.need) { if (S.asked.has(v)) { m += 25; it.push(`✔ ${dd.name} konsültasyonu`); } else { m -= 15; it.push(`✖ Eksik: ${dd.name} değerlendirmesi`); } }
+        else if (S.asked.has(v)) { m -= 10; it.push(`• Gereksiz konsültasyon: ${dd.name}`); } }
+      const extra = S.notes.filter((n) => n.tel).length; if (extra) { m -= 5 * extra; it.push(`• ${extra} gereksiz telefon (bölüm hastayı ilgilendirmiyor dedi)`); }
+      if (S.kase) { const fair = S.kaseOk && (S.stall === S.kase || S.unans >= 2); m += S.kaseOk ? (fair ? 15 : -10) : -30;
+        it.push(!S.kaseOk ? `✖ Kaşeyle yanlış bölüme yatış: ${S.kase.name} hastayı istemeden devraldı` : fair ? `✔ Kaşe yerinde: ${S.kase.name} işi uzatıyordu, hasta doğru bölüme yattı` : '• Kaşeyle yatış: bölüm doğru, ama önce konsültanla konuşmak beklenirdi'); }
+      return { money: m, html: it.length ? `<div class="story" style="margin-top:8px;text-align:left;display:inline-block;font-size:14px">${it.map(esc).join('<br>')}</div>` : '' };
+    };
     const finish = (d) => {
       const want = okDispo(c) === 'taburcu' ? 'taburcu' : 'kons:' + consultOf(c), okD = auto ? true : d === want, correct = res.filter(Boolean).length, n = steps.length, perfect = okD && correct === n;
-      const money = correct * 40 + (okD ? 60 : 0) + (perfect ? 50 : 0);
+      const cev = consEval(), money = Math.max(0, correct * 40 + (okD ? 60 : 0) + (perfect ? 50 : 0) + cev.money);
       G.money += money; if (okD) G.stats.saved++;
       if (G.vo && p.kind !== 'poli') { if (perfect && Math.random() < 0.5) G.vo.nurse('ece_perfect', { gap: 15 }); else if (!auto) G.vo.nurse(d !== 'taburcu' ? ['ece_yat1', 'ece_yat2'] : ['ece_tab1', 'ece_tab2'], { gap: 15, chance: 0.75 }); }
       if (money) G.audio.money(); if (perfect) G.audio.mission();
@@ -312,6 +469,7 @@ export function createClinic(G) {
           <div class="big">${perfect ? 'MÜKEMMEL' : okD ? 'İYİ İŞ' : 'TEKRAR'}</div>
           <div class="story">${correct}/${n} soru doğru${auto ? '' : ' · karar ' + (okD ? 'doğru' : 'yanlış — doğrusu: ' + (want === 'taburcu' ? 'acilden taburcu' : want.slice(5) + ' konsültasyonu'))}</div>${auto ? `<div class="story" style="color:#8fd8ee;margin-top:6px">${esc(AUTO_NOTE[auto](c))}</div>` : ''}
           <div class="story" style="opacity:.8;margin-top:8px">${perfect ? 'Hasta ve yakınları teşekkür ederek ayrıldı. Hipokrat-9 notunu yükseltti.' : okD ? 'Hasta doğru yere gitti; kaçırdığın adımlara göz at.' : 'Başhekim dosyayı inceleyecek. Bir dahakine.'}</div>
+          ${cev.html}
           <div class="nav" style="justify-content:center;gap:24px"><span style="font:800 22px Orbitron;color:#ffc233">+₺${money}</span>${pk ? `<button class="go proc3d" style="margin-left:8px;background:#0f3d2a;border:1px solid #1f7a50">3D GİRİŞİME GEÇ ▸ ${G.proc.NAMES[pk]} <span class="cnt" style="opacity:.7"></span></button>` : '<button class="go">KAPAT</button>'}</div>
         </div>`,
       (e) => { if (e.code === 'Enter' || e.code === 'Space') { if (pk) startProc(true); else done(); } });
@@ -323,9 +481,12 @@ export function createClinic(G) {
       if (pk) { const pb = card.querySelector('button.proc3d'), cn = pb.querySelector('.cnt'); let left = 3; cn.textContent = `(${left})`; pb.onclick = () => startProc(true);
         cdIv = setInterval(() => { if (root.classList.contains('hidden') || !card.isConnected) { clearInterval(cdIv); return; } left--; if (left <= 0) startProc(false); else cn.textContent = `(${left})`; }, 900); }
       else card.querySelector('button.go').onclick = () => armed() && done();
-      function done() { G.caseLog && G.caseLog.mark(p.c, correct === n && okD); close(); G.repAdd && G.repAdd('hosp', okD ? 3 : -4); G.story && G.story.onCase && G.story.onCase(okD); const cb = p.onDone; if (cb) { p.onDone = null; p.c = p.prevC || nextCase(p.kind); p.prevC = null; cb({ correct, n, okD, perfect }); return; } p.away = p.managed ? Infinity : 25 + Math.random() * 30; p.c = nextCase(p.kind); leave(p, !auto && d === 'taburcu'); G.acilFlow && G.acilFlow.done(p); G.hud.toast('HASTA', auto ? (auto === 'ameliyat' ? 'Ameliyathaneye alındı.' : 'Acil girişime alındı.') : d === 'yatis' ? 'Servise çıkarıldı.' : 'Taburcu oldu, geçmiş olsun.', okD ? 'good' : 'bad'); }
+      function done() { if (p.cs && p.cs.cid === c.id) p.cs = null;
+        if (ord && ord.harm && !ord.harm.done) { G.repAdd && G.repAdd('hosp', -2); G.hud.toast('ORDER', `Hastaya zararlı istem uygulandı: "${ord.harm.item}". ${ord.harm.why}. Order'ı kontrol et (O).`, 'bad'); }
+        if (ord && ord.miss.some((x) => !ord.found.includes(x))) G.hud.toast('ORDER', `Gözden kaçtı: ${ord.by} "${ord.miss[0]}" istemini unutmuştu. Order'ı kontrol etmeyi unutma (O).`, 'bad');
+        if (p.ord && p.ord.cid === c.id) p.ord = null; G.caseLog && G.caseLog.mark(p.c, correct === n && okD); close(); G.repAdd && G.repAdd('hosp', okD ? 3 : -4); G.story && G.story.onCase && G.story.onCase(okD); const cb = p.onDone; if (cb) { p.onDone = null; p.c = p.prevC || nextCase(p.kind); p.prevC = null; cb({ correct, n, okD, perfect }); return; } p.away = p.managed ? Infinity : 25 + Math.random() * 30; p.c = nextCase(p.kind); leave(p, !auto && d === 'taburcu'); G.acilFlow && G.acilFlow.done(p); G.hud.toast('HASTA', auto ? (auto === 'ameliyat' ? 'Ameliyathaneye alındı.' : 'Acil girişime alındı.') : d === 'yatis' ? 'Servise çıkarıldı.' : 'Taburcu oldu, geçmiş olsun.', okD ? 'good' : 'bad'); }
     };
-    intro();
+    if (p.cs && p.cs.cid === c.id && p.cs.res && p.kind !== 'poli') { res.push(...p.cs.res); step = steps.length; consultPanel(); } else intro();
   }
 
   /* ================= SORU-CEVAP MODU ================= */
@@ -396,7 +557,7 @@ export function createClinic(G) {
   return {
     patients, startCase, startQuiz, close, nextCase,
     get open() { return !!G.clinicOpen; },
-    update(dt) { for (const p of patients) if (p.away > 0 && p.away !== Infinity) { p.away -= dt; if (p.away <= 0) p.obj.visible = true; } },
+    update(dt) { consultUpdate(dt); for (const p of patients) if (p.away > 0 && p.away !== Infinity) { p.away -= dt; if (p.away <= 0) p.obj.visible = true; } },
     interact(pos, pressed) {
       if (!G.inHospital) return null;
       let best = null, bd = 1.9;

@@ -88,7 +88,8 @@ float labelAt(vec3 p){
 vec2 props(float id){ vec4 t = texelFetch(uProps, ivec2(int(id), 0), 0); return vec2(t.r, floor(t.g * 5.0 + 0.5)); }
 // dönüş: (kimlik, eko, tip)
 vec3 tissue(vec3 p){
-  float sT = ellS(p, vec3(0.0, 0.11, 0.0), vec3(0.2, 0.12, 0.36)), sP = ellS(p, vec3(0.0, 0.1, 0.3), vec3(0.19, 0.1, 0.16)), s2 = min(sT, sP);
+  float sT = min(ellS(p, vec3(0.0, 0.11, 0.0), vec3(0.2, 0.12, 0.36)), ellS(p, vec3(0.0, 0.11, -0.18), vec3(0.19, 0.125, 0.26))),   // + üst göğüs (klavikulaya kadar)
+        sP = ellS(p, vec3(0.0, 0.1, 0.3), vec3(0.19, 0.1, 0.16)), s2 = min(sT, sP);
   if (s2 > 1.0) return vec3(-1.0, 0.0, -1.0);
   float s = sqrt(s2), ax = abs(p.x);
   vec3 q = warp(p); float id = labelAt(q); vec2 pr = props(id);
@@ -228,7 +229,7 @@ export function createUSG(opt) {
   const ellS = (x, y, z, cx, cy, cz, rx, ry, rz) => { const a = (x - cx) / rx, b = (y - cy) / ry, c = (z - cz) / rz; return a * a + b * b + c * c; };
   function label(x, y, z) { const i = Math.floor((x - meta.x0) / hh), j = Math.floor((y - meta.y0) / hh), k = Math.floor((z - meta.z0) / hh); if (i < 0 || j < 0 || k < 0 || i >= nx || j >= ny || k >= nz) return 0; return vol[(k * ny + j) * nx + i]; }
   function tissueJS(x, y, z) {   // [id, tip]
-    const s2 = Math.min(ellS(x, y, z, 0, 0.11, 0, 0.2, 0.12, 0.36), ellS(x, y, z, 0, 0.1, 0.3, 0.19, 0.1, 0.16)); if (s2 > 1) return -1;
+    const s2 = Math.min(ellS(x, y, z, 0, 0.11, 0, 0.2, 0.12, 0.36), ellS(x, y, z, 0, 0.11, -0.18, 0.19, 0.125, 0.26), ellS(x, y, z, 0, 0.1, 0.3, 0.19, 0.1, 0.16)); if (s2 > 1) return -1;
     const s = Math.sqrt(s2), ax = Math.abs(x);
     let qx = x, qy = y, qz = z; { const dx = x - 0.03, dy = y - 0.125, dz = z + 0.26, f = Math.exp(-(dx * dx + dy * dy + dz * dz) / 0.0036), k = 1 + 0.05 * beat * f; qx = 0.03 + dx * k; qy = 0.125 + dy * k; qz = -0.26 + dz * k;
       const t = Math.min(1, Math.max(0, (0.08 - qz) / 0.18)); qz -= resp * 0.012 * t * t * (3 - 2 * t); }

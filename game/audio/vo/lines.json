@@ -219,6 +219,10 @@
   "f": "deniz_c77a14bc.mp3",
   "who": "deniz"
  },
+ "Al şunu. İçinde ne var, bilmek istemiyorum.": {
+  "f": "deniz_15aebaaa.mp3",
+  "who": "deniz"
+ },
  "Geliyorum. Monitöre bağlayın, iki geniş damar yolu açın.": {
   "f": "deniz_08b29ecb.mp3",
   "who": "deniz"
@@ -265,6 +269,14 @@
  },
  "Bu insülin kalemlerinin seri numarası yok… soğuk zincir hiç görmemiş. Bunlar çocuklara gidecekti.": {
   "f": "deniz_5974379a.mp3",
+  "who": "deniz"
+ },
+ "Seri numarası yok, soğuk zincir yok. Hepsini tek tek kaydedin.": {
+  "f": "deniz_e3f82673.mp3",
+  "who": "deniz"
+ },
+ "Bunlar hastaların eline geçmeyecek, değil mi?": {
+  "f": "deniz_0fcde15e.mp3",
   "who": "deniz"
  },
  "Burada herkes sadece hasta. Ece, şekere bak, damar yolu açalım.": {
@@ -750,5 +762,25 @@
  "Doktor, dalmışsın! Hastalar bekliyor. Bu arada telefonun susmuyor, \"Sakal\" yazıyor.": {
   "f": "ece_1da05df1.mp3",
   "who": "ece"
+ },
+ "Doktor sen misin? Sedat yolladı. Çantayı ver, sen bu akşam hiç burada değildin.": {
+  "f": "kurye_0ad01cf6.mp3",
+  "who": "kurye"
+ },
+ "İyi, bilme. Bilmeyen uzun yaşar.": {
+  "f": "kurye_9ae0c95c.mp3",
+  "who": "kurye"
+ },
+ "Doktor bey, komiserim gönderdi. Kolileri delil torbasına alıyorum, tutanağa da imzanızı atarız.": {
+  "f": "polis_25661cbd.mp3",
+  "who": "polis"
+ },
+ "Doktor, Sedat abi yolladı. Kolileri arabaya atıyorum, sen yolunda ol.": {
+  "f": "kartalci_7639013a.mp3",
+  "who": "kartalci"
+ },
+ "Orası bizim işimiz doktor.": {
+  "f": "kartalci_4b329c18.mp3",
+  "who": "kartalci"
  }
 }
