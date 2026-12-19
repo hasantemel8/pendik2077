@@ -16,6 +16,7 @@ import { createFeedback } from './feedback.js';
 import { createRep } from './rep.js';
 import { createTurf } from './turf.js';
 import { createPerf, chunkInstanced } from './perf.js';
+import { createMatSleep } from './matsleep.js';
 import { createWeather } from './weather.js';
 import { Vehicle, vehicleContacts } from './vehicles.js';
 import { Ped, Player, WEAPONS, nearestVehicle } from './people.js';
@@ -143,6 +144,7 @@ G.world = buildWorld(scene);
 G.interior = buildInterior(G);
 G.shops = buildShops(G);
 G.clinic = createClinic(G);
+try { G.erx = (await import('./erx.js')).createERX(G); } catch (e) { console.error('erx', e); }   // kötüleşme, kaynaklar, çoklu travma
 G.poli = createPolyclinic(G);
 G.stretch = createStretchers(G);
 G.streetProps = placeStreetProps(G);
@@ -170,6 +172,7 @@ G.defib = createDefib(G);
 /* ---------- yardımcı API ---------- */
 G.spawnVehicle = (kind, x, z, yaw, opts) => { const v = new Vehicle(G, kind, x, z, yaw, opts); G.vehicles.push(v); return v; };
 G.removeVehicle = (v) => { v.dispose(); const i = G.vehicles.indexOf(v); if (i >= 0) G.vehicles.splice(i, 1); };
+G.renderer = renderer;   // performans ölçümü için
 G.spawnPed = (x, z, opts) => { if (G.peds.length > 70) return null; const p = new Ped(G, x, z, opts); G.peds.push(p); return p; };
 G.removePed = (p) => { p.dispose(); const i = G.peds.indexOf(p); if (i >= 0) G.peds.splice(i, 1); };
 G.copsNear = (pos, d) => G.vehicles.some((v) => v.kind === 'police' && v.hp > 0 && v.driver === 'npc' && v.pos.distanceTo(pos) < d) || G.peds.some((p) => p.cop && !p.dead && p.pos.distanceTo(pos) < d);
@@ -182,9 +185,21 @@ G.scare = (pos, r) => {
 let _npcShotT = 0;
 G.npcShot = (pos) => { if (G.player && G.player.pos.distanceTo(pos) < 70) G.gunfireT = G.t; if (G.t - _npcShotT < 1.5) return; _npcShotT = G.t; G.street ? G.street.event(pos, 'gun') : G.scare(pos, 40); if (G.hospPanic && G.interior.contains(pos)) G.hospPanic(pos); };
 let crimeCd = {};
+// araçta kalan üçüncü polis: ekipten birine saldırılırsa o da iner
+G.copDriverOut = (v) => {
+  if (!v || v.driverOut || v.hp <= 0 || v.driverDead) return; v.driverOut = true;
+  if (v.npcDriver) { (v.bodyNode || v.root).remove(v.npcDriver.root); v.npcDriver = null; }
+  v.driver = null; v.speed = 0; v.vx = v.vz = 0; v.sirenOn = true;
+  const c = G.spawnPed(v.pos.x - Math.cos(v.yaw) * 2.4 + Math.sin(v.yaw) * 0.8, v.pos.z + Math.sin(v.yaw) * 2.4 + Math.cos(v.yaw) * 0.8, { cop: true });
+  if (c) { c.unit = v; c.state = 'chase'; }
+  G.hud.toast('POLİS TELSİZİ', 'Sürücü koltuğundaki memur da araçtan indi!', 'bad');
+};
 G.crime = (n, why, minOnly = false) => {
   if (G.policeCalm) return;   // duygusal hikâye sahnesi: polis karışmaz
-  if (G.missions && G.missions.active) return;   // görev çatışması: polis karışmaz (görev bitince suçlar yeniden sayılır)
+  if (G.missions && G.missions.active) {   // görevde: polis olaya doğrudan gelmez; ancak bir ekip tesadüfen görürse ya da 15 sn olay yerinde kalırsan 2 yıldız
+    const pp = G.player.vehicle ? G.player.vehicle.pos : G.player.pos;
+    if (!G.hotCrime) G.hotCrime = { pos: pp.clone(), t: G.t, why }; else { G.hotCrime.pos.copy(pp); G.hotCrime.why = why; }
+    G.hotCrime.last = G.t; return; }
   if (n <= 0) return;
   if ((crimeCd[why] || 0) > G.t) return;
   crimeCd[why] = G.t + 3;
@@ -566,14 +581,14 @@ function wantedLogic(dt) {
   // polisler araçtan iner
   for (const v of G.vehicles) if (v.mode === 'police' && v.hp > 0 && !v.crewOut && v.pos.distanceTo(pp) < 18 && v.speed < 3 && !P.vehicle) {
     v.crewOut = true;
-    for (const s of [-1, 1]) { const c = G.spawnPed(v.pos.x - Math.cos(v.yaw) * 2 * s, v.pos.z + Math.sin(v.yaw) * 2 * s, { cop: true }); }
+    for (const s of [-1, 1]) { const c = G.spawnPed(v.pos.x - Math.cos(v.yaw) * 2 * s, v.pos.z + Math.sin(v.yaw) * 2 * s, { cop: true }); if (c) c.unit = v; }
   }
   // yakalanma
   const slow = P.vehicle ? P.vehicle.speed < 1.5 : Math.hypot(P.vel.x, P.vel.z) < 1.2;
   const copClose = G.peds.some((p) => p.cop && !p.dead && p.stun <= 0 && p.pos.distanceTo(pp) < 1.8) || (P.vehicle && G.vehicles.some((v) => v.mode === 'police' && v.hp > 0 && v.pos.distanceTo(pp) < 6.5));
   // yaya polis mesafede bekliyor: teslim ol çağrısı; uzun süre uymazsan yaklaşırlar
   const copNear = !P.vehicle && G.peds.some((p) => p.cop && !p.dead && p.pos.distanceTo(pp) < 22);
-  if (copNear && !P.surrender) { G.copStand = (G.copStand || 0) + dt; if (G.copStand > 18) G.copAdvance = true; } else if (!copNear) { G.copStand = 0; G.copAdvance = false; }
+  if (copNear && !P.surrender) { G.copStand = (G.copStand || 0) + dt; if (G.copStand > 7) G.copAdvance = true; } else if (!copNear) { G.copStand = 0; G.copAdvance = false; }
   if (copClose && slow && G.wanted > 0) { bustT += dt * (P.surrender ? 1.6 : 1); G.hud.prompt(P.surrender ? `<b>KELEPÇELENİYORSUN…</b> ${Math.max(0, 3 - bustT).toFixed(1)}` : `<b>YAKALANIYORSUN!</b> Kaç! ${Math.max(0, 3 - bustT).toFixed(1)}`); }
   else if (copNear && !P.surrender) G.hud.prompt('<b>POLİS:</b> "Teslim ol!" · <b>T</b> ellerini kaldır · ya da kaç');
   else if (bustT > 0) { bustT = Math.max(0, bustT - dt * 2); if (bustT === 0) G.hud.prompt(null); }
@@ -711,6 +726,15 @@ function tick(dt, quiet = false) {
   // ağır çekim (kafadan vuruş): kısa süre zaman yavaşlar
   if (G.slowmo > 0) { G.slowmo -= dt; dt *= G.slowK || 0.3; }
   G.dt = dt; G.t += dt;
+  if (G.hotCrime) {   // görev suçu: tanık polis ya da olay yerinde oyalanma
+    const H = G.hotCrime, pp = G.player.vehicle ? G.player.vehicle.pos : G.player.pos, near = pp.distanceTo(H.pos) < 30;
+    H.stay = near ? (H.stay || 0) + dt : 0;
+    const seen = G.t - H.last < 40 && G.copsNear(pp, 28), stayed = H.stay > 15;
+    if (seen || stayed) { G.hotCrime = null; const m = G.missions; if (m) m._hot = true;
+      const was = G.wanted || 0; G.wanted = Math.max(was, 2); G.starT = G.t; G.wantedHeat = 0;
+      if (G.wanted > was) { G.audio.star && G.audio.star(); G.hud.toast('POLİS TELSİZİ', seen ? `★★ Bir ekip seni ${H.why} sırasında gördü! Takip başladı.` : `★★ Olay yerinde fazla oyalandın (${H.why}). Polis geldi!`, 'bad'); } }
+    else if (G.t - H.last > 60 && !near) G.hotCrime = null;   // iz soğudu
+  }
   const P = G.player;
   if (started && !G.modal && !document.hidden) {
     G.clock += dt * 1.0;   // 24 oyun saati ≈ 24 dk
@@ -766,6 +790,8 @@ function tick(dt, quiet = false) {
   if (!G.lightGuard) G.lightGuard = Q.has('nolg') ? { update() {}, prime() {}, count: {} } : createLightGuard(G);   // ?nolg: karşılaştırma için kapalı
   G.lightGuard.update();
   G._shF = (G._shF || 0) + 1; renderer.shadowMap.needsUpdate = G._shF % 2 === 0 || G._shF < 4;
+  if (!G.matSleep) G.matSleep = createMatSleep(scene, new Set(['shops', 'hills', 'suburbs', 'esnaf', 'citylife', 'hospital-interior', 'poliklinik']));
+  if (G.matSleepOn !== false) G.matSleep.tick(dt);
   if (G.lite) renderer.render(scene, camera); else composer.render();   // Çok Düşük: son işlem (bloom/MSAA) atlanır
   fpsW.sum += dt; fpsW.n++; fpsW.t += dt;
   // otomatik çözünürlük (bütün ayarlarda): 4 sn ortalaması 32 FPS altındaysa çözünürlük 1/8 adım iner (en fazla ayarın %60'ına),

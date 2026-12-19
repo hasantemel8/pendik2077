@@ -49,7 +49,9 @@ export function createTwoLives(G) {
   const queue = [];
   let job = null, nextJob = 150 + Math.random() * 120;
   function startJob() {
-    const c = { ...GSW[Math.random() < 0.5 ? 0 : 2] };
+    // gizli tedavi: hasta stabil, yüzeyel yara · basit pansuman ve aşıyla gönderilebilecek tablo (ağır hasta arka kapıda tedavi edilmez)
+    const c = { ...GSW[2], id: 'gsw_kd', vit: [88, '126/80', 99, 36.7], look: 'huzursuz',
+      story: 'Arka kapıya kendi ayağıyla yürüyerek getirildi. Sol üst kol dış yüzünde kurşunun sıyırdığı 4 cm’lik yüzeyel, kirli bir yara var; giriş-çıkış deliği yok, kanama sızıntı şeklinde ve bası ile durmuş. Distal nabızlar, his ve motor fonksiyon normal. Bilinci açık, solunumu rahat. Son tetanoz aşısını hatırlamıyor.' };
     c.quote = '“Doktor, kayıt yok, polis yok. Kurtar onu, paran hazır.”';
     const g = new THREE.Group(); G.scene.add(g);
     const pt = humanModel('ped', { shirt: 0x1d1d1d, pants: 0x2a2a35 }); pt.pose('Idle', 0); pt.root.rotation.set(-Math.PI / 2, 0, 0.3); pt.root.position.set(BACK.x, 0.12, BACK.z); g.add(pt.root);
@@ -111,7 +113,7 @@ export function createTwoLives(G) {
         p.onDone = (r) => {
           const good = r && r.okD && r.correct >= Math.ceil((r.n || 2) / 2);
           if (good) { G.money = (G.money || 0) + 3000; G.audio.money && G.audio.money(); endJob('Yaralı kurtuldu, kimse görmedi. Zarf cebinde: +₺3000', 'good'); G.repAdd && G.repAdd('street', 8); }
-          else { G.crime && G.crime(1, 'Kayıt dışı tedavide ölüm'); endJob('Yaralıyı kaybettin. Biri olayı ihbar etti.', 'bad'); G.vendetta = (G.vendetta || 0) + 1; G.repAdd && G.repAdd('street', -6); }
+          else { G.crime && G.crime(1, 'Kayıt dışı tedavi'); endJob('Yara iyi temizlenmedi ve aşı yapılmadı; iki gün sonra enfekte kol ile başka bir hastaneye düştü, olay duyuldu.', 'bad'); G.vendetta = (G.vendetta || 0) + 1; G.repAdd && G.repAdd('street', -6); }
         };
         G.clinic.startCase(p);
       }

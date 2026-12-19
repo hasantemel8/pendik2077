@@ -164,6 +164,12 @@ CASES = {
 import sys; sys.path.insert(0, str(Path(__file__).resolve().parent))
 from consult_cases2 import CASES2
 CASES.update(CASES2)
+from consult_cases3 import CASES3
+CASES.update(CASES3)
+from consult_cases4 import CASES4
+CASES.update(CASES4)
+from consult_cases5 import CASES5
+CASES.update(CASES5)
 
 def keyify(*a): return '_'.join(re.sub(r'[^a-z0-9]', '', str(x).lower()) for x in a)
 vo = json.loads((ROOT / 'tools' / 'vo_nurse.json').read_text(encoding='utf-8'))
@@ -181,6 +187,7 @@ for name, v, dah, cep, dr, sx in DEPTS:
     for gk, t in g.items(): vo[f'cg_{v}_{gk}'] = {'who': 'c_' + v, 't': t}
 for cid, C in CASES.items():
     oc = {'final': C['final'], 'c': {}}
+    if C.get('dispute'): oc['dispute'] = C['dispute']
     for v, d in C['c'].items():
         e = {k: d[k] for k in ('need', 'own', 'exam') if k in d}; e['late'] = d.get('late', False)
         for part in ('call', 'say'):

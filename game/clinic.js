@@ -4,7 +4,8 @@ import { ecgWave } from './util.js';
 // SORU-CEVAP MODU: hemşire istasyonunda (ya da menüden) 10 soruluk zamanlı tur.
 // Zorluk: cases_hard.js varsa çeldiriciler onunla değişir (doğru cevap uzunluğuyla ele vermesin).
 import { CASES, QUIZ } from './cases.js';
-import { makeOrder, orderHtml, addOrder, cancelOrder, ORDER_CSS } from './orders.js';
+import { FAMILY, relOf } from './family.js';
+import { lesson, lessons as lessonsOf, critLabs, makeOrder, orderHtml, addOrder, cancelOrder, ORDER_CSS } from './orders.js';
 import { DEPTS, byNumber, caseData, TEXT, gen, speak, visit, update as consultUpdate } from './consult.js';
 
 let HARD = null, HARD_QUIZ = null;
@@ -202,18 +203,21 @@ export function createClinic(G) {
   }
   const armed = () => performance.now() >= armT;
   function close() { G.input.clearKeys && G.input.clearKeys(); root.classList.add('hidden'); G.modal = false; G.clinicOpen = false; keyFn = null; clearInterval(timer); cancelAnimationFrame(monRAF); }
-  addEventListener('keydown', (e) => { if (!G.clinicOpen) return; e.stopImmediatePropagation(); if (e.target && e.target.tagName === 'INPUT' && e.code !== 'Escape' && e.code !== 'Enter') return;   // order arama kutusuna yazı
+  addEventListener('keydown', (e) => { if (!G.clinicOpen || (G.proc && G.proc.open)) return;   // 3D girişim açıkken tuşlar ona gitsin
+  e.stopImmediatePropagation(); if (e.target && e.target.tagName === 'INPUT' && e.code !== 'Escape' && e.code !== 'Enter') return;   // order arama kutusuna yazı
     e.preventDefault(); if (e.repeat) return; if (e.code === 'Escape') { close(); return; } if (armed() && keyFn) keyFn(e); }, true);
   const onClick = (sel, fn) => card.querySelectorAll(sel).forEach((el) => el.addEventListener('click', () => { if (armed()) fn(+el.dataset.i, el); }));
   const keyIndex = (e, n) => { const k = e.code.startsWith('Digit') ? +e.code.slice(5) - 1 : 'ABCDE'.indexOf(e.key.toUpperCase()); return k >= 0 && k < n ? k : -1; };
 
   // yan panel: hasta kimliği + canlı monitör
   function side(c, p) {
-    const [hr, bp, sp, t] = c.vit || [];
+    const [hr, bp, sp, t] = (G.erx ? G.erx.vitOf(c, p) : c.vit) || [];
     const sys = parseInt(bp) || 120, ini = (c.sex || '?')[0] + (c.age || '');
     return `<div class="side">
       <div class="ava">${esc(ini)}</div>
-      <div class="who">${c.age} yaş · ${esc(c.sex)}</div>
+      <div class="who">${c.age} yaş · ${esc(c.sex)}</div>${(() => { const a = +c.age; if (!(a >= 1 && a <= 12)) return '';   // APLS tahmini kilo: 1–5 yaş 2×yaş+8, 6–12 yaş 3×yaş+7
+        const kg = a <= 5 ? 2 * a + 8 : 3 * a + 7;
+        return `<div class="sub" style="color:#7fe0ff" title="APLS formülü. Doz hesabında gerçek tartı yoksa kullanılır.">Tahmini kilo ≈ ${kg} kg · sıvı bolusu ${kg * 10}–${kg * 20} mL · adrenalin (arrest) ${(kg * 0.01).toFixed(2).replace('.', ',')} mg</div>`; })()}
       <div class="sub">${p ? (p.kind === 'bed' ? 'ACİL · Kırmızı alan yatağı' : p.kind === 'poli' ? 'Poliklinik 3 · ayaktan hasta' : p.kind === 'sedye' ? 'ACİL · Koridor sedyesi (yatak bekliyor)' : 'Bekleme salonu') : 'Soru-cevap'}${c.k ? ' · ' + esc(c.k) : ''}</div>
       <div class="mon"><canvas width="460" height="80"></canvas>
         <div class="mrow">
@@ -221,7 +225,8 @@ export function createClinic(G) {
           <div class="mv bp ${sys > 180 || sys < 90 ? 'bad' : ''}">TANSİYON<b>${esc(bp ?? '–')}</b></div>
           <div class="mv sp ${sp < 92 ? 'bad' : ''}">SpO₂<b>${sp ?? '–'}%</b></div>
           <div class="mv t ${t > 38.3 || t < 35.5 ? 'bad' : ''}">ATEŞ<b>${t ?? '–'}°</b></div>
-        </div></div></div>`;
+        </div></div>${hr && sys && +c.age >= 16 ? (() => { const si = hr / sys, col = si >= 1 ? 'color:#ff4a5a;font-weight:700' : si >= 0.7 ? 'color:#ffc04a' : 'opacity:.75';
+          return `<div class="sub" style="margin-top:8px;${col}" title="Şok indeksi = nabız / sistolik tansiyon. 0,7 altı normal; 1 ve üzeri ciddi kan kaybı / şok düşündürür.">Şok indeksi ${si.toFixed(2).replace('.', ',')}${si >= 1 ? ' · ŞOK?' : si >= 0.7 ? ' · sınırda' : ''}</div>`; })() : ''}${p && p.ord ? `<div class="sub" style="margin-top:8px;${p.ord.allergy ? 'color:#ff6a6a;font-weight:700' : 'opacity:.75'}">${p.ord.allergy ? '⚠ ALERJİ: ' + esc(p.ord.allergy) : 'Bilinen ilaç alerjisi yok'}</div>` : ''}${p && p.kind === 'bed' && p.dvC === c.id && p.dv ? `<div class="sub" style="margin-top:6px;color:#ff9a3c;font-weight:700">▼ Beklerken ${p.dv} kez kötüleşti</div>` : ''}${p && p.usgRes && p.usgRes.cid === c.id ? `<div class="sub" style="margin-top:6px;color:#5fe0a0;font-weight:700" title="Başta yaptığın yatak başı USG'nin kendi kararın">◉ USG (${esc(p.usgRes.exam)}): ${esc(p.usgRes.pick || 'karar verilmedi')} · ${p.usgRes.score}/100</div>` : ''}${p && p.kind === 'bed' && G.erx ? G.erx.resHtml() : ''}${critLabs(c).length ? `<div class="sub" style="margin-top:6px;color:#ff4a5a;font-weight:700">⛔ KRİTİK DEĞER: ${esc(critLabs(c).join(' · '))}</div>` : ''}</div>`;
   }
   function startMonitor(hr = 80) {
     const cv = card.querySelector('.mon canvas'); if (!cv) return;
@@ -255,52 +260,66 @@ export function createClinic(G) {
   }
   G.clinicLeave = leave;
   function startCase(p) {
+    if (p.c) p.seenCid = p.c.id;
     if (G.acilFlow && G.acilFlow.seen) G.acilFlow.seen(p);
+    if (G.erx && p.kind === 'bed') G.erx.opened(p);
     const c = p.c, steps = c.steps || [], hard = HARD && HARD[c.id];
-    const [tc, tl] = triage(c.vit, c);
+    const [tc, tl] = triage(G.erx ? G.erx.vitOf(c, p) : c.vit, c);
     const ecg = c.ecgImg ? `<div class="ecg"><span>12 DERİVASYON EKG</span><img src="img/med/${c.ecgImg}.jpg" alt="EKG"><em>Büyütmek için tıkla</em></div>` : '';
     const ct = c.img && FAM2CT[c.img.fam];
     // görüntü, eski oyundaki gibi ilgili adımda gösterilir (tanıyı öyküde ele vermesin)
     const ctHtml = ct ? `<div class="ecg"><span>${esc(ct[1].toLocaleUpperCase('tr-TR'))}</span><img src="img/med/${ct[0]}.jpg" alt="BT"><em>Büyütmek için tıkla</em></div>` : '';
     const ctAt = c.img ? (c.img.at ?? 0) : -1;
-    if (p.kind === 'bed' && (!p.ord || p.ord.cid !== c.id)) { p.ord = makeOrder(c, Math.random() < 0.5 ? 'Asistan Berk' : 'Asistan Dilara'); p.ord.cid = c.id; }
+    if (p.kind === 'bed' && (!p.ord || p.ord.cid !== c.id)) { p.ord = makeOrder(c, (G.juniors && G.juniors.whoAt && G.juniors.whoAt(p)) || (Math.random() < 0.5 ? 'Asistan Berk' : 'Asistan Dilara')); p.ord.cid = c.id; }
+    if (p.critCid !== c.id && critLabs(c).length) {   // laboratuvar kritik değeri telefonla bildirir (dosya ilk açıldığında bir kez)
+      p.critCid = c.id; const bi = G.interior && G.interior.beds ? G.interior.beds.indexOf(p.bed) + 1 : 0;
+      setTimeout(() => G.hud && G.hud.toast && G.hud.toast('LABORATUVAR · KRİTİK DEĞER', `Hocam ${bi > 0 ? bi + ' numaradaki hastanın' : 'hastanın'} sonucu: ${critLabs(c).join(' · ')}. Bildirimi kayda geçtim.`, 'bad'), 900);
+    }
     const ord = p.kind === 'bed' ? p.ord : null;
     const auto = AUTO_NOTE[c.dispo] ? c.dispo : null, nBar = steps.length + (auto ? 0 : 1);
     const res = []; let step = 0;
     const shell = (inner, right) => `${top(`VAKA DOSYASI · ${esc(c.id || '')}`, `<span class="pill ${tc}">TRİYAJ ${tl}</span>${right || ''}`)}<div class="body">${side(c, p)}<div class="main">${inner}</div></div>`;
+    // hasta gelir gelmez yatak başı USG: sorulardan ve karardan önce
+    const uk = G.proc && G.proc.usgFor && p.kind !== 'poli' && p.usgCid !== c.id ? G.proc.usgFor(c) : null;
+    let usgBusy = false;
+    const usgFirst = () => { if (usgBusy) return; usgBusy = true; const rt = card.closest('#clinic') || card; rt.style.visibility = 'hidden';
+      G.proc.run(uk, c).then((r) => { rt.style.visibility = ''; p.usgCid = c.id; p.usgRes = { cid: c.id, exam: (G.usgLast && G.usgLast.exam) || 'USG', pick: G.usgLast && G.usgLast.pick, score: r ? r.score : 0 }; G.usgLast = null; const bonus = Math.round((r ? r.score : 0) * 1.5); if (bonus) { G.money += bonus; G.audio.money && G.audio.money(); }
+        G.hud.toast('YATAK BAŞI USG', `${r ? r.score : 0}/100${bonus ? ' · +₺' + bonus : ''} · Şimdi değerlendirme ve karar.`, r && r.score >= 60 ? 'good' : 'bad'); ask(); }); };
     const intro = () => {
       open(shell(`
         <div class="cc">${esc(c.cc)}</div>
         <div class="quote">${esc(c.quote)}</div>
         <div class="story">${esc(c.story)}</div>${ecg}
-        <div class="nav"><span><kbd>Esc</kbd> sonra bak${ord ? ' · <kbd>O</kbd> order' : ''}</span><span>${ord ? `<button class="go ordb" style="margin-right:8px">ORDER (${ord.list.length}) ▸</button>` : ''}<button class="go ev">DEĞERLENDİR ▸</button></span></div>`),
-      (e) => { if (e.code === 'Enter' || e.code === 'Space') ask(); else if (ord && e.code === 'KeyO') orders(); });
-      card.querySelector('button.ev').onclick = () => armed() && ask();
-      const ob = card.querySelector('button.ordb'); if (ob) ob.onclick = () => armed() && orders();
+        <div class="nav"><span><kbd>Esc</kbd> sonra bak</span>${uk ? `<button class="go ev" style="background:#0f3d2a;border:1px solid #1f7a50">ÖNCE YATAK BAŞI USG ▸ ${esc(G.proc.NAMES[uk] || 'USG')}</button>` : '<button class="go ev">DEĞERLENDİR ▸</button>'}</div>`),
+      (e) => { if (e.code === 'Enter' || e.code === 'Space') (uk ? usgFirst() : ask()); });
+      card.querySelector('button.ev').onclick = () => armed() && (uk ? usgFirst() : ask());
       startMonitor(c.vit && c.vit[0]);
     };
     // order: asistanın yazdığı istemler; eksiği arayıp ekle
     const orders = () => {
       const tmp = document.createElement('div');
-      open(shell(orderHtml(ord)), (e) => { if (e.code === 'Enter') { const b = card.querySelector('.oh'); if (b) b.click(); } });
+      const fwd = () => { ord.checked = true; ask(); };
+      open(shell(stepBar(nBar, steps.length, res) + orderHtml(ord)), (e) => { if (e.code === 'Enter') { const b = card.querySelector('.oh'); if (b) b.click(); else if (!card.querySelector('#ordq').value.trim()) fwd(); } });
       const inp = card.querySelector('#ordq'); setTimeout(() => inp && inp.focus(), 60);
       const bind = () => card.querySelectorAll('.oh').forEach((b) => (b.onclick = () => add(b.textContent)));
       inp.addEventListener('input', () => { tmp.innerHTML = orderHtml(ord, inp.value); card.querySelector('.ohits').innerHTML = tmp.querySelector('.ohits').innerHTML; bind(); });
-      card.querySelector('button.back').onclick = () => intro();
+      card.querySelector('button.back').onclick = () => armed() && fwd();
       card.querySelectorAll('.ox').forEach((b) => (b.onclick = () => {
         const r = cancelOrder(ord, +b.dataset.x); if (!r) return;
-        if (r[0] === 'harm') { G.money += 80; G.audio.money && G.audio.money(); G.repAdd && G.repAdd('hosp', 2); G.hud.toast('ORDER', `Yakaladın: "${r[1]}" iptal. ${r[2]}. ${ord.by.replace('Asistan ', '')} sağ ol hocam dedi · +₺80`, 'good'); }
+        if (r[0] === 'harm') { G.money += 80; G.audio.money && G.audio.money(); G.repAdd && G.repAdd('hosp', 2); G.hud.toast('ORDER', `Yakaladın: "${r[1]}" iptal. ${r[2]}. ${ord.by.replace('Asistan ', '')}: "Sağ olun hocam, bir daha yapmam." · ders ${lesson(ord.by)} · +₺80`, 'good'); }
+        else if (r[0] === 'extra') { G.money += 20; G.audio.money && G.audio.money(); G.hud.toast('ORDER', `Gereksiz tetkik iptal: "${r[1]}" bu hastanın tanısını değiştirmez, bekleme ve maliyet yaratır. ${ord.by.replace('Asistan ', '')}: "Haklısınız hocam." · ders ${lesson(ord.by)} · +₺20`, 'good'); }
         else if (r[0] === 'need') { G.money = Math.max(0, G.money - 15); G.audio.fail && G.audio.fail(); G.hud.toast('ORDER', `"${r[1]}" bu hastada gerekliydi, iptal etmemeliydin · −₺15 (yeniden ekleyebilirsin)`, 'bad'); }
         armT = 0; orders(); }));
       bind();
       function add(item) {
         const r = addOrder(ord, item);
-        if (r === 'found') { G.money += 60; G.audio.money && G.audio.money(); G.repAdd && G.repAdd('hosp', 1); G.hud.toast('ORDER', `İyi yakaladın: ${ord.by} "${item}" istemini unutmuştu · +₺60`, 'good'); }
+        if (r === 'found') { G.money += 60; G.audio.money && G.audio.money(); G.repAdd && G.repAdd('hosp', 1); G.hud.toast('ORDER', `İyi yakaladın: ${ord.by} "${item}" istemini unutmuştu · ders ${lesson(ord.by)} · +₺60`, 'good'); }
         else if (r === 'wrong') { G.money = Math.max(0, G.money - 10); G.audio.fail && G.audio.fail(); G.hud.toast('ORDER', `"${item}" bu hastada gereksiz · −₺10`, 'bad'); }
         armT = 0; orders();
       }
     };
     const ask = () => {
+      if (step >= steps.length && ord && !ord.checked) return orders();   // tanı/tedavi kararından sonra: yatış / taburculuk öncesi order kontrolü
       if (step >= steps.length) return auto ? finish('yatis') : p.kind === 'poli' ? dispo() : consultPanel();
       const s = steps[step], opts = optionsFor(s, hard && hard[step]);
       // hastane itibarı: Başhekim adayı (80+) her soruda bir yanlış şıkkı eler; Uzman (60+) yalnız arada bir (yaklaşık her üç soruda bir)
@@ -311,13 +330,14 @@ export function createClinic(G) {
       open(shell(`
         ${stepBar(nBar, step, res)}
         <div class="sub" style="margin-bottom:4px">SORU ${step + 1} / ${steps.length}</div>
-        ${step === ctAt ? ctHtml : ""}<div class="ques">${esc(s.q)}</div>
+        ${step === ctAt ? (G.erx && p.kind === 'bed' && G.erx.btLeft(p) > 0 ? `<div class="ecg btw" style="display:flex;align-items:center;justify-content:center;min-height:120px;color:#ffc04a;font:700 15px Rajdhani,sans-serif;letter-spacing:.12em">BT ÇEKİLİYOR · RAPOR BEKLENİYOR <span class="btc" style="margin-left:8px">${Math.ceil(G.erx.btLeft(p))} sn</span></div>` : ctHtml) : ""}<div class="ques">${esc(s.q)}</div>
         <div class="opts">${opts.map((o, i) => `<button class="o" data-i="${i}"${o.x ? ' disabled style="opacity:.28;text-decoration:line-through"' : ''}><b>${LET[i]}</b><span>${esc(o.t)}</span></button>`).join('')}</div>
         ${elim ? `<div class="sub" style="color:#19f0ff;margin-top:6px">✚ ${hosp >= 80 ? 'Başhekim adayı' : 'Uzman'} sezgisi: 1 yanlış şık elendi</div>` : ''}
         <div class="fbw"></div>
         <div class="nav"><span><kbd>A–D</kbd> ya da <kbd>1–4</kbd> seç</span><span class="act"></span></div>`),
       (e) => { const k = keyIndex(e, opts.length); if (!answered && k >= 0) pick(k); else if (answered && (e.code === 'Enter' || e.code === 'Space')) next(); });
       startMonitor(c.vit && c.vit[0]);
+      { const bw = card.querySelector('.btw'); if (bw) { const iv = setInterval(() => { if (!bw.isConnected) return clearInterval(iv); const l = G.erx.btLeft(p); if (l <= 0) { clearInterval(iv); const t = document.createElement('div'); t.innerHTML = ctHtml; bw.replaceWith(t.firstElementChild); G.hud.toast('RADYOLOJİ', 'BT raporu çıktı.', 'good'); } else bw.querySelector('.btc').textContent = Math.ceil(l) + ' sn'; }, 500); } }
       const next = () => { step++; ask(); };
       const pick = (i) => {
         if (answered || (opts[i] && opts[i].x)) return; answered = true; card.classList.add('locked');
@@ -357,12 +377,14 @@ export function createClinic(G) {
       const acc = S.notes.filter((n) => n.own);
       // kaşe: bölüm hastayı kabul ettiyse anlamı yok; yalnız konsültan işi uzatınca ya da uzun süre cevap gelmeyince açılır
       const waitLong = S.unans >= 2 || (S.t0 && performance.now() - S.t0 > 180000 && !S.notes.length);
-      const kaseOn = !acc.length && (S.stall || waitLong), kaseWhy = S.stall ? `${S.stall.name} işi uzattı` : waitLong ? 'Konsültasyona uzun süredir cevap yok' : '';
+      const noneDis = CD && CD.dispute === 'none' && S.notes.filter((n) => !n.own).length >= 2;   // iki bölüm de "bizlik değil": kararı sen ver
+      const kaseOn = !acc.length && (S.stall || waitLong || noneDis), kaseWhy = noneDis ? 'Konsültanlar anlaşamıyor, ikisi de reddetti' : S.stall ? `${S.stall.name} işi uzattı` : waitLong ? 'Konsültasyona uzun süredir cevap yok' : '';
+      const disTxt = acc.length >= 2 ? `⚠ ANLAŞMAZLIK: ${acc.map((n) => esc(n.d.name)).join(' ve ')} hastayı istiyor. Son karar senin: hastanın en acil ve hayatı tehdit eden sorununu hangi bölüm tedavi edecek?` : noneDis ? '⚠ ANLAŞMAZLIK: iki bölüm de "bizlik değil" diyor. Son karar senin: kanıta dayanarak doğru bölümü seç, kaşeyle yatır.' : '';
       open(shell(`
         ${stepBar(steps.length + 1, steps.length, res)}
         <div class="sub" style="margin-bottom:4px">KARAR · KONSÜLTASYON</div>
         <div class="ques">Gereken bölümleri telefonla ara; konsültan gelip hastayı görsün. Hastayı kabul eden bölüme yatır, ya da acilden taburcu et.</div>
-        <div class="cnotes">${S.way ? `<div class="cn way"><b>${esc(S.way.name)} · ${esc(S.way.dr)}</b><i>YOLDA</i><div>Konsültan acile geliyor.</div></div>` : ''}${S.notes.map((n) => `<div class="cn ${n.own ? 'own' : ''}"><b>${esc(n.d.name)} · ${esc(n.d.dr)}</b><i>${n.own ? 'YATIŞ KABUL' : n.stall ? 'İŞİ UZATIYOR' : 'BİZLİK DEĞİL'}</i>${n.exam ? `<div>${esc(n.exam)}</div>` : ''}<div>“${esc(n.sum)}”</div></div>`).join('') || (S.way ? '' : '<div class="sub" style="opacity:.7">Henüz konsültasyon notu yok. Rehber telefonda.</div>')}</div>
+        ${disTxt ? `<div class="sub" style="margin:6px 0;padding:8px 10px;border:1px solid #ffb03a;border-radius:6px;color:#ffd08a;font-weight:700">${disTxt}</div>` : ''}<div class="cnotes">${S.way ? `<div class="cn way"><b>${esc(S.way.name)} · ${esc(S.way.dr)}</b><i>YOLDA</i><div>Konsültan acile geliyor.</div></div>` : ''}${S.notes.map((n) => `<div class="cn ${n.own ? 'own' : ''}"><b>${esc(n.d.name)} · ${esc(n.d.dr)}</b><i>${n.own ? 'YATIŞ KABUL' : n.stall ? 'İŞİ UZATIYOR' : 'BİZLİK DEĞİL'}</i>${n.exam ? `<div>${esc(n.exam)}</div>` : ''}<div>“${esc(n.sum)}”</div></div>`).join('') || (S.way ? '' : '<div class="sub" style="opacity:.7">Henüz konsültasyon notu yok. Rehber telefonda.</div>')}</div>
         <div class="opts">
           <button class="o" data-a="tel"><b>✆</b><span>Telefon: konsültan ara<small style="display:block;opacity:.7">Rehber · dahili / nöbetçi cep</small></span></button>
           ${acc.map((n) => `<button class="o" data-a="yat" data-d="${esc(n.d.name)}"><b>▸</b><span>${esc(n.d.name)} servisine yatır<small style="display:block;opacity:.7">${esc(n.d.dr)} hastayı kabul etti</small></span></button>`).join('')}
@@ -417,6 +439,13 @@ export function createClinic(G) {
         if (via === 'dah' && S.late[d.v]) { await ring(4); if (hung) return; stEl.textContent = `${d.name} · dahili cevap vermiyor`; S.unans++; await speak([TEXT.eceNoAns], { el: tr, skip }); if (hung) return; inCall = false; num = ''; show(); return; }
         await ring(via === 'cep' ? 2 : 1); if (hung) return; stEl.textContent = `Bağlandı · ${d.dr} (${d.name})`;
         if (S.asked.has(d.v) || (S.way && S.way.v === d.v)) { await speak([gen(d, 'again')], { phone: true, d, el: tr, skip }); inCall = false; stEl.textContent = 'Görüşme bitti'; return; }
+        // çocuk hasta yetişkin bölüme danışıldı: konsültan çocuk bölümünü yönlendirir
+        const PED = { 'İç Hastalıkları · Gastroenteroloji': 'Çocuk Gastroenterolojisi', 'Genel Cerrahi': 'Çocuk Cerrahisi', 'Anesteziyoloji ve Reanimasyon (Yoğun Bakım)': 'Çocuk Yoğun Bakım', 'İç Hastalıkları': 'Çocuk Sağlığı ve Hastalıkları', 'İç Hastalıkları · Nefroloji': 'Çocuk Sağlığı ve Hastalıkları', 'İç Hastalıkları · Endokrinoloji': 'Çocuk Sağlığı ve Hastalıkları', 'Kardiyoloji': 'Çocuk Sağlığı ve Hastalıkları', 'Göğüs Hastalıkları': 'Çocuk Sağlığı ve Hastalıkları', 'Enfeksiyon Hastalıkları': 'Çocuk Sağlığı ve Hastalıkları' }[d.name];
+        if (PED && +c.age < 18 && !cd && d.name !== wantDept()) {
+          const tx = `Hocam hastanız çocuk yaş grubunda. Bu hastayla ${PED} ilgileniyor; bizim yatırmamız uygun olmaz. ${PED} nöbetçisini arayın.`;
+          await speak([gen(d, 'ans'), TEXT.meReq, ['c', tx, `cg_${d.v}_ped`]], { phone: true, d, el: tr, skip }); if (hung) return;
+          S.asked.add(d.v); inCall = false; stEl.textContent = 'Görüşme bitti'; S.notes.push({ d, own: false, exam: '', sum: tx, tel: true }); await wait(900); ov.remove(); consultPanel(); return;
+        }
         const right = d.name === wantDept();
         // doğru bölüm de bazen işi uzatır ("önce diğer branşlar görsün"): o zaman kaşe hakkı doğar
         const stall = !cd && right && !S.stall && Math.random() < 0.3;
@@ -461,7 +490,8 @@ export function createClinic(G) {
       G.money += money; if (okD) G.stats.saved++;
       if (G.vo && p.kind !== 'poli') { if (perfect && Math.random() < 0.5) G.vo.nurse('ece_perfect', { gap: 15 }); else if (!auto) G.vo.nurse(d !== 'taburcu' ? ['ece_yat1', 'ece_yat2'] : ['ece_tab1', 'ece_tab2'], { gap: 15, chance: 0.75 }); }
       if (money) G.audio.money(); if (perfect) G.audio.mission();
-      const pk = G.proc && p.kind !== 'poli' ? G.proc.kindFor(c) : null;
+      let pk = G.proc && p.kind !== 'poli' ? G.proc.kindFor(c) : null;
+      if (pk && G.proc.USGK && G.proc.USGK[pk] && p.usgCid === c.id) pk = null;   // USG başta yapıldı
       const stars = (correct + (okD ? 1 : 0)), tot = n + 1;
       open(`${top('VAKA KAPANDI', `<span class="pill ${okD ? 'tri-g' : 'tri-r'}">${auto ? DISPO[auto] : dispoLabel(d)}</span>`)}
         <div class="res">
@@ -482,9 +512,12 @@ export function createClinic(G) {
         cdIv = setInterval(() => { if (root.classList.contains('hidden') || !card.isConnected) { clearInterval(cdIv); return; } left--; if (left <= 0) startProc(false); else cn.textContent = `(${left})`; }, 900); }
       else card.querySelector('button.go').onclick = () => armed() && done();
       function done() { if (p.cs && p.cs.cid === c.id) p.cs = null;
-        if (ord && ord.harm && !ord.harm.done) { G.repAdd && G.repAdd('hosp', -2); G.hud.toast('ORDER', `Hastaya zararlı istem uygulandı: "${ord.harm.item}". ${ord.harm.why}. Order'ı kontrol et (O).`, 'bad'); }
-        if (ord && ord.miss.some((x) => !ord.found.includes(x))) G.hud.toast('ORDER', `Gözden kaçtı: ${ord.by} "${ord.miss[0]}" istemini unutmuştu. Order'ı kontrol etmeyi unutma (O).`, 'bad');
-        if (p.ord && p.ord.cid === c.id) p.ord = null; G.caseLog && G.caseLog.mark(p.c, correct === n && okD); close(); G.repAdd && G.repAdd('hosp', okD ? 3 : -4); G.story && G.story.onCase && G.story.onCase(okD); const cb = p.onDone; if (cb) { p.onDone = null; p.c = p.prevC || nextCase(p.kind); p.prevC = null; cb({ correct, n, okD, perfect }); return; } p.away = p.managed ? Infinity : 25 + Math.random() * 30; p.c = nextCase(p.kind); leave(p, !auto && d === 'taburcu'); G.acilFlow && G.acilFlow.done(p); G.hud.toast('HASTA', auto ? (auto === 'ameliyat' ? 'Ameliyathaneye alındı.' : 'Acil girişime alındı.') : d === 'yatis' ? 'Servise çıkarıldı.' : 'Taburcu oldu, geçmiş olsun.', okD ? 'good' : 'bad'); }
+        if (ord && ord.harm && !ord.harm.done) { G.repAdd && G.repAdd('hosp', -2); G.hud.toast('ORDER', `Hastaya zararlı istem uygulandı: "${ord.harm.item}". ${ord.harm.why}. Karar öncesi order'ı dikkatle kontrol et.`, 'bad'); }
+        if (ord && ord.extra && !ord.extraCut) { G.money = Math.max(0, G.money - 15); G.hud.toast('ORDER', `Gereksiz tetkik yapıldı: "${ord.extra}" · −₺15 ve BT/laboratuvar sırası uzadı.`, 'bad'); }
+        if (ord && ord.miss.some((x) => !ord.found.includes(x))) G.hud.toast('ORDER', `Gözden kaçtı: ${ord.by} "${ord.miss[0]}" istemini unutmuştu. Karar öncesi order'ı dikkatle kontrol et.`, 'bad');
+        if (p.kind !== 'wait' && Math.random() < 0.35) G.later(2.5, () => family(c, okD));   // hasta yakını / hasta ile konuşma
+        if (p.ord && p.ord.cid === c.id) p.ord = null; G.caseLog && G.caseLog.mark(p.c, correct === n && okD); close(); G.repAdd && G.repAdd('hosp', okD ? 3 : -4); G.story && G.story.onCase && G.story.onCase(okD); const cb = p.onDone; if (cb) { p.onDone = null; p.c = p.prevC || nextCase(p.kind); p.prevC = null; cb({ correct, n, okD, perfect }); return; } const hold = G.erx && p.kind === 'bed' ? G.erx.finished(p, c, okD) : 0; p.away = p.managed ? Infinity : 25 + Math.random() * 30; p.c = nextCase(p.kind);
+        if (hold > 0) { p.reserved = true; p.away = Infinity; p.obj.visible = true; G.later(hold, () => { p.reserved = false; p.away = p.managed ? Infinity : 25; leave(p, false); }); } else leave(p, !auto && d === 'taburcu'); G.acilFlow && G.acilFlow.done(p); G.hud.toast('HASTA', auto ? (auto === 'ameliyat' ? 'Ameliyathaneye alındı.' : 'Acil girişime alındı.') : d === 'yatis' ? 'Servise çıkarıldı.' : 'Taburcu oldu, geçmiş olsun.', okD ? 'good' : 'bad'); }
     };
     if (p.cs && p.cs.cid === c.id && p.cs.res && p.kind !== 'poli') { res.push(...p.cs.res); step = steps.length; consultPanel(); } else intro();
   }
@@ -553,11 +586,115 @@ export function createClinic(G) {
     card.querySelector('button.go').onclick = () => armed() && ask();
   }
 
+  /* ================= HASTA YAKINI: kötü haber, onam, tedavi reddi, taburculuk ================= */
+  const famIx = { kotu: 0, onam: 0, red: 0, tabur: 0 };
+  function family(c, okD) {
+    if (G.modal || G.clinicOpen || G.cine) { G.later(6, () => family(c, okD)); return; }
+    const T = [c.story, ...(c.steps || []).map((s) => s.o[s.c])].join(' '), red = triage(c.vit, c)[1] === 'KIRMIZI';
+    const kind = Math.random() < 0.15 ? 'red' : c.ok === 'taburcu' ? 'tabur' : (red || /yoğun bakım/i.test(T)) && /yoğun bakım|entüb|şok|arrest|ağır/i.test(T) ? 'kotu' : 'onam';   // yatışta: ağır tabloda kötü haber, değilse girişim / yatış onamı
+    const L = FAMILY[kind], it = L[famIx[kind]++ % L.length], y = relOf(c);
+    const TITLE = { kotu: 'KÖTÜ HABER', onam: 'AYDINLATILMIŞ ONAM', red: 'TEDAVİ REDDİ', tabur: 'TABURCULUK KONUŞMASI' }[kind];
+    const opts = it.o.map((t, i) => ({ t, ok: i === it.c })).sort(() => Math.random() - 0.5);
+    let done = false;
+    open(`${top(`${TITLE} · ${esc(c.age + ' yaş · ' + c.cc)}`, `<span class="pill tri-y">${esc(y)}</span>`)}<div class="body" style="display:block;padding:18px 22px">
+        <div class="ques" style="font-size:16px">${esc(it.q(y.toLocaleLowerCase('tr-TR')))}</div>
+        <div class="opts">${opts.map((o, i) => `<button class="o" data-i="${i}"><b>${LET[i]}</b><span>${esc(o.t)}</span></button>`).join('')}</div>
+        <div class="fbw"></div><div class="nav"><span><kbd>A–D</kbd> seç · <kbd>Esc</kbd> geç</span><span class="act"></span></div></div>`,
+      (e) => { const k = keyIndex(e, opts.length); if (!done && k >= 0) pick(k); else if (done && (e.code === 'Enter' || e.code === 'Space')) close(); });
+    onClick('button.o', (i) => !done && pick(i));
+    function pick(i) {
+      done = true; const o = opts[i];
+      card.querySelectorAll('button.o').forEach((b, j) => { b.disabled = true; if (opts[j].ok) b.style.outline = '2px solid #3bff7a'; else if (j === i) b.style.outline = '2px solid #ff4a5a'; });
+      if (o.ok) { G.money += 40; G.repAdd && G.repAdd('hosp', 1); G.audio.money && G.audio.money(); } else { G.repAdd && G.repAdd('hosp', -1); G.audio.fail && G.audio.fail(); }
+      card.querySelector('.fbw').innerHTML = `<div class="fb ${o.ok ? 'ok' : 'no'}" style="margin-top:10px">${o.ok ? '✔ Doğru yaklaşım · +₺40' : '✖ Daha iyi bir yol vardı'} — ${esc(it.f)}</div>`;
+      card.querySelector('.act').innerHTML = '<button class="go">TAMAM ▸</button>'; card.querySelector('.act button').onclick = () => armed() && close();
+    }
+  }
+
+  /* ================= DENETİMLİ YÖNETİM: kıdemli asistan hastayı yönetir, planını sen onaylarsın ================= */
+  function supervise(p, by, onEnd) {
+    if (!p || !p.c || p.sup || !(p.c.steps || []).length) return false;
+    const berk = /Berk/.test(by); p.sup = { by, t: berk ? 20 : 35, onEnd, c: p.c };
+    if (G.erx) G.erx.opened(p);
+    G.hud.toast('DENETİMLİ YÖNETİM', `${by} ${I.beds.indexOf(p.bed) + 1} numaradaki hastayı yönetiyor. Planı hazır olunca onayına getirecek.`, 'good');
+    return true;
+  }
+  function supCard(p) {
+    const S = p.sup, c = S.c, by = S.by, berk = /Berk/.test(by), L = lessonsOf(by);
+    const q = Math.min(berk ? 0.93 : 0.96, (berk ? 0.66 : 0.78) + (berk ? 0.025 : 0.018) * L);   // her adımda doğru seçme olasılığı
+    const plan = (c.steps || []).map((s) => { const ok = Math.random() < q; const wrong = (s.o || []).map((_, i) => i).filter((i) => i !== s.c); const pick = ok || !wrong.length ? s.c : wrong[(Math.random() * wrong.length) | 0]; return { s, pick, ok: pick === s.c }; });
+    const allOk = plan.every((x) => x.ok), bn = I.beds.indexOf(p.bed) + 1;
+    open(`${top(`DENETİMLİ YÖNETİM · YATAK ${bn}`, `<span class="pill tri-y">${esc(by)}</span>`)}<div class="body">${side(c, p)}<div class="main">
+        <div class="cc">${esc(c.cc)}</div><div class="sub" style="margin:4px 0 10px">${esc(by)} hastayı muayene etti, tetkikleri istedi ve planını sundu. Planın her adımı doğru mu?</div>
+        ${plan.map((x, i) => `<div class="sub" style="margin:6px 0 2px;opacity:.8">${i + 1}. ${esc(x.s.q)}</div><div class="story" style="margin:0 0 6px">▸ ${esc(x.s.o[x.pick])}</div>`).join('')}
+        <div class="nav"><span><kbd>Enter</kbd> onayla · <kbd>D</kbd> düzelt</span><span><button class="go sd" style="margin-right:8px;background:#3a2a10">DÜZELT ✎</button><button class="go so">PLANI ONAYLA ✓</button></span></div></div></div>`,
+      (e) => { if (e.code === 'Enter') fin(true); else if (e.code === 'KeyD') fin(false); });
+    startMonitor((c.vit || [])[0]);
+    card.querySelector('button.so').onclick = () => armed() && fin(true);
+    card.querySelector('button.sd').onclick = () => armed() && fin(false);
+    function fin(approve) {
+      const bad = plan.filter((x) => !x.ok);
+      if (approve && allOk) { G.money += 60; G.repAdd && G.repAdd('hosp', 2); G.audio.money && G.audio.money(); G.hud.toast('DENETİM', `${by}'nin planı doğruydu; onayladın. Hasta ${c.ok === 'yatis' ? c.cons + ' bölümüne yatırıldı' : 'taburcu edildi'}. +₺60`, 'good'); }
+      else if (approve) { G.repAdd && G.repAdd('hosp', -3); G.audio.fail && G.audio.fail(); G.hud.toast('DENETİM', `Hatalı planı onayladın. "${bad[0].s.q}" için doğrusu: ${bad[0].s.o[bad[0].s.c]}. ${(bad[0].s.f || '').slice(0, 160)}`, 'bad'); }
+      else if (allOk) { G.repAdd && G.repAdd('hosp', -1); G.hud.toast('DENETİM', `${by}'nin planı aslında doğruydu; gereksiz müdahale ettin. Asistanına güven de öğrenilir.`, 'bad'); }
+      else { G.money += 80; G.repAdd && G.repAdd('hosp', 2); G.audio.money && G.audio.money(); lesson(by); G.hud.toast('DENETİM', `Hatayı yakaladın: "${bad[0].s.q}" → ${bad[0].s.o[bad[0].s.c]}. ${by}: "Not aldım hocam." · ders · +₺80`, 'good'); }
+      G.caseLog && G.caseLog.mark(c, allOk || !approve);
+      close(); const cb = S.onEnd; p.sup = null; cb && cb(p);
+      const hold = G.erx ? G.erx.finished(p, c, allOk || !approve) : 0;
+      p.c = nextCase(p.kind); p.away = p.managed ? Infinity : 25 + Math.random() * 30;
+      if (hold > 0) { p.reserved = true; p.away = Infinity; p.obj.visible = true; G.later(hold, () => { p.reserved = false; p.away = p.managed ? Infinity : 25; leave(p, false); }); } else leave(p, c.ok === 'taburcu');
+      G.acilFlow && G.acilFlow.done(p);
+    }
+  }
+
+  /* ================= ÇOKLU TRAVMA: kırmızı alan doluyken iki ağır yaralı geliyor ================= */
+  function mci() {
+    if (G.clinicOpen || G.modal) return;
+    const beds = patients.filter((p) => p.kind === 'bed' && p.c && p.away <= 0 && !p.reserved && !p.sup);
+    if (beds.length < 3) return;
+    const acu = (p) => { const v = (G.erx ? G.erx.vitOf(p.c, p) : p.c.vit) || [80, '120/80', 98]; const t = triage(v, p.c)[1]; const si = (+v[0] || 80) / (parseInt(v[1]) || 120);
+      return (t === 'KIRMIZI' ? 30 : t === 'SARI' ? 20 : 10) + si * 5 + (100 - (+v[2] || 98)) * 0.4; };
+    const list = beds.map((p) => ({ p, a: acu(p), n: I.beds.indexOf(p.bed) + 1, v: (G.erx ? G.erx.vitOf(p.c, p) : p.c.vit) || [] })).sort((x, y) => x.n - y.n);
+    const best = [...list].sort((x, y) => x.a - y.a).slice(0, 2).map((x) => x.p);
+    const sel = new Set();
+    G.audio.beep && G.audio.beep(1300, 0.3, 0.08);
+    const draw = () => open(`${top('KOD SARI · ÇOKLU TRAVMA', '<span class="pill tri-r">112 · 2 AĞIR YARALI · 4 DK</span>')}<div class="body" style="display:block;padding:18px 22px">
+        <div class="ques" style="font-size:16px">Otoyolda zincirleme kaza: iki ağır yaralı geliyor. Kırmızı alan dolu. Hangi <b>iki</b> hastayı sarı alana kaydırırsın?</div>
+        <div class="sub" style="margin:4px 0 10px">En stabil hastaları kaydır; kaydırılan hasta sarı alanda takip edilir. ${G.erx ? G.erx.resHtml() : ''}</div>
+        <div class="opts">${list.map((x, i) => { const [tc, tl] = triage(x.v, x.p.c); return `<button class="o mci" data-i="${i}"><b>${i + 1}</b><span>Yatak ${x.n} · ${esc(x.p.c.age + ' yaş · ' + x.p.c.cc)} · <span class="pill ${tc}" style="font-size:11px;padding:1px 6px">${tl}</span> · Nb ${x.v[0]} · TA ${esc(String(x.v[1]))} · SpO₂ %${x.v[2]}</span></button>`; }).join('')}</div>
+        <div class="nav"><span class="mcs">Seçili: 0/2 · tıkla ya da numara</span><button class="go mgo" style="opacity:.4">KAYDIR VE YARALILARI AL ▸</button></div></div>`,
+      (e) => { const k = e.code.startsWith('Digit') ? +e.code.slice(5) - 1 : -1; if (k >= 0 && k < list.length) tog(k); else if (e.code === 'Enter' && sel.size === 2) go(); });
+    const tog = (i) => { if (sel.has(i)) sel.delete(i); else if (sel.size < 2) sel.add(i);
+      card.querySelectorAll('button.mci').forEach((b) => { const on = sel.has(+b.dataset.i); b.style.outline = on ? '2px solid #19f0ff' : ''; b.style.background = on ? '#0d2a36' : ''; });
+      card.querySelector('.mcs').textContent = `Seçili: ${sel.size}/2 · tıkla ya da numara`; card.querySelector('button.mgo').style.opacity = sel.size === 2 ? '1' : '.4'; };
+    const bind = () => { card.querySelectorAll('button.mci').forEach((b) => (b.onclick = () => tog(+b.dataset.i))); const g = card.querySelector('button.mgo'); if (g) g.onclick = () => sel.size === 2 && go(); };
+    const go = () => {
+      const moved = [...sel].map((i) => list[i]); let good = 0;
+      const trauma = CASES.filter((c) => /travma|kaza|düşme|bıçak|ateşli/i.test(c.k + ' ' + c.cc) && triage(c.vit, c)[1] === 'KIRMIZI');
+      const waits = patients.filter((q) => q.kind === 'wait');
+      for (const x of moved) {
+        const ok = best.includes(x.p); if (ok) good++;
+        const w = waits.find((q) => q.away > 0 && !q.reserved) || null;   // kaydırılan hasta sarı alanda (bekleme salonu) devam eder
+        if (w) { w.c = x.p.c; w.away = 0; w.obj.visible = true; }
+        const tc = trauma[(Math.random() * trauma.length) | 0];
+        x.p.openedC = null; x.p.dv = 0; x.p.dvC = null;
+        if (G.acilFlow && G.acilFlow.toBed && tc) G.acilFlow.toBed(x.p, tc); else if (tc) x.p.c = tc;
+      }
+      close();
+      const wrong = moved.filter((x) => !best.includes(x.p)).map((x) => `${x.n} (${triage(x.v, x.p.c)[1]})`);
+      if (good === 2) { G.money += 120; G.audio.money && G.audio.money(); G.repAdd && G.repAdd('hosp', 3); G.hud.big('DOĞRU TRİYAJ', 'En stabil iki hastayı kaydırdın; yaralılar kırmızı alana alındı. +₺120', 'good', 4); }
+      else { G.repAdd && G.repAdd('hosp', good ? -1 : -3); G.hud.toast('TRİYAJ', `Daha stabil hastalar vardı: ${best.map((b) => I.beds.indexOf(b.bed) + 1).join(' ve ')} numara. Kaydırdığın ${wrong.join(', ')} kırmızı alanda kalmalıydı.`, 'bad'); }
+      G.hud.toast('HEMŞİRE ECE', 'Hocam yaralılar geldi, kaydırdığınız yataklara aldık. Kaydırılanları sarı alanda takip ediyoruz.', 'good');
+    };
+    draw(); bind();
+  }
+
   const nurseSpot = { x: 65, z: -50.6 };
   return {
-    patients, startCase, startQuiz, close, nextCase,
+    patients, startCase, startQuiz, close, nextCase, mci, supervise, family,
     get open() { return !!G.clinicOpen; },
-    update(dt) { consultUpdate(dt); for (const p of patients) if (p.away > 0 && p.away !== Infinity) { p.away -= dt; if (p.away <= 0) p.obj.visible = true; } },
+    update(dt) { consultUpdate(dt); if (G.erx) G.erx.update(dt);
+      for (const p of patients) if (p.sup && (p.sup.t -= dt) <= 0 && !G.modal && !G.clinicOpen && !G.cine) supCard(p); for (const p of patients) if (p.away > 0 && p.away !== Infinity) { p.away -= dt; if (p.away <= 0) p.obj.visible = true; } },
     interact(pos, pressed) {
       if (!G.inHospital) return null;
       let best = null, bd = 1.9;

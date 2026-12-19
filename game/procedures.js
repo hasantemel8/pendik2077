@@ -260,7 +260,7 @@ export function createProcedures(G) {
       const m = vnoise(x * 70 + 3, y * 70, z * 70);
       return m > 0.62 ? U_MES : m < 0.36 ? U_MES2 : SOFT;
     };
-    f.setT = (t) => { beat = Math.sin(t * 7.5); resp = 0.5 + 0.5 * Math.sin(t * 1.3); };
+    f.setT = (t) => { beat = Math.sin(t * 7.5 * (cc.hrK || 1)) * (cc.efK || 1); resp = 0.5 + 0.5 * Math.sin(t * 1.3); };
     f.L = L;
     return f;
   }
@@ -271,7 +271,10 @@ export function createProcedures(G) {
     // ses demeti göğüs boyunca karına iniyordu. Göğüs pencereleri (ön akciğer, parasternal) için gövde klavikulaya kadar uzar.
     { const cap = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), new THREE.MeshBasicMaterial()); cap.scale.set(...CAP.r); cap.position.set(...CAP.c); cap.visible = false; P.g.add(cap); P.hits.push(cap); }
     cam.position.set(0.05, 1.0, 0.72); cam.lookAt(0, 0.1, -0.02); viewShift = 0.27; resize();
-    const exam = c.exam || 'fast', EXN = { fast: 'FAST', efast: 'eFAST', aorta: 'AORT', gb: 'SAFRA' }[exam], isF = exam === 'fast' || exam === 'efast';
+    const exam = c.exam || 'fast', EXN = { fast: 'FAST', efast: 'eFAST', aorta: 'AORT', gb: 'SAFRA', eko: 'EKO' }[exam], isF = exam === 'fast' || exam === 'efast';
+    // hastanın sağı / solu: 3D sahnede etiket (x<0 hastanın sağı)
+    for (const [tx, x] of [['HASTANIN SAĞI', -0.17], ['HASTANIN SOLU', 0.17]]) { const cvT = document.createElement('canvas'); cvT.width = 256; cvT.height = 64; const g2 = cvT.getContext('2d'); g2.fillStyle = 'rgba(8,14,20,.8)'; g2.beginPath(); g2.roundRect(4, 8, 248, 48, 12); g2.fill(); g2.fillStyle = x < 0 ? '#ffb347' : '#6fd3ff'; g2.font = 'bold 30px Arial'; g2.textAlign = 'center'; g2.fillText(tx, 128, 43);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cvT), depthTest: false, transparent: true })); sp.scale.set(0.15, 0.0375, 1); sp.position.set(x, 0.25, 0.05); sp.renderOrder = 12; scene.add(sp); }
     const S0 = usSampler(c);
     // --- prob ve görüntü düzlemi (3D) ---
     const probe = new THREE.Group(); scene.add(probe);
@@ -298,6 +301,7 @@ export function createProcedures(G) {
     if (!ANATSRC) { const a = new THREE.Mesh(new THREE.CylinderGeometry(c.aaa ? 0.031 : 0.0115, c.aaa ? 0.031 : 0.0115, 0.39, 16), new THREE.MeshBasicMaterial({ color: 0xff3030, transparent: true, opacity: 0.35, depthTest: false })); a.rotation.x = Math.PI / 2; a.position.set(0.012, 0.1, -0.025); a.renderOrder = 6; anat.add(a); }
     const skinMats = []; P.g.traverse((o) => { if (o.material && !skinMats.includes(o.material)) skinMats.push(o.material); });
     let usedAnat = false, mapOn = false, labOn = true, reveal = false;
+    const skinMesh = P.human ? bodyMeshes(P.human) : [], snapP = new THREE.Vector3(9, 9, 9), tmp2 = new THREE.Vector3(); let snapOff = 0;
     const LAB = { karaciger: 'Karaciğer', dalak: 'Dalak', sagbobrek: 'Sağ böbrek', solbobrek: 'Sol böbrek', mesane: 'Mesane', kalp: 'Kalp', kalpboslugu: 'Boşluk', aort: 'Aort', vci: 'VCİ', safra: 'Safra kesesi', omurga: 'Omurga', 'karaciğer damarı': 'Ven', 'akciğer': 'Akciğer', kaburga: 'Kaburga' };
     const mapCv = document.createElement('canvas'); mapCv.width = 400; mapCv.height = 320; mapCv.style.cssText = 'position:absolute;left:18px;bottom:52px;width:300px;height:240px;border:1px solid #24394b;border-radius:4px;background:#0b0f14;display:none';
     view.appendChild(mapCv); const mctx = mapCv.getContext('2d'), mimg = mctx.createImageData(400, 320);
@@ -320,15 +324,18 @@ export function createProcedures(G) {
       D.copy(n).negate().applyAxisAngle(M, pose.alpha);                                 // yelpaze: düzlem M ekseni etrafında eğilir
       PN.crossVectors(M, D).normalize();
       D.applyAxisAngle(PN, pose.beta); M.applyAxisAngle(PN, pose.beta);                 // sallama: düzlem içinde topuk-burun
-      const B = new THREE.Matrix4().makeBasis(M, tmp.copy(D).negate(), PN.clone().negate()); probe.quaternion.setFromRotationMatrix(B); probe.position.copy(pose.p);
-      fan.quaternion.copy(probe.quaternion); fan.position.copy(pose.p);
+      const B = new THREE.Matrix4().makeBasis(M, tmp.copy(D).negate(), PN.clone().negate()); probe.quaternion.setFromRotationMatrix(B);
+      // görsel prob görünür derinin üstüne oturur (içine batmaz); ses demeti yine pose.p'den hesaplanır
+      if (skinMesh.length && snapP.distanceToSquared(pose.p) > 0.000004) { snapP.copy(pose.p); const h = rayHit(skinMesh, tmp.copy(pose.p).addScaledVector(pose.n, 0.3), tmp2.copy(pose.n).negate()); snapOff = h ? h.point.clone().sub(pose.p).dot(pose.n) : 0; snapOff = Math.max(-0.05, Math.min(0.08, snapOff)); window.__snap = snapOff; }
+      probe.position.copy(pose.p).addScaledVector(pose.n, snapOff + 0.002);
+      fan.quaternion.copy(probe.quaternion); fan.position.copy(probe.position);
     }
 
     // --- görüntü üretimi ---
     const W = 400, H = 320, AX = 200, AY = -30, RMIN = 36, RMAX = H - 8 - AY, AH = 240, ECGH = 36;
     let GP = null;
     if (USGPU.anatomyReady()) { try { GP = USGPU.createUSG({ cc: c, W, H, AW: W, AH, TH, DEP, AX, AY, RMIN, RMAX }); } catch (e) { console.warn('GPU USG açılamadı, CPU motoru', e); GP = null; } }
-    const OY = GP ? AH : 0;
+    const OY = GP ? AH : 0, HR = Math.round(72 * (c.hrK || 1));
     us.width = 400; us.height = GP ? AH + H + ECGH : 320; us.classList.add('big'); if (GP) { us.classList.add('gpu'); usl.classList.add('gpu'); } us.style.display = 'block'; usl.style.display = 'block'; usl.classList.add('big');
     const ctx = us.getContext('2d');
     // piksel → (ışın, örnek) bilinear arama tablosu
@@ -356,7 +363,7 @@ export function createProcedures(G) {
         last.p.copy(pose.p); last.m.copy(M); last.d.copy(D);
         GP.render(pose, M, D, t / 60, { gain, reveal }); counts = GP.counts; total = GP.total;
         ctx.fillStyle = '#000'; ctx.fillRect(0, 0, us.width, us.height); ctx.drawImage(GP.canvas, 0, 0);
-        atlasOverlay(); ctx.save(); ctx.translate(0, OY); overlay(GP.cen, GP.NR, GP.NS); ctx.restore(); ecg(); return;
+        atlasOverlay(); mmode(); ctx.save(); ctx.translate(0, OY); overlay(GP.cen, GP.NR, GP.NS); ctx.restore(); ecg(); return;
       }
       S0.setT(t / 60); counts = {}; total = 0; cen.clear(); const dr = DEP / NS;
       last.p.copy(pose.p); last.m.copy(M); last.d.copy(D);
@@ -410,8 +417,9 @@ export function createProcedures(G) {
       if (!pose.touch) { ctx.fillStyle = '#ffd84a'; ctx.font = 'bold 15px Arial'; ctx.fillText('PROB TEMASTA DEĞİL', 84, 120); }
       if (cal.length) { ctx.strokeStyle = '#ffd84a'; ctx.fillStyle = '#ffd84a'; ctx.lineWidth = 1.5; for (const q of cal) { ctx.beginPath(); ctx.moveTo(q.x - 5, q.y); ctx.lineTo(q.x + 5, q.y); ctx.moveTo(q.x, q.y - 5); ctx.lineTo(q.x, q.y + 5); ctx.stroke(); }
         if (cal.length === 2) { ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(cal[0].x, cal[0].y); ctx.lineTo(cal[1].x, cal[1].y); ctx.stroke(); ctx.setLineDash([]); ctx.font = 'bold 14px Arial'; ctx.fillText(`${(meas * 100).toFixed(2)} cm`, Math.min(cal[0].x, cal[1].x) + 6, Math.max(cal[0].y, cal[1].y) + 16); } }
-      ctx.font = '11px Arial'; ctx.fillStyle = '#7f93a6'; ctx.fillText(`${EXN} · 16 cm · ${Math.round(72 + (c.fluid ? 40 : 0))}/dk`, 22, 14);
-      if (frozen) { ctx.fillStyle = '#ff6b6b'; ctx.font = 'bold 13px Arial'; ctx.fillText('❄ DONDURULDU', W - 118, 16); } else { ctx.fillStyle = '#7f93a6'; ctx.font = '11px Arial'; ctx.fillText('CANLI', W - 48, 14); }
+      ctx.font = '11px Arial'; ctx.fillStyle = '#7f93a6'; ctx.fillText(`${EXN} · 16 cm · ${HR}/dk`, 22, 14);
+      if (pose.touch && Math.abs(last.p.x) > 0.02) { const rgt = last.p.x < 0, tx = `${rgt ? 'SAĞ' : 'SOL'} ${last.p.z < -0.13 ? 'HEMİTORAKS' : 'TARAF'}`; ctx.font = 'bold 14px Arial'; const w = ctx.measureText(tx).width; ctx.fillStyle = 'rgba(8,14,20,.75)'; ctx.fillRect(6, H - 42, w + 12, 20); ctx.fillStyle = rgt ? '#ffb347' : '#6fd3ff'; ctx.fillText(tx, 12, H - 27); }
+      if (frozen) { ctx.fillStyle = '#ff6b6b'; ctx.font = 'bold 13px Arial'; ctx.fillText('❄ DONDURULDU', W - 118, 16); ctx.fillStyle = '#ffb0b0'; ctx.font = '10px Arial'; ctx.fillText('Boşluk: çöz', W - 84, 29); } else { ctx.fillStyle = '#7f93a6'; ctx.font = '11px Arial'; ctx.fillText('CANLI', W - 48, 14); }
     }
     // üst panel: kesit illüstrasyonu üzerine prob, rozetler
     function atlasOverlay() {
@@ -427,17 +435,29 @@ export function createProcedures(G) {
       ctx.font = 'bold 11px Arial'; const t1 = 'ÖĞRETİM MODELİ', w1 = ctx.measureText(t1).width; ctx.strokeStyle = '#e8c15a'; ctx.lineWidth = 1.2; ctx.fillStyle = 'rgba(10,14,18,.75)';
       ctx.beginPath(); ctx.roundRect(8, 8, w1 + 16, 20, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e8c15a'; ctx.fillText(t1, 16, 22);
       const f = {}; for (const k in counts) f[k] = counts[k] / Math.max(1, total); const cl = classify(f);
-      const t2 = cl.length ? cl[0][1] : ({ fast: 'FAST · pencere ara', efast: 'eFAST · pencere ara', aorta: 'Aort · pencere ara', gb: 'Safra kesesi · pencere ara' })[exam]; ctx.font = 'bold 12px Arial'; const w2 = ctx.measureText(t2).width;
+      const t2 = cl.length ? cl[0][1] : ({ eko: 'EKO · kalp penceresi ara', fast: 'FAST · pencere ara', efast: 'eFAST · pencere ara', aorta: 'Aort · pencere ara', gb: 'Safra kesesi · pencere ara' })[exam]; ctx.font = 'bold 12px Arial'; const w2 = ctx.measureText(t2).width;
       ctx.fillStyle = cl.length ? '#4fc8f0' : 'rgba(79,200,240,.35)'; ctx.beginPath(); ctx.roundRect(W - w2 - 26, 8, w2 + 18, 22, 11); ctx.fill(); ctx.fillStyle = '#04121a'; ctx.fillText(t2, W - w2 - 17, 23);
       ctx.fillStyle = 'rgba(159,180,198,.6)'; ctx.font = '10px Arial'; ctx.fillText('kesit = probun düzlemi · renkler temsilidir', 8, AH - 8);
       if (reveal) { ctx.fillStyle = '#ff6b6b'; ctx.font = 'bold 11px Arial'; ctx.fillText('PATOLOJİ GÖSTERİLİYOR (−10)', W - 190, AH - 8); }
       ctx.fillStyle = '#1d2a36'; ctx.fillRect(0, AH - 1, W, 1);
       ctx.restore();
     }
+    // M-mod: orta hattan geçen tek çizginin zamanla akışı. Kayma varsa plevra altı "kum" (deniz kıyısı), pnömotoraksta yatay çizgiler (barkod)
+    const MMW = W - 16, MMH = 100, MMY = AH - 112, mmImg = ctx.createImageData(MMW, MMH); let mmX = 0, mmOn = 0;
+    for (let k = 3; k < mmImg.data.length; k += 4) mmImg.data[k] = 255;
+    function mmode() {
+      const lung = GP && GP.lungRays > GP.NR * 0.3 && last.p.z < -0.13; mmOn = lung ? Math.min(20, mmOn + 1) : Math.max(0, mmOn - 1);
+      if (!mmOn) return;
+      const col = ctx.getImageData(AX, OY + RMIN, 1, Math.round((RMAX - RMIN) * 0.42)).data, n = col.length / 4, d = mmImg.data;
+      for (let rep2 = 0; rep2 < 2; rep2++) { for (let y = 0; y < MMH; y++) { const v = col[Math.min(n - 1, Math.floor((y / MMH) * n)) * 4], q = (y * MMW + mmX) * 4; d[q] = d[q + 1] = d[q + 2] = v; } mmX = (mmX + 1) % MMW; }
+      for (let y = 0; y < MMH; y++) { const q = (y * MMW + mmX) * 4; d[q] = d[q + 1] = d[q + 2] = 0; }
+      ctx.fillStyle = '#05080b'; ctx.fillRect(4, MMY - 16, MMW + 8, MMH + 20); ctx.putImageData(mmImg, 8, MMY);
+      ctx.fillStyle = '#ffd84a'; ctx.font = 'bold 11px Arial'; ctx.fillText('M-MOD · kum = kayma var · yalnız düz çizgi (barkod) = pnömotoraks', 8, MMY - 4);
+    }
     // EKG şeridi (kalp atımıyla eş zamanlı)
     const ecgBuf = new Float32Array(W); let ecgX = 0, lastBeat = 0;
     function ecg() {
-      const y0 = AH + H, hr = 72 + (c.fluid ? 40 : 0), ph = ((t / 60) * hr / 60) % 1;
+      const y0 = AH + H, hr = HR, ph = ((t / 60) * hr / 60) % 1;
       for (let k = 0; k < 3; k++) { const q = (ph + k * 0.004) % 1; let v = 0; if (q < 0.08) v = 0.12 * Math.sin((q / 0.08) * Math.PI); else if (q > 0.16 && q < 0.18) v = -0.15; else if (q >= 0.18 && q < 0.21) v = 1; else if (q >= 0.21 && q < 0.23) v = -0.3; else if (q > 0.38 && q < 0.52) v = 0.25 * Math.sin(((q - 0.38) / 0.14) * Math.PI); ecgBuf[ecgX] = v; ecgX = (ecgX + 1) % W; }
       ctx.fillStyle = '#05080b'; ctx.fillRect(0, y0, W, ECGH); ctx.strokeStyle = '#3ddc84'; ctx.lineWidth = 1.4; ctx.beginPath();
       for (let x = 0; x < W; x++) { const v = ecgBuf[x], y = y0 + ECGH - 8 - v * 22; if (x === 0 || x === ecgX) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.stroke();
@@ -461,10 +481,11 @@ export function createProcedures(G) {
     const TASK = {
       fast: 'Probu karında <b>serbestçe</b> gezdir. FAST için dört pencereyi kendin bul ve her birinde <b>Boşluk</b> ile görüntüyü kaydet: sağ üst kadran (Morison), sol üst kadran (splenorenal), subksifoid (kalp), suprapubik (mesane). Kaburgalar gölge yapar: probu kaburga aralığına çevir. Sonra karar ver.',
       aorta: 'Epigastrden göbeğe kadar <b>transvers</b> kesitte (prob çentiği hastanın sağına) aortu izle: omurga gövdesinin önündeki yuvarlak siyah yapı. Proksimal, orta ve distal düzeyde kaydet; <b>C</b> ile kumpası açıp ön-arka çapı ölç.',
-      efast: 'Genişletilmiş FAST: dört karın penceresine ek olarak <b>iki ön göğüs</b> penceresi. Probu orta klavikular hatta, 2.–4. aralığa uzunlamasına koy: iki kaburga gölgesi arasında parlak <b>plevra çizgisi</b> görünür. Kayma (parıltı) varsa o tarafta pnömotoraks yoktur; kayma yok + yalnız A çizgileri = pnömotoraks. Her pencereyi <b>Boşluk</b> ile kaydet.',
+      efast: 'Genişletilmiş FAST: dört karın penceresine ek olarak <b>iki ön göğüs</b> penceresi. Probu orta klavikular hatta, 2.–4. aralığa uzunlamasına koy: iki kaburga gölgesi arasında parlak <b>plevra çizgisi</b> görünür. Kayma (parıltı) varsa o tarafta pnömotoraks yoktur; kayma yok + yalnız A çizgileri = pnömotoraks. Küçük pnömotoraksta probu yana kaydırırsan <b>lung point</b>u görürsün: ekranın bir yanı kayar, öbür yanı durur ve sınır nefesle yer değiştirir. Her pencereyi <b>Boşluk</b> ile kaydet.',
+      eko: 'Yatak başı <b>kalp EKO</b>: en az iki pencere bul ve <b>Boşluk</b> ile kaydet. <b>Subksifoid</b>: probu ksifoidin hemen altına koy, <b>S</b> tuşuyla yelpazeyi yaklaşık −30° başa doğru eğ. <b>Parasternal</b>: sternumun solunda 3.–4. aralık. <b>Apikal</b>: sol meme başının altı-yanı. Bak: kalp çevresinde siyah sıvı (perikardiyal efüzyon) var mı, duvarlar ne kadar güçlü kasılıyor?',
       gb: 'Sağ üst kadranda, kaburga kenarının altında safra kesesini bul (karaciğer içinde siyah armut). Uzun ekseni boyunca kaydet; duvar kalınlığını <b>C</b> kumpasla ölçebilirsin. Taş: parlak nokta + arkasında gölge.',
     }[exam];
-    const S = sidePanel(exam === 'aorta' ? 'AORT USG' : exam === 'gb' ? 'SAFRA KESESİ USG' : EXN + ' USG', `${c.age} yaş · ${c.sex} · ${c.cc}`, TASK);
+    const S = sidePanel(exam === 'eko' ? 'YATAK BAŞI EKO' : exam === 'aorta' ? 'AORT USG' : exam === 'gb' ? 'SAFRA KESESİ USG' : EXN + ' USG', `${c.age} yaş · ${c.sex} · ${c.cc}`, TASK);
     S.ctl.innerHTML = `<div style="font-size:13px;opacity:.8;margin-bottom:6px">Fare: kaydır · Tekerlek / Q-E: döndür · W-S: yelpaze · A-D: salla · Boşluk: dondur + kaydet · C: kumpas · H: anatomi (puan düşer)</div>
       <label style="font-size:13px">Dönüş <input type="range" min="-180" max="180" value="0" data-k="phi" style="width:100%"></label>
       <label style="font-size:13px">Yelpaze <input type="range" min="-70" max="70" value="0" data-k="alpha" style="width:100%"></label>
@@ -485,6 +506,9 @@ export function createProcedures(G) {
         if ((f.dalak || 0) > 0.04 && (f.solbobrek || 0) > 0.015 && (f.splenorenal || 0) > 0.0006) out.push(['luq', 'Sol üst kadran (splenorenal)', Math.min(1, (f.solbobrek / 0.05 + f.dalak / 0.15) / 2)]);
         if (((f.kalp || 0) + (f.kalpboslugu || 0)) > 0.04) out.push(['sx', last.p.z < -0.24 && Math.abs(last.p.x) > 0.02 ? 'Parasternal (kalp)' : 'Subksifoid (kalp)', Math.min(1, ((f.kalp || 0) + (f.kalpboslugu || 0)) / 0.12)]);
         if ((f.mesane || 0) > 0.03) out.push(['pel', 'Suprapubik (mesane)', Math.min(1, f.mesane / 0.1)]);
+      } else if (exam === 'eko') {
+        const hk = (f.kalp || 0) + (f.kalpboslugu || 0) + (f.perikardsivi || 0);
+        if (hk > 0.04) { const w = last.p.x > 0.055 && last.p.z > -0.29 ? ['ap', 'Apikal (kalp)'] : last.p.z < -0.235 ? ['ps', 'Parasternal (kalp)'] : ['sx', 'Subksifoid (kalp)']; out.push([w[0], w[1], Math.min(1, hk / 0.12)]); }
       } else if (exam === 'aorta') {
         const tr = Math.abs(last.m.z) < 0.45;
         if ((f.aort || 0) + (f.aortduvar || 0) > 0.003 && tr) out.push([last.p.z < -0.07 ? 'prox' : last.p.z < 0.03 ? 'mid' : 'dist', `Aort transvers · ${last.p.z < -0.07 ? 'proksimal' : last.p.z < 0.03 ? 'orta' : 'distal'}`, 1]);
@@ -516,10 +540,11 @@ export function createProcedures(G) {
       const got = {}; for (const cp of caps) for (const [k, , q] of cp.cls) got[k] = Math.max(got[k] || 0, q);
       const opts = exam === 'efast' ? [['00', 'Sıvı YOK · iki akciğerde kayma VAR'], ['10', 'Serbest sıvı VAR · iki akciğerde kayma VAR'], ['0R', 'Sıvı yok · SAĞ pnömotoraks'], ['0L', 'Sıvı yok · SOL pnömotoraks'], ['1R', 'Serbest sıvı VAR + SAĞ pnömotoraks'], ['1L', 'Serbest sıvı VAR + SOL pnömotoraks']]
         : exam === 'fast' ? [['1', 'Serbest sıvı VAR (FAST pozitif)'], ['0', 'Serbest sıvı YOK (FAST negatif)']]
+        : exam === 'eko' ? [['normal', 'Normal kasılma, perikardiyal sıvı yok'], ['tamp', 'Perikardiyal efüzyon (kalp çevresinde siyah halka) · tamponad'], ['low', 'Sol ventrikül kasılması belirgin azalmış (düşük EF)'], ['hyper', 'Hiperdinamik, küçük ve boş kalp (hipovolemi)']]
         : exam === 'aorta' ? [['1', 'Abdominal aort anevrizması (çap ≥ 3 cm) → acil damar cerrahisi'], ['0', 'Aort çapı normal']]
         : [['normal', 'Normal safra kesesi'], ['tas', 'Kolelitiazis: taş var, duvar normal'], ['kolesistit', 'Akut kolesistit: taş + kalın duvar + perikolesistik sıvı']];
       S.task.innerHTML = 'Kayıtlarına göre kararın?'; const keep = S.ctl.querySelector('.caps'); S.ctl.innerHTML = opts.map(([v, tx]) => `<button class="btn" data-v="${v}">${tx}</button>`).join(''); S.ctl.appendChild(keep);
-      S.ctl.querySelectorAll('.btn').forEach((b) => (b.onclick = () => grade(b.dataset.v, got)));
+      const LBL = Object.fromEntries(opts); S.ctl.querySelectorAll('.btn').forEach((b) => (b.onclick = () => { G.usgLast = { exam: EXN, pick: LBL[b.dataset.v] }; grade(b.dataset.v, got); }));
     }
     function grade(v, got) {
       let sc = 0; const msg = [];
@@ -535,6 +560,12 @@ export function createProcedures(G) {
         const seenF = caps.some((cp) => cp.fluidSeen.length);
         sc += ok ? 40 : 0; if (fluid && seenF) sc += 12;
         msg.unshift(ok ? (fluid ? `Doğru: FAST pozitif.${seenF ? ' Sıvıyı kayıtta gösterdin.' : ' Ama sıvıyı hiçbir kayıtta göstermedin.'} Hipotansif travma hastasında → acil laparotomi.` : 'Doğru: FAST negatif. Klinik izlem, gerekirse BT ve tekrar FAST.') : (fluid ? 'Yanlış: serbest sıvı vardı (anekoik siyah şerit), kanama atlandı.' : 'Yanlış: sıvı yoktu; siyah görünen mesane/kalp boşluğu ya da damardı.'));
+      } else if (exam === 'eko') {
+        const truth = c.fluidSites && c.fluidSites.sx ? 'tamp' : c.ef || 'normal', ok = v === truth, nW = ['sx', 'ps', 'ap'].filter((k) => got[k]).length;
+        sc += Math.min(2, nW) * 18 + (nW >= 3 ? 6 : 0); if (nW < 2) msg.push('En az iki kalp penceresi kaydedilmeli');
+        sc += ok ? 58 : 0;
+        const TX = { normal: 'normal kasılma, perikardiyal sıvı yok', tamp: 'perikardiyal efüzyon; diyastolde sağ ventrikül çöküyor → tamponad: perikardiyosentez', low: 'sol ventrikül duvarları zar zor kasılıyor → düşük EF, kardiyojenik tablo: sıvıyı kısıtla, inotrop düşün', hyper: 'küçük, hızlı ve neredeyse tamamen kapanan ventrikül → hipovolemi: sıvı ve kan, kanama odağını ara' };
+        msg.unshift(`${ok ? '✔ Doğru' : '✖ Yanlış'}: ${TX[truth]}.`);
       } else if (exam === 'aorta') {
         const aaa = !!c.aaa, ok = (v === '1') === aaa, tru = aaa ? 6.2 : 2.3;
         for (const k of ['prox', 'mid', 'dist']) { if (got[k]) sc += 10; else msg.push(`${k === 'prox' ? 'proksimal' : k === 'mid' ? 'orta' : 'distal'} aort kaydedilmedi`); }
@@ -569,27 +600,34 @@ export function createProcedures(G) {
       pose.n.set((pt.x - E.c[0]) / (E.r[0] ** 2), (pt.y - E.c[1]) / (E.r[1] ** 2), (pt.z - E.c[2]) / (E.r[2] ** 2)).normalize();
       return true;
     };
-    cv.onmousemove = (e) => { const h = pickOn(P.hits, e); if (h) { pose.p.copy(h.point); wNormal(h, pose.n); } else if (!flank()) return; pose.touch = true; frozen = false; };
-    const onWheel = (e) => { e.preventDefault(); pose.phi += Math.sign(e.deltaY) * 0.12; if (pose.phi > Math.PI) pose.phi -= 2 * Math.PI; if (pose.phi < -Math.PI) pose.phi += 2 * Math.PI; frozen = false; syncSl(); };
+    // dengeli prob: fare hedef noktayı verir, prob oraya yumuşakça kayar; ön yüzde dik (tavana) tutulur, el titremesi görüntüye yansımaz
+    const tgtP = new THREE.Vector3(), tgtN = new THREE.Vector3(0, 1, 0), UP = new THREE.Vector3(0, 1, 0), sp0 = new THREE.Vector3(), sn0 = new THREE.Vector3(); let hasTgt = false;
+    const setTgt = () => { tgtP.copy(pose.p); tgtN.copy(pose.n); if (tgtN.y > 0.35) tgtN.addScaledVector(UP, 2.2).normalize(); if (!hasTgt) { sp0.copy(tgtP); sn0.copy(tgtN); } hasTgt = true; };
+    cv.onmousemove = (e) => { if (frozen) return;   // dondurulmuş görüntü: el oynasa da kayma, ölçüm yapılabilsin (Boşluk ile çöz)
+      sp0.copy(pose.p); sn0.copy(pose.n);
+      const h = pickOn(P.hits, e); if (h) { pose.p.copy(h.point); wNormal(h, pose.n); } else if (!flank()) return;
+      setTgt(); if (pose.touch) { pose.p.copy(sp0); pose.n.copy(sn0); } else { pose.p.copy(tgtP); pose.n.copy(tgtN); } pose.touch = true; frozen = false; };
+    const onWheel = (e) => { e.preventDefault(); if (frozen) return; pose.phi += Math.sign(e.deltaY) * 0.12; if (pose.phi > Math.PI) pose.phi -= 2 * Math.PI; if (pose.phi < -Math.PI) pose.phi += 2 * Math.PI; frozen = false; syncSl(); };
     cv.addEventListener('wheel', onWheel, { passive: false });
     const keys = new Set();
     const onKey = (e) => {
       if (e.repeat && (e.code === 'Space' || e.code === 'KeyC' || e.code === 'KeyH' || e.code === 'KeyL')) return;
-      if (e.code === 'Space') { e.preventDefault(); capture(); return; }
+      if (e.code === 'Space') { e.preventDefault(); if (frozen) { frozen = false; return; } capture(); return; }   // Boşluk: dondur + kaydet / tekrar basınca çöz
       if (e.code === 'KeyC') { S.ctl.querySelector('[data-a=cal]') && S.ctl.querySelector('[data-a=cal]').click(); return; }
       if (e.code === 'KeyH') { setAnat(!anat.visible); return; }
       if (e.code === 'KeyL') { if (S.ctl.querySelector('[data-a=lab]')) togLab(); return; }
-      if (['KeyQ', 'KeyE', 'KeyW', 'KeyS', 'KeyA', 'KeyD'].includes(e.code)) { keys.add(e.code); frozen = false; }
+      if (!frozen && ['KeyQ', 'KeyE', 'KeyW', 'KeyS', 'KeyA', 'KeyD'].includes(e.code)) keys.add(e.code);
     };
     const onUp = (e) => keys.delete(e.code);
     addEventListener('keydown', onKey); addEventListener('keyup', onUp);
     const cleanup = () => { removeEventListener('keydown', onKey); removeEventListener('keyup', onUp); cv.removeEventListener('wheel', onWheel); us.onclick = null; us.style.pointerEvents = ''; us.classList.remove('big', 'gpu'); usl.classList.remove('big', 'gpu'); setAnat(false); mapCv.remove(); if (GP) GP.dispose(); };
     cleanupFn = cleanup;
-    window.__procDbg = { GP, cam, scene, pose, place(x, z) { scene.updateMatrixWorld(); ray.set(new THREE.Vector3(x, 1, z), new THREE.Vector3(0, -1, 0)); const h = ray.intersectObjects(P.hits, false)[0]; if (!h) return false; pose.p.copy(h.point); wNormal(h, pose.n); pose.touch = true; return true; }, get counts() { return counts; }, get total() { return total; }, capture, get caps() { return caps; }, render, frame };
+    window.__procDbg = { GP, cam, scene, pose, place(x, z) { scene.updateMatrixWorld(); ray.set(new THREE.Vector3(x, 1, z), new THREE.Vector3(0, -1, 0)); const h = ray.intersectObjects(P.hits, false)[0]; if (!h) return false; pose.p.copy(h.point); wNormal(h, pose.n); pose.touch = true; setTgt(); pose.p.copy(tgtP); pose.n.copy(tgtN); return true; }, get counts() { return counts; }, get total() { return total; }, capture, get caps() { return caps; }, render, frame };
     cur = { tick() {
       t++;
       const k = 0.03; if (keys.has('KeyQ')) pose.phi -= k; if (keys.has('KeyE')) pose.phi += k; if (keys.has('KeyW')) pose.alpha = Math.min(1.22, pose.alpha + k); if (keys.has('KeyS')) pose.alpha = Math.max(-1.22, pose.alpha - k);
       if (keys.has('KeyA')) pose.beta = Math.max(-0.6, pose.beta - k); if (keys.has('KeyD')) pose.beta = Math.min(0.6, pose.beta + k); if (keys.size) syncSl();
+      if (hasTgt && !frozen) { const dp = pose.p.distanceTo(tgtP); if (dp > 0.0004) pose.p.lerp(tgtP, dp > 0.05 ? 0.5 : 0.22); else pose.p.copy(tgtP); pose.n.lerp(tgtN, 0.18).normalize(); }
       frame();
       if (!frozen && ++frameN % 3 === 0) { render(); const f = dominant().filter((k2) => NICE[k2]).slice(0, 2).map((k2) => NICE[k2]); usl.textContent = pose.touch ? `DÖNÜŞ ${Math.round((pose.phi * 180) / Math.PI)}° · YELPAZE ${Math.round((pose.alpha * 180) / Math.PI)}°` : 'PROBU HASTAYA DEĞDİR'; }
     } };
@@ -1081,21 +1119,41 @@ export function createProcedures(G) {
   const PROC_OF = { x35: 'aorta', x34: 'gb', x29: 'gb', y9: 'usg', y41: 'usg', x28: 'appy',
     'HİKÂYE · TOLGA': 'efast', 'HİKÂYE · E-5 KAZASI': 'efast', gsw2: 'needle' };
   function kindFor(c) { return (c && (c.proc || PROC_OF[c.id])) || null; }
-  const NAMES = { efast: 'eFAST USG (karın + akciğer)', intub: 'Entübasyon (RSI)', aorta: 'Aort USG (serbest prob)', gb: 'Safra kesesi USG (serbest prob)', usg: 'FAST USG (serbest prob)', tube: 'Göğüs tüpü takma', appy: 'Laparoskopik apendektomi', suture: 'Yara dikişi', needle: 'İğne dekompresyonu → göğüs tüpü', lp: 'Lomber ponksiyon', cvc: 'Santral venöz kateter (USG eşliğinde)', hd: 'Diyaliz kateteri + CVVHD bağlantısı' };
+  const NAMES = { eko: 'Yatak başı kalp EKO', efast: 'eFAST USG (karın + akciğer)', intub: 'Entübasyon (RSI)', aorta: 'Aort USG (serbest prob)', gb: 'Safra kesesi USG (serbest prob)', usg: 'FAST USG (serbest prob)', tube: 'Göğüs tüpü takma', appy: 'Laparoskopik apendektomi', suture: 'Yara dikişi', needle: 'İğne dekompresyonu → göğüs tüpü', lp: 'Lomber ponksiyon', cvc: 'Santral venöz kateter (USG eşliğinde)', hd: 'Diyaliz kateteri + CVVHD bağlantısı' };
+  // hasta gelir gelmez yapılacak yatak başı USG türü (yoksa null)
+  const USGK = { efast: 1, usg: 1, aorta: 1, gb: 1, eko: 1 };
+  const USG_OF = { n_pnx: 'efast', x_aort_dis: null, ab_rakı: null, x_intub_kafa: null, k4: 'eko' };
+  function usgFor(c) {
+    if (!c) return null; if (c.usg) return c.usg; const k = kindFor(c); if (USGK[k]) return k; if (USG_OF[c.id] !== undefined) return USG_OF[c.id];
+    const T = [c.cc, c.story, ...(c.steps || []).map((s) => s.o[s.c])].join(' ').toLocaleLowerCase('tr-TR');
+    if (/pnömotoraks|plevral çizgi/.test(T) && !/pnömotoraks[^.]{0,40}yok/.test(T)) return 'efast';
+    if (/tamponad|perikardiyal (sıvı|efüzyon)|kardiyojenik şok|akut kalp yetmezliği|akciğer ödemi|düşük ef\b/.test(T)) return 'eko';
+    if (/abdominal aort anevriz|\baaa\b/.test(T)) return 'aorta';
+    if (/kolesistit|kolelitiazis|safra taşı/.test(T)) return 'gb';
+    if (/travma|kaza|çarp|düşme|bıçak|darp|kemer/.test(T) && /hipotansi|şok|serbest sıvı|dalak|laserasyon|fast/.test(T)) return 'efast';
+    if (/ektopik/.test(T)) return 'usg';
+    return null;
+  }
   return {
-    kindFor, NAMES,
+    kindFor, NAMES, usgFor, USGK,
     // c: vaka; dönen söz {score, ok}
     run(kind, c) {
       return new Promise((res) => {
         resolveFn = res; const cc = { age: c.age || 40, sex: c.sex || '', cc: c.cc || '', fluid: c.fluid != null ? !!c.fluid : /serbest sıvı|dalak|laserasyon|ektopik|hipotansi|şok/i.test(JSON.stringify(c)) };
         const tx = JSON.stringify(c).toLocaleLowerCase('tr-TR'); cc.raw = c; cc.tx = tx; cc.side = c.side != null ? c.side : /\bsol\b/.test(tx) && !/\bsağ\b/.test(tx) ? -1 : 1;
         cc.csf = c.csf || (/menenjit|pürülan/.test(tx) ? 'bulanik' : /subaraknoid|ksantokromi/.test(tx) ? 'kanli' : 'berrak');
-        if (kind === 'aorta' || kind === 'gb' || kind === 'efast') { cc.exam = kind; kind = 'usg'; }
-        cc.ptx = c.ptx != null ? c.ptx : /pnömotoraks|pnomotoraks/.test(tx) ? (cc.side > 0 ? -1 : 1) : 0;   // USG koordinatı: x<0 hastanın sağı
+        if (kind === 'aorta' || kind === 'gb' || kind === 'efast' || kind === 'eko') { cc.exam = kind; kind = 'usg'; }
+        // bulgu metni: yanlış şıklar karışmasın diye öykü + doğru cevaplar
+        const tc = (c.steps || []).length ? [c.cc, c.story, ...(c.steps || []).map((s) => s.o[s.c] + ' ' + (s.f || ''))].join(' ').toLocaleLowerCase('tr-TR') : tx;
+        if (c.fluid == null) cc.fluid = /serbest sıvı|dalak|laserasyon|ektopik|hemoperiton|fast pozitif|hemorajik şok/.test(tc) && !/fast negatif|serbest sıvı yok|sıvı saptanmadı/.test(tc);
+        cc.ptx = c.ptx != null ? c.ptx : /pnömotoraks|pnomotoraks|plevral çizgi/.test(tc) && !/pnömotoraks[^.]{0,40}yok/.test(tc) ? (cc.side > 0 ? -1 : 1) : 0;   // USG koordinatı: x<0 hastanın sağı
+        cc.lp = c.lp != null ? c.lp : cc.ptx && /küçük|kısmi|2 cm|apikal|apekste/.test(tc) ? 0.105 : 0;   // küçük pnömotoraks: lung point orta-ön aksiller hatta
         cc.bline = c.bline != null ? !!c.bline : /akciğer ödemi|pulmoner ödem|kalp yetmezliği/.test(tx);
         if (cc.fluid) cc.fluidSites = c.fluidSites || { ruq: 1, pel: 1, luq: R() < 0.5 ? 1 : 0 };
-        if (/tamponad|perikardiyal sıvı|perikard efüzyon/.test(tx)) { cc.fluidSites = { ...(cc.fluidSites || {}), sx: 1 }; cc.fluid = true; }
+        if (/tamponad|perikardiyal sıvı|perikardiyal efüzyon|perikard efüzyon/.test(tc)) { cc.fluidSites = { ...(cc.fluidSites || {}), sx: 1 }; cc.fluid = true; }
         cc.aaa = c.aaa != null ? !!c.aaa : /anevriz|\baaa\b|rüptür/.test(tx);
+        cc.ef = c.ef || (/kardiyojenik şok|kalp yetmezliği|düşük ef|ejeksiyon fraksiyonu|dilate kardiyomiyopati|miyokardit/.test(tc) ? 'low' : /hemorajik şok|hipovolemi/.test(tc) ? 'hyper' : 'normal');
+        cc.efK = cc.ef === 'low' ? 0.22 : cc.ef === 'hyper' ? 1.9 : 1; const hr0 = +((c.vit || [])[0]) || 0; cc.hrK = hr0 ? Math.max(0.5, Math.min(2.2, hr0 / 72)) : cc.ef === 'hyper' ? 1.6 : 1;
         cc.gb = c.gb || (/kolesistit/.test(tx) ? 'kolesistit' : /kolelitiazis|safra taşı|biliyer kolik/.test(tx) ? 'tas' : 'normal');
         cc.raw = c; cc.tx = tx;
         ({ usg, tube, appy, suture, needle, lp, intub, cvc, hd })[kind](cc);

@@ -47,8 +47,8 @@
   "f": "sedat_438baa0c.mp3",
   "who": "sedat"
  },
- "Borcun da doktor değil.": {
-  "f": "sedat_3159fe9d.mp3",
+ "Faizin nöbet tutmuyor doktor; o yirmi dört saat çalışıyor, mesai de yazmıyor.": {
+  "f": "sedat_f444978d.mp3",
   "who": "sedat"
  },
  "Ne yaptın doktor?! Ölüden borç tahsil edilmez!": {
@@ -349,6 +349,10 @@
  },
  "Söyleyeceğim Serkan. Söz.": {
   "f": "deniz_11266d71.mp3",
+  "who": "deniz"
+ },
+ "Güvenli üçgen… Beşinci aralık… Aferin size. Sizi iyi yetiştirmişim.": {
+  "f": "deniz_2d61d81d.mp3",
   "who": "deniz"
  },
  "Neden Tunç? Neden hepsi?": {
@@ -782,5 +786,21 @@
  "Orası bizim işimiz doktor.": {
   "f": "kartalci_4b329c18.mp3",
   "who": "kartalci"
+ },
+ "Hocam? Hocam, beni duyuyor musunuz? Berk, gözlerini açtı!": {
+  "f": "dilara_864952f3.mp3",
+  "who": "dilara"
+ },
+ "Tebrikler doktor, hayattasın. Eğittiğin asistanların seni kurtardı.": {
+  "f": "dilara_7491b37d.mp3",
+  "who": "dilara"
+ },
+ "Kurşun sol göğsünüzden girmiş hocam, hemotoraks. Tüpü güvenli üçgenden Dilara taktı, ben iki ünite kan verdim. Tansiyonunuz toparladı.": {
+  "f": "berk_fb3310ba.mp3",
+  "who": "berk"
+ },
+ "Siz dinlenin hocam. Bu gece acil bizde.": {
+  "f": "berk_be9b13fb.mp3",
+  "who": "berk"
  }
 }

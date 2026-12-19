@@ -23,6 +23,8 @@ const WHO = {
   kurye: { name: 'KURYE', role: 'Kartal\'ın adamı', c: '#c9a86a' },
   polis: { name: 'POLİS MEMURU', role: 'Pendik Asayiş', c: '#6aa8ff' },
   kartalci: { name: 'KARTAL\'IN ADAMI', role: 'Kaynarca', c: '#ff6a55' },
+  dilara: { name: 'ASİSTAN DİLARA', role: 'Acil Tıp · 1. yıl', c: '#7fe0ff' },
+  berk: { name: 'ASİSTAN BERK', role: 'Acil Tıp · 1. yıl', c: '#7fe0ff' },
 };
 import { CREW } from './crew.js';
 for (const [k, v] of Object.entries(CREW)) WHO[k] = { name: v.name, role: v.role, c: v.c };
@@ -610,7 +612,7 @@ export function createStory(G) {
   }
 
   function* ch3() {
-    yield* say([['sedat', 'Bakkal Nuri üç aydır ödemiyor. Mavi arabasıyla Tevfik İleri\'de dolaşıyor. Durdur, parayı al.'], ['deniz', 'Ben doktorum Sedat, tahsildar değil!'], ['sedat', 'Borcun da doktor değil.']]);
+    yield* say([['sedat', 'Bakkal Nuri üç aydır ödemiyor. Mavi arabasıyla Tevfik İleri\'de dolaşıyor. Durdur, parayı al.'], ['deniz', 'Ben doktorum Sedat, tahsildar değil!'], ['sedat', 'Faizin nöbet tutmuyor doktor; o yirmi dört saat çalışıyor, mesai de yazmıyor.']]);
     const sp = A().randomRoad(80, 140);
     const car = G.spawnVehicle('car', sp.x, sp.z, Math.random() * 6.28, { paint: 0x2050c0, mode: 'flee' });
     car.driver = 'npc'; car.mode = 'flee'; car.fleeTarget = A().randomRoad(200, 380); car.hp = 140;
@@ -1125,6 +1127,86 @@ export function createStory(G) {
   /* ---------- K6: final — iki kişi kaldı ---------- */
   // SON MERMİ: sinema bantları, ağır çekim; 1) yerdeki Tunç'un eline yakın plan 2) namlu ateşi 3) kurşunun arkasından takip
   // 4) Deniz'in göğsüne isabet, yan plan, sendeleme 5) karartma. Zaman gerçek saatle ilerler (ağır çekim oyun zamanını yavaşlatır)
+
+  // FİNAL: vurulduktan sonra Marvard Acil resüsitasyon sedyesinde POV uyanış. Göğüste tüp, başında iki asistan.
+  function* wakeUp() {
+    const I = G.interior, b = I && I.beds && I.beds[0]; if (!b) return;
+    const V = THREE.Vector3, P0 = P(), pr = b.patient.root, wasVis = pr.visible;
+    pr.visible = true; pr.updateMatrixWorld(true);
+    const head = pr.localToWorld(new V(0, 1.62, 0.05)), feet = pr.localToWorld(new V(0, 0.1, 0.05));
+    const chest = pr.localToWorld(new V(0.16, 1.22, 0.13)), axis = feet.clone().sub(head).setY(0).normalize(), side = new V(-axis.z, 0, axis.x);
+    pr.visible = false;
+    // oyuncu hastaneye; kendi gövdesi gizli (gözünden bakıyoruz)
+    if (P0.vehicle) P0.exitVehicle(true);
+    P0.pos.copy(b.world); P0.vel && P0.vel.set(0, 0, 0); P0.hp = 100; P0.root.visible = false; G.wanted = 0;
+    const sgn = Math.sign(chest.clone().sub(head).dot(side)) || 1;   // tüp göğsün vurulan yanından dışarı çıkar
+    // göğüs tüpü + gazlı bez + su altı drenaj kabı
+    const grp = new THREE.Group();
+    const path = new THREE.CatmullRomCurve3([chest.clone(), chest.clone().addScaledVector(side, sgn * 0.22).add(new V(0, 0.03, 0)), chest.clone().addScaledVector(side, sgn * 0.5).setY(chest.y - 0.12), chest.clone().addScaledVector(side, sgn * 0.62).addScaledVector(axis, 0.25).setY(0.45), chest.clone().addScaledVector(side, sgn * 0.7).addScaledVector(axis, 0.3).setY(0.3)]);
+    grp.add(new THREE.Mesh(new THREE.TubeGeometry(path, 40, 0.011, 8), new THREE.MeshStandardMaterial({ color: 0xe8f0f0, transparent: true, opacity: 0.85, roughness: 0.2 })));
+    const tip = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path.getPoints(40).slice(0, 12)), 12, 0.0115, 8), new THREE.MeshStandardMaterial({ color: 0x8a0d12, roughness: 0.4 }));
+    grp.add(tip);   // tüpün ilk kısmında kan
+    const gauze = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.004, 0.09), new THREE.MeshStandardMaterial({ color: 0xe9e6dc, roughness: 1 })); gauze.position.copy(chest).add(new V(0, -0.01, 0)); gauze.rotation.y = Math.atan2(axis.x, axis.z); grp.add(gauze);
+    const spot = new THREE.Mesh(new THREE.CircleGeometry(0.016, 12), new THREE.MeshStandardMaterial({ color: 0x7a1414, roughness: 0.6 })); spot.rotation.x = -Math.PI / 2; spot.position.copy(chest).add(new V(0, -0.007, 0)); grp.add(spot);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.3, 0.12), new THREE.MeshStandardMaterial({ color: 0xdfe9ee, transparent: true, opacity: 0.55, roughness: 0.1 }));
+    box.position.copy(chest).addScaledVector(side, sgn * 0.72).addScaledVector(axis, 0.3).setY(0.15); box.rotation.y = Math.atan2(axis.x, axis.z); grp.add(box);
+    const blood = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.09, 0.1), new THREE.MeshStandardMaterial({ color: 0x7a0c10 })); blood.position.copy(box.position).add(new V(0, -0.1, 0)); blood.rotation.y = box.rotation.y; grp.add(blood);
+    G.scene.add(grp);
+    // iki asistan: yatak ayak ucunda, sana bakıyor
+    const J = G.juniors && G.juniors._idle; if (J) for (const w of Object.values(J)) w.busy = true;
+    const mk = (k, f, off) => {
+      const h = humanModel(G.assets && G.assets['jr_' + k] ? 'jr_' + k : f ? 'ped_f' : 'ped_m', { skin: f ? 0xe8c0a0 : 0xd8a882, shirt: 0x1d2f55, pants: 0x1d2f55, shoes: 0xf2f2f2, hair: 0x241810 });
+      const at = feet.clone().addScaledVector(axis, -0.15).addScaledVector(side, off); at.y = 0;
+      h.root.position.copy(at); h.root.rotation.y = Math.atan2(head.x - at.x, head.z - at.z); G.scene.add(h.root); h.play && h.play('Idle', 0); return h;
+    };
+    const dil = mk('dilara', true, 0.62), brk = mk('berk', false, -0.62);
+    // POV: başının olduğu yerden, hafif yukarıdan ayak ucuna doğru; nefesle hafif oynar
+    const eye = head.clone().add(new V(0, 0.2, 0)).addScaledVector(axis, 0.1);
+    let look = feet.clone().setY(0.9), lookT = feet.clone().setY(1.55), tilt = 0;
+    const T0 = performance.now(), sec = () => (performance.now() - T0) / 1000;
+    G.cine = true;
+    G.cineCam = (camera) => {
+      const t = sec(), br = Math.sin(t * 1.6) * 0.012;
+      camera.position.set(eye.x, eye.y + br, eye.z); look.lerp(lookT, 0.02);
+      camera.up.set(Math.sin(tilt) * side.x, Math.cos(tilt), Math.sin(tilt) * side.z); camera.lookAt(look); camera.up.set(0, 1, 0);
+      camera.fov += (55 - camera.fov) * 0.1; camera.updateProjectionMatrix();
+    };
+    const hudEls = [...document.querySelectorAll('#hud, #minimap, .hud, #shiftBar, #spNazar')]; hudEls.forEach((e) => (e.style.visibility = 'hidden'));
+    const lid = document.createElement('div');   // göz kapakları: kırpışarak açılır
+    lid.style.cssText = 'position:fixed;inset:0;z-index:58;pointer-events:none;background:radial-gradient(ellipse 70% 42% at 50% 50%, transparent 55%, #000 100%)';
+    lid.innerHTML = '<div style="position:absolute;left:0;right:0;top:0;height:50%;background:#000"></div><div style="position:absolute;left:0;right:0;bottom:0;height:50%;background:#000"></div>';
+    document.body.appendChild(lid); const [up, dn] = lid.children;
+    const cv = G.renderer.domElement; cv.style.transition = 'none'; cv.style.filter = 'blur(10px) brightness(0.6) saturate(0.5)';
+    let ended = false;
+    const end = () => { if (ended) return; ended = true; G.cine = false; G.cineCam = null; lid.remove(); cv.style.filter = ''; hudEls.forEach((e) => (e.style.visibility = '')); grp.removeFromParent(); dil.root.removeFromParent(); brk.root.removeFromParent(); pr.visible = wasVis; P0.root.visible = true; if (J) for (const w of Object.values(J)) w.busy = false; };
+    { const a = G.missions.active && A(); a && a.cleanup && a.cleanup.push(end); }
+    const lids = (o) => { up.style.height = dn.style.height = (50 * (1 - o)) + '%'; };
+    let beepT = 0;
+    const tick = function* (dur, fn) { const t1 = sec() + dur; while (sec() < t1) { const dt = 1 / 60; dil.update && dil.update(dt); brk.update && brk.update(dt); if ((beepT -= dt) <= 0) { beepT = 0.82; G.audio.beep && G.audio.beep(1050, 0.06, 0.035); } fn && fn(1 - (t1 - sec()) / dur); yield; } };
+    // 1) karanlık, yalnız monitör sesi
+    yield* tick(2.2);
+    // 2) iki kırpışma, sonra açılış; bulanıklık yavaşça kaybolur
+    yield* tick(0.5, (k) => lids(k * 0.35)); yield* tick(0.35, (k) => lids(0.35 * (1 - k)));
+    yield* tick(0.7, (k) => lids(k * 0.6)); yield* tick(0.3, (k) => lids(0.6 * (1 - k * 0.7)));
+    cv.style.transition = 'filter 4s'; cv.style.filter = 'blur(1.5px) brightness(0.9) saturate(0.85)';
+    yield* tick(1.4, (k) => { lids(0.18 + k * 0.82); tilt = 0.06 * (1 - k); });
+    lid.style.background = 'radial-gradient(ellipse 80% 60% at 50% 50%, transparent 60%, rgba(0,0,0,.75) 100%)';
+    yield* say([['deniz', '(Işık… Bip sesleri… Göğsümde bir ağırlık var… Tüp mü bu?)'], ['dilara', 'Hocam? Hocam, beni duyuyor musunuz? Berk, gözlerini açtı!']], null, true);
+    // 3) bakış göğse iner: tüp ve drenaj
+    lookT = chest.clone().addScaledVector(side, sgn * 0.42).addScaledVector(axis, 0.3).setY(0.55);
+    yield* tick(2.6);
+    yield* say([['berk', 'Kurşun sol göğsünüzden girmiş hocam, hemotoraks. Tüpü güvenli üçgenden Dilara taktı, ben iki ünite kan verdim. Tansiyonunuz toparladı.']], null, true);
+    lookT = feet.clone().setY(1.55);
+    cv.style.filter = '';
+    yield* tick(1.4);
+    yield* say([['dilara', 'Tebrikler doktor, hayattasın. Eğittiğin asistanların seni kurtardı.'], ['deniz', 'Güvenli üçgen… Beşinci aralık… Aferin size. Sizi iyi yetiştirmişim.'], ['berk', 'Siz dinlenin hocam. Bu gece acil bizde.']], null, true);
+    yield* tick(1.6);
+    // 4) gözler kapanır: bölüm sonu
+    yield* tick(1.6, (k) => lids(1 - k));
+    end(); G.cine = true;   // kararmış ekranda kartı bekle
+    cv.style.transition = 'none'; cv.style.filter = 'brightness(0)';
+  }
+  G._wakeUp = wakeUp;   // test: final uyanış sahnesi
   function* lastBullet(t) {
     const V = THREE.Vector3, P0 = P(), tp = t ? t.pos.clone() : ppos().clone().add(new V(2, 0, 0));
     const bars = document.createElement('div');
@@ -1245,12 +1327,17 @@ export function createStory(G) {
     if (t && !t.dead) { t.minHp = null; t.hp = 1; t.kill(false, false, null); }
     G.noDie = false; if (t) t.ctrl = null; G.policeCalm = false;
     S.ended = 'KİRLİ KAN'; S.debt = 0; save(); showDebt();
-    // kapanış: siyah ekran ve mesaj
+    // karar: yere yığılırsın, karanlık… Marvard Acil'de sedyede uyanırsın
+    G.renderer.domElement.style.transition = 'filter 1.2s'; G.renderer.domElement.style.filter = 'brightness(0)';
+    yield* waitS(1.6);
+    yield* wakeUp();
+    G.cine = false;
+    // kapanış: bölüm sonu kartı
     const fin = document.createElement('div');
     fin.style.cssText = 'position:fixed;inset:0;z-index:80;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.88)),url(game/img/past/ev_kirlikan.webp) center/cover #000;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity 2.5s;color:#e8e6dc;font:500 24px/1.7 Georgia,serif;text-align:center;padding:0 12%';
     fin.innerHTML = '<div style="font:900 46px Rajdhani,Arial,sans-serif;letter-spacing:.3em;color:#b3121f;margin-bottom:28px">KİRLİ KAN</div>' +
-      '<div>Kartal, Ozan, Burak, Mert, Serkan, Tunç.<br>Ve Dr. Deniz.</div><div style="margin-top:26px;color:#ffd84a">Bu hayata bulaşan herkes, er ya da geç, bir şekilde bedelini canıyla öder.</div>' +
-      '<div style="margin-top:40px;font:600 14px Rajdhani,sans-serif;letter-spacing:.3em;color:#7d8794">HİKÂYE BİTTİ · Enter</div>';
+      '<div>Kartal, Ozan, Burak, Mert, Serkan, Tunç.</div><div style="margin-top:14px">Dr. Deniz hayatta kalan tek kişi oldu. Onu yetiştirdiği asistanlar kurtardı.</div><div style="margin-top:26px;color:#ffd84a">Bu hayata bulaşan herkes, er ya da geç, bir şekilde bedelini öder.</div>' +
+      '<div style="margin-top:40px;font:600 14px Rajdhani,sans-serif;letter-spacing:.3em;color:#7d8794">BÖLÜM SONU · Enter</div>';
     fin.id = 'kirliFin'; document.body.appendChild(fin); requestAnimationFrame(() => (fin.style.opacity = '1'));
     // bitiş ekranı: kendi zamanlayıcısıyla kapanır (modal'dayken görev döngüsü ilerlemez)
     G.modal = true; let finDone = false;
@@ -1266,10 +1353,19 @@ export function createStory(G) {
     G.renderer.domElement.style.transition = 'filter 0.6s'; G.renderer.domElement.style.filter = 'brightness(0)';
     A().silentEnd = true; A().finish(true, 0, '');
     G.later(1.2, () => {
-      if (G.respawnHospital) G.respawnHospital('Marvard Acil yoğun bakım. Kurşun göğsünden geçmiş; seni kendi asistanların kurtardı.');
-      P().h && P().h.play && P().h.play('Idle', 0.2);
-      G.renderer.domElement.style.transition = 'filter 2.5s'; G.renderer.domElement.style.filter = '';
-      G.later(1.6, () => G.hud.big('HİKÂYE TAMAMLANDI', 'KİRLİ KAN · Marvard Acil\'de gözlerini açtın. Hayatta kalan tek kişi sensin.', 'good', 6));
+      const money = G.money;
+      if (G.respawnHospital) G.respawnHospital('Marvard Acil. On yıl geçti; göğsündeki tüp izi hâlâ duruyor.');
+      G.money = money;   // hikâye sonu: ceza yok
+      P().root.visible = true; P().h && P().h.play && P().h.play('Idle', 0.2);
+      // 10 YIL SONRA: karakterlerin akıbeti, sonra Marvard Acil'de nöbet sürer (görevler bitti, hasta karşılama serbest)
+      const after = () => {
+        G.renderer.domElement.style.transition = 'filter 2.5s'; G.renderer.domElement.style.filter = '';
+        G.later(1.4, () => G.hud.big('10 YIL SONRA · MARVARD ACİL', 'Hikâye tamamlandı. Görevler bitti; nöbetin sürüyor. Bekleyen hastalar var.', 'good', 7));
+      };
+      if (G.epilog && !G.epilog.on) {
+        G.epilog.show(); G.renderer.domElement.style.filter = '';
+        const wt = () => (G.epilog.on ? G.later(0.5, wt) : after()); G.later(0.5, wt);
+      } else after();
     });
   }
 

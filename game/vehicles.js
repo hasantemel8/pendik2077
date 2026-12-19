@@ -368,7 +368,7 @@ export class Vehicle {
       check(v.pos, v.spec.wid / 2, still, vd > 0.5);
     }
     const pl = G.player; if (pl.vehicle) check(pl.vehicle.pos, pl.vehicle.spec.wid / 2, pl.vehicle.speed < 0.6); else if (W.onRoad(pl.pos.x, pl.pos.z)) check(pl.pos, 0.35, false);
-    for (const p of G.peds) if (!p.dead && p.onRoad) { const ox = p.pos.x - this.pos.x, oz = p.pos.z - this.pos.z, fd = ox * dx + oz * dz; if (fd < 14) check(p.pos, 0.3, false); }
+    for (const p of G.peds) { if (p.dead) continue; const ox = p.pos.x - this.pos.x, oz = p.pos.z - this.pos.z; if (ox * ox + oz * oz > 260) continue; const fd = ox * dx + oz * dz; if (fd < 14 && fd > -2 && p.onRoad) check(p.pos, 0.3, false); }   // önce ucuz mesafe, sonra pahalı yol testi
     a.stopT = this.speed < 0.5 && block < 20 ? (a.stopT || 0) + dt : 0;
     // kilitlenme: 7+ sn araç arkasında (ışık değil) beklerse 2.5 sn boyunca sürücülü araçlardan geçer
     if (a.stopT > 7 + a.uid * 3 && !staticBlock) { a.ghostT = 2.5; a.stopT = 0; }

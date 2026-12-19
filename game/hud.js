@@ -136,6 +136,12 @@ export function createHUD(G) {
     g.save(); g.translate(W(pp.x), W(pp.z)); g.rotate(-py + Math.PI); g.scale(k, k);
     g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(0, -9); g.lineTo(6, 7); g.lineTo(0, 3); g.lineTo(-6, 7); g.closePath(); g.fill(); g.restore();
     g.restore();
+    // ACİL simgesi: her zaman mini haritada; uzaktaysa kenara yapışır ve yönü gösterir
+    { const ad = G.world && G.world.H && G.world.H.acilDoor;
+      if (!big && ad) { const dx = ad.x - cx, dz = ad.z - cz, a = Math.atan2(dz, dx) - rot, rr = Math.min(size / 2 - 20, Math.hypot(dx, dz) * MS * scale), x = size / 2 + Math.cos(a) * rr, y = size / 2 + Math.sin(a) * rr, far = rr >= size / 2 - 20;
+        g.save(); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x - 10, y - 10, 20, 20, 5); g.fill(); g.fillStyle = '#e30a17'; g.beginPath(); g.roundRect(x - 8.5, y - 8.5, 17, 17, 4); g.fill();
+        g.fillStyle = '#fff'; g.fillRect(x - 2, y - 6, 4, 12); g.fillRect(x - 6, y - 2, 12, 4);
+        g.font = 'bold 10px Rajdhani, Arial, sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.8)'; const lb = far ? `ACİL ${Math.round(Math.hypot(dx, dz))} m` : 'ACİL'; const lx = far ? x - Math.cos(a) * 30 : x, ly = far ? y - Math.sin(a) * 22 + 4 : y + 21; g.strokeText(lb, lx, ly); g.fillStyle = '#ff6b6b'; g.fillText(lb, lx, ly); g.textAlign = 'left'; g.restore(); } }
     // hedef yön oku (mini harita dışındaysa)
     if (!big && G.target) {
       const dx = G.target.x - cx, dz = G.target.z - cz, d = Math.hypot(dx, dz);

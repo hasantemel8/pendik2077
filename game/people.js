@@ -91,7 +91,7 @@ export class Ped {
       if (this.block && this.state === 'walk') this.snapToBlock();
     }
   }
-  get onRoad() { return this.G.world.onRoad(this.pos.x, this.pos.z); }
+  get onRoad() { const G = this.G; if (this._orT !== G.t) { this._orT = G.t; this._or = G.world.onRoad(this.pos.x, this.pos.z); } return this._or; }   // kare başına bir kez
   // araç gövdesi (dönmüş dikdörtgen) içine girmesin; içindeyse en kısa yoldan dışarı it ve aracı dolanmaya çalış
   collideVehicles() {
     for (const v of this.G.vehicles) {
@@ -140,6 +140,7 @@ export class Ped {
         this.thrown = null; this.root.rotation.set(0, this.yaw, 0); this.root.position.set(this.pos.x, 0, this.pos.z);
         const P = G.player;
         if (T.fighter && G.street && !P.vehicle) { G.street.fight(this, P); G.street.say(this, 'fightP', true); }
+        else if (this.cop) { this.state = 'chase'; if (G.street) G.street.say(this, 'cop', true); }   // polis kalkınca öfkeyle üstüne gelir
         else if (T.scared && G.street && P.gunOut && this.pos.distanceTo(P.pos) < 6 && Math.random() < 0.35) G.street.surrender(this);
         else { this.state = 'flee'; this.fear = 10; if (G.street) G.street.say(this, 'scared', true); }
         return;
@@ -210,13 +211,13 @@ export class Ped {
       if (part.startsWith('leg') || heavy > 1.5) this.buckleT = part.startsWith('leg') ? 0.75 + Math.random() * 0.5 : 0.45;
       this.startFlinch();
     }
-    if (this.hp <= 0) this.kill(false, byPlayer, dir);
+    if (this.hp <= 0) { if (byPlayer && this.cop && this.unit && this.G.copDriverOut) this.G.copDriverOut(this.unit); this.kill(false, byPlayer, dir); }
     else {
       this.G.audio.hurt(this.pos, 0.5); this.stun = Math.max(this.stun, weaponId === 'fist' ? 0.25 : 0.4);
       if (this.cop) this.state = 'chase';
       else if (this.G.street) this.G.street.hurtBy(this, attacker, byPlayer, weaponId);
       else { this.state = 'flee'; this.fear = 8; }
-      if (byPlayer && !this.cop && this.G.copsNear(this.pos, 35)) this.G.crime(1, 'saldırı'); if (byPlayer && this.cop) this.G.crime(1, 'polis');
+      if (byPlayer && !this.cop && this.G.copsNear(this.pos, 35)) this.G.crime(1, 'saldırı'); if (byPlayer && this.cop) { this.G.crime(1, 'polis'); if (this.unit && this.G.copDriverOut) this.G.copDriverOut(this.unit); }
     }
   }
   // isabet tepkisi: gövde ve baş mermi yönünde savrulur, sonra toparlanır (prosedürel, animasyonun üstüne)
@@ -298,7 +299,7 @@ export class Ped {
         const d = dReal, want = Math.atan2(pp.x - this.pos.x, pp.z - this.pos.z);
         // üstüne koşma: belli mesafede dur, silahı doğrult, teslim ol çağrısı yap
         // teslim olursan (T) yürüyerek gelip kelepçeler; uzun süre uymazsan yavaşça yaklaşır
-        if (this.hold == null) this.hold = 8 + Math.random() * 3;
+        if (this.hold == null) this.hold = 4.5 + Math.random() * 2;   // agresif: daha yakına gelir
         const sur = pl.surrender && !pl.vehicle, adv = G.copAdvance && G.wanted <= 2;
         const hold = sur || adv ? 1.3 : pl.vehicle ? 1.4 : this.hold;
         const melee = !lethal && !sur && !pl.vehicle && !!G.street;
@@ -306,7 +307,7 @@ export class Ped {
           if (this.punchCd == null || Number.isNaN(this.punchCd)) this.punchCd = 0.5 + Math.random() * 0.4;
           this._brawl = true; this.target = pl; const r = G.street.brawl(this, pl, pp, d, want, dt); sp = r.sp; anim = r.anim;
         }
-        else if (d > hold + 2.5) { sp = sur || adv ? 2.2 : 5.0; anim = sur || adv ? 'Walk' : 'Run'; this.steerTo(want, dt, 6); }
+        else if (d > hold + 2.5) { sp = sur || adv ? 2.2 : 6.3; anim = sur || adv ? 'Walk' : 'Run'; this.steerTo(want, dt, 6); }
         else if (d > hold - 1.5 || sur || adv) { this.yaw += angDiff(this.yaw, want) * Math.min(1, dt * 6); if (d > hold + 0.3) { sp = 1.6; anim = 'Walk'; } else anim = pl.vehicle || sur || !lethal ? 'Idle' : 'Aim'; }
         else { this.yaw += angDiff(this.yaw, want) * Math.min(1, dt * 6); sp = -1.4; anim = 'Walk'; }   // biz yaklaşırsak geri çekil
         if (!pl.vehicle && !sur && d < 26 && G.street && (this._callT = (this._callT ?? Math.random() * 2) - dt) <= 0) { this._callT = 3.5 + Math.random() * 2.5; G.street.say(this, 'cop', true); }
@@ -316,7 +317,7 @@ export class Ped {
           if (this.fireCd <= 0 && G.lineOfSight(this.pos, pp)) {
             anim = 'Aim'; G.npcShot && G.npcShot(this.pos);
             G.street.npcFire(this, pp, 0.8 + G.wanted * 0.08);   // polis: eğitimli, yıldız arttıkça isabetli; seri 2–3 el
-            if (this.burstN <= 0) this.fireCd = 1.3 + Math.random() * 1.2;
+            if (this.burstN <= 0) this.fireCd = 0.8 + Math.random() * 0.8;
           }
         }
         }

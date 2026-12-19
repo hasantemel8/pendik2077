@@ -6,6 +6,7 @@ import { JUNIOR_DATA as D } from './junior_data.js';
 import { PRES } from './pres_data.js';
 import * as THREE from 'three';
 import { humanModel } from './assets.js';
+import { lessons } from './orders.js';
 import { speak, visit, tag, busy as consultBusy } from './consult.js';
 
 const CSS = `
@@ -36,12 +37,12 @@ function choose(opts) {
 
 export function createJuniors(G) {
   const J = D.juniors, col = (f) => ({ skin: f ? 0xf0c8a8 : 0xe0ac86, shirt: 0x3a6ea5, pants: 0x3a6ea5, shoes: 0xeeeeee, hair: f ? 0x3a2414 : 0x1a120c });   // lacivert forma
-  let next = 45, active = false, last = null, inER = 0;
+  let next = 25, active = false, last = null, inER = 0;
   const erNear = () => { const p = G.player && G.player.pos; return !!p && G.inHospital && p.x > 46 && p.x < 86 && p.z < -42 && p.z > -70; };   // kırmızı alan
   // sessizlik: kart / girişim / başka konuşma yok ve son muayeneden bu yana en az 20 sn (araya girmesin)
   let lastBusy = 0;
   const sub = () => { const e = document.getElementById('csub'); return !!e && e.style.display === 'block'; };
-  const quiet = () => performance.now() - lastBusy > 20000 && !consultBusy() && !sub() && !G.modal && !G.clinicOpen && !(G.vo && G.vo.playing) && !(G.story && G.story.flashbackOpen) && !(G.missions && G.missions.active && G.missions.active.id === 'intro');
+  const quiet = () => performance.now() - lastBusy > 9000 && !consultBusy() && !sub() && !G.modal && !G.clinicOpen && !(G.vo && G.vo.playing) && !(G.story && G.story.flashbackOpen) && !(G.missions && G.missions.active && G.missions.active.id === 'intro');
   const beds = () => (G.clinic ? G.clinic.patients.filter((p) => p.kind === 'bed' && p.obj && p.obj.visible && !(p.away > 0)) : []);
   const bedNo = (p) => { const I = G.interior; const i = I && I.beds ? I.beds.indexOf(p.bed) : -1; return i >= 0 ? i + 1 : '?'; };
   // --- acilde dolaşan asistanlar: dolu yatakların başında hasta muayene eder, arada yatak değiştirir ---
@@ -64,11 +65,11 @@ export function createJuniors(G) {
     h.post = () => {
       const e = w.ex || 0; if (e < 0.01) return;
       const ph = w.phase || 0;   // 0 dinleme · 1 palpasyon · 2 not alma
-      const lean = (ph === 2 ? 0.08 : ph === 1 ? 0.42 : 0.3) * e;
+      const lean = (ph === 2 ? 0.05 : ph === 1 ? 0.32 : 0.22) * e;
       bend(h, 'spine', RX, lean * 0.55); bend(h, 'chest', RX, lean * 0.45);
-      if (ph === 0) { bend(h, 'upperarm.R', RX, -1.0 * e); bend(h, 'forearm.R', RX, -0.7 * e); bend(h, 'upperarm.R', RZ, 0.25 * e); }
-      else if (ph === 1) { for (const [s, z] of [['R', 0.2], ['L', -0.2]]) { bend(h, 'upperarm.' + s, RX, -0.85 * e); bend(h, 'forearm.' + s, RX, -0.55 * e); bend(h, 'upperarm.' + s, RZ, z * e); } }
-      else { bend(h, 'upperarm.L', RX, -0.5 * e); bend(h, 'forearm.L', RX, -1.3 * e); bend(h, 'upperarm.R', RX, -0.4 * e); bend(h, 'forearm.R', RX, -1.2 * e); bend(h, 'head', RX, 0.35 * e); }
+      if (ph === 0) { bend(h, 'upperarm.R', RX, -0.55 * e); bend(h, 'forearm.R', RX, -0.45 * e); }   // steteskop: tek el göğse
+      else if (ph === 1) { for (const s of ['R', 'L']) { bend(h, 'upperarm.' + s, RX, -0.45 * e); bend(h, 'forearm.' + s, RX, -0.35 * e); } }   // iki el karına
+      else { bend(h, 'forearm.L', RX, -0.9 * e); bend(h, 'forearm.R', RX, -0.8 * e); bend(h, 'head', RX, 0.3 * e); }   // not: kollar yanda, önkol bükük, baş önde
     };
   }
   // yatağın üstünde küçük durum yazısı: "Yatak 4 · dinliyor"
@@ -80,36 +81,53 @@ export function createJuniors(G) {
     return s;
   }
   const ACT = ['dinliyor', 'karnını muayene ediyor', 'not alıyor'];
+  // kıdem: senden aldığı derslerle büyür (0–4 → 1. yıl, 5–11 → 2. yıl, 12+ → 3. yıl)
+  function roleOf(j) { const n = lessons(j.name), y = n >= 12 ? 3 : n >= 5 ? 2 : 1; return `Acil Tıp · ${y}. yıl${n ? ' · ' + n + ' ders' : ''}`; }
+  let roleT = 0;
+  const SPEED = { berk: 5, dilara: 14 };
   function ensureIdle() {
     const I = G.interior; if (!I || !I.group) return;
     for (const k of Object.keys(J)) {
       if (idle[k]) continue; const j = J[k];
-      const h = humanModel(kindOf(k, j), col(j.f)), lbl = tag({ dr: j.name, name: j.role }), st = stat();
+      const h = humanModel(kindOf(k, j), col(j.f)), lbl = tag({ dr: j.name, name: roleOf(j) }), st = stat();
       I.group.add(h.root); I.group.add(lbl); I.group.add(st); h.play('Idle', 0);
-      idle[k] = { h, lbl, st, p: null, tgt: null, t: 5 + Math.random() * 20, busy: false, ex: 0, phase: 0, pt: 4 + Math.random() * 3 };
+      idle[k] = { h, lbl, st, role: roleOf(j), j, p: null, tgt: null, t: 5 + Math.random() * 20, busy: false, ex: 0, phase: 0, pt: 4 + Math.random() * 3 };
       examPose(idle[k]);
     }
   }
   function updIdle(dt) {
     ensureIdle(); const bs = beds();
+    if ((roleT -= dt) <= 0) {   // ders sayısı değiştiyse isim levhasını yenile
+      roleT = 2;
+      for (const w of Object.values(idle)) { const r = roleOf(w.j); if (r === w.role) continue; w.role = r; const nl = tag({ dr: w.j.name, name: r }); nl.position.copy(w.lbl.position); nl.visible = w.lbl.visible; w.lbl.parent && w.lbl.parent.add(nl); w.lbl.removeFromParent(); w.lbl.material.map && w.lbl.material.map.dispose(); w.lbl.material.dispose(); w.lbl = nl;
+        G.hud && G.hud.toast && /(\d)\. yıl/.test(r) && r.match(/(\d)\. yıl/)[1] !== '1' && /· [0-9]+ ders$/.test(r) && [5, 12].includes(lessons(w.j.name)) && G.hud.toast('KIDEM', `${w.j.name} artık ${r.match(/(\d)\. yıl/)[1]}. yıl asistanı gibi çalışıyor. Senden öğrendi.`, 'good'); }
+    }
     for (const [k, w] of Object.entries(idle)) {
       const r = w.h.root; r.visible = w.lbl.visible = !w.busy; w.st.visible = !w.busy && !!w.p && (w.ex || 0) > 0.5;
       if (w.busy) continue;
       w.t -= dt;
-      if ((!w.p || w.t <= 0 || !bs.includes(w.p)) && bs.length) {   // başka bir hastaya geç (diğer asistanın yatağı hariç)
+      if (w.p && !bs.includes(w.p)) {   // hasta taburcu / yatış / tetkike gitti: o yatakta kalma
+        w.p = null; w.t = 0; if (!bs.length) { const k = Object.keys(idle).indexOf(Object.keys(idle).find((q) => idle[q] === w)); w.tgt = new THREE.Vector3(60 + k * 1.4, 0, -59.2); }
+      }
+      if (w.supP) { w.p = w.supP; w.t = 999; if (!w.tgt || w.tgtP !== w.supP) { w.tgt = spot(w.supP, w.side || -1); w.tgtP = w.supP; } }   // denetimli yönetim: kendi hastasının başında kalır
+      if (w.p) w.atBed = (w.atBed || 0) + dt;
+      if ((!w.p || w.t <= 0) && bs.length) {   // başka bir hastaya geç (diğer asistanın yatağı hariç)
         const other = Object.values(idle).filter((o) => o !== w).map((o) => o.p), free = bs.filter((p) => !other.includes(p));
-        const np = (free.length ? free : bs)[(Math.random() * (free.length || bs.length)) | 0]; w.p = np;
-        w.side = Object.values(idle).some((o) => o !== w && o.p === np && o.side === -1) ? 1 : -1;   // aynı hastada ikinci asistan: karşıya değil yatağın öbür yanına
-        w.tgt = spot(np, w.side); w.t = 35 + Math.random() * 40;
+        // her asistan kendi hastasını alır (1-1); boş hasta yoksa öbürünün hastasına gitmez, koridorda bekler
+        if (!free.length) { w.p = null; w.t = 6; const k = Object.values(idle).indexOf(w); w.tgt = new THREE.Vector3(60 + k * 1.4, 0, -59.2); }
+        else {
+          const mine = w.last && free.includes(w.last) ? w.last : free[(Math.random() * free.length) | 0]; w.p = mine; w.last = mine;
+          w.side = Math.random() < 0.5 ? -1 : 1; w.tgt = spot(mine, w.side); w.t = 45 + Math.random() * 50; w.atBed = 0;
+        }
         if (!w.placed) { r.position.copy(w.tgt); w.placed = true; }
       }
       if (w.tgt) {
         const dx = w.tgt.x - r.position.x, dz = w.tgt.z - r.position.z, dd = Math.hypot(dx, dz);
-        if (dd > 0.12) { const st = Math.min(dd, 1.3 * dt); r.position.x += dx / dd * st; r.position.z += dz / dd * st; r.rotation.y = Math.atan2(dx, dz); w.h.play('Walk', 0.25); w.ex = Math.max(0, w.ex - dt * 3); }
+        if (dd > 0.12) { const st = Math.min(dd, 2.4 * dt); r.position.x += dx / dd * st; r.position.z += dz / dd * st; r.rotation.y = Math.atan2(dx, dz); w.h.play('Walk', 0.25); w.ex = Math.max(0, w.ex - dt * 3); }
         else { w.h.play('Idle', 0.3);
           if (w.p) { const b = bedPos(w.p), ry = Math.atan2(b.x - r.position.x, 0); r.rotation.y += Math.atan2(Math.sin(ry - r.rotation.y), Math.cos(ry - r.rotation.y)) * Math.min(1, dt * 3);
             w.pt -= dt; if (w.pt <= 0) { w.phase = (w.phase + 1) % 3; w.pt = 3.5 + Math.random() * 3; w.ex = 0.35; }   // hareket değişirken kısa doğrulma
-            w.ex = Math.min(1, w.ex + dt * 1.6); w.st.userData.set(`Yatak ${bedNo(w.p)} · ${ACT[w.phase]}`); } }
+            w.ex = Math.min(1, w.ex + dt * 1.6); w.st.userData.set(`Yatak ${bedNo(w.p)} · ${ACT[w.phase]}`); } else w.ex = Math.max(0, w.ex - dt * 3); }
       }
       w.h.update && w.h.update(dt); w.lbl.position.set(r.position.x, 2.12, r.position.z); w.st.position.set(r.position.x, 1.95, r.position.z);
     }
@@ -120,9 +138,9 @@ export function createJuniors(G) {
     const from = w && w.placed ? w.h.root.position.clone() : null;
     if (w) w.busy = true;
     visit(null, d, { from, home: from, onHome: () => { if (w) w.busy = false; }, onArrive: async (vw) => {
-      if (vw && vw.silent) { active = false; next = 90; return; }   // sen meşgulsün: asistan sonra yine gelir
+      if (vw && vw.silent) { active = false; next = 45; return; }   // sen meşgulsün: asistan sonra yine gelir
       try { await onArrive({ j: j.name.toLocaleUpperCase('tr-TR') }); } catch (e) { console.warn(e); }
-      active = false; next = 150 + Math.random() * 110;
+      active = false; next = 70 + Math.random() * 50;
     } });
     setTimeout(() => { if (active) { active = false; next = 200; } }, 300000);   // emniyet
   }
@@ -147,7 +165,8 @@ export function createJuniors(G) {
   }
   // hasta sunumu: asistan muayene ettiği yatak hastasını anlatır; dosyayı birlikte açarsınız
   function present(k) {
-    const w = idle[k], p = (w && w.p && beds().includes(w.p) && !w.p.cs) ? w.p : beds().find((q) => !q.cs);
+    const fresh = (q) => q && q.c && !q.cs && q.seenCid !== q.c.id;   // dosyasına baktığın hastayı yeniden anlatmaz
+    const w = idle[k], p = (w && w.p && beds().includes(w.p) && fresh(w.p)) ? w.p : beds().find(fresh);
     if (!p || !p.c) return false;
     last = 'pres';
     go(k, async (names) => {
@@ -165,13 +184,21 @@ export function createJuniors(G) {
   return {
     _idle: idle,
     // yanına gidip E: muayene ettiği hastayı hemen anlatır
+    // order yazarı: o yataktaki asistan
+    whoAt(p) { for (const [k, w] of Object.entries(idle)) if (w.p === p) return J[k].name; return null; },
     interact(pos, pressed) {
       if (active || !G.started || G.modal || G.clinicOpen || consultBusy() || sub()) return null;
       for (const [k, w] of Object.entries(idle)) {
         if (w.busy || !w.p || !w.h.root.visible) continue;
+        if (w.p.c && w.p.seenCid === w.p.c.id && !w.supP) continue;   // dosyaya zaten baktın: sunum yok
         if (Math.hypot(pos.x - w.h.root.position.x, pos.z - w.h.root.position.z) > 1.5) continue;
+        if (w.supP) return `${J[k].name} Yatak ${bedNo(w.p)}'deki hastayı yönetiyor (senin denetiminde)`;
+        const need = SPEED[k] || 25;   // Berk çabuk hazır, Dilara titiz: daha uzun muayene eder
+        if ((w.atBed || 0) < need) return `${J[k].name} hâlâ muayene ediyor · ${Math.ceil(need - (w.atBed || 0))} sn`;
+        const lv = lessons(J[k].name), canSup = lv >= 5 && G.clinic && G.clinic.supervise && w.p && w.p.c && w.p.away <= 0 && !w.p.sup;
         if (pressed && present(k)) return null;
-        return `<b>E</b> ${J[k].name}: "Yatak ${bedNo(w.p)}'deki hastayı anlat"`;
+        if (canSup && (G.input.pressed('KeyF'))) { if (G.clinic.supervise(w.p, J[k].name, (p) => { w.supP = null; })) { w.supP = w.p; } return null; }
+        return `<b>E</b> ${J[k].name}: "Yatak ${bedNo(w.p)}'deki hastayı anlat"${canSup ? ` · <b>F</b> hastayı ${J[k].name.replace('Asistan ', '')} yönetsin (denetimli)` : ''}`;
       }
       return null;
     },

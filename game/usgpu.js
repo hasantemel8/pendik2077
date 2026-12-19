@@ -62,7 +62,7 @@ function tables(meta, cc) {
 const GLSL_COMMON = /* glsl */`
 precision highp float; precision highp sampler3D;
 uniform sampler3D uVol; uniform sampler2D uProps; uniform vec3 uV0; uniform vec3 uVE; uniform float uVH;
-uniform float uBeat, uResp, uAAA, uJit; uniform vec4 uSt[3];
+uniform float uBeat, uResp, uAAA, uJit, uSwing; uniform vec4 uSt[3];
 float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float vn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
@@ -71,6 +71,7 @@ float ellS(vec3 p, vec3 c, vec3 r){ vec3 q = (p - c) / r; return dot(q, q); }
 vec3 warp(vec3 p){
   vec3 hc = vec3(0.03, 0.125, -0.26), d = p - hc; float f = exp(-dot(d, d) / 0.0036);
   p = hc + d * (1.0 + 0.05 * uBeat * f);
+  p.x += uSwing * 0.006 * sin(uBeat * 1.57 + 0.6) * f;   // büyük perikardiyal efüzyonda kalp sıvı içinde sallanır
   p.z -= uResp * 0.012 * smoothstep(0.08, -0.1, p.z);
   return p; }
 float labelAt(vec3 p){
@@ -152,14 +153,14 @@ export function createUSG(opt) {
   const U = {
     uVol: { value: vt }, uProps: { value: propT }, uCols: { value: colT }, uSpk: { value: spkT }, uAtt: { value: attT },
     uV0: { value: new THREE.Vector3(meta.x0, meta.y0, meta.z0) }, uVE: { value: new THREE.Vector3(meta.nx * meta.h, meta.ny * meta.h, meta.nz * meta.h) }, uVH: { value: meta.h },
-    uJit: { value: 1 }, uBeat: { value: 0 }, uResp: { value: 0 }, uAAA: { value: cc.aaa ? 1 : 0 }, uSt: { value: st },
+    uJit: { value: 1 }, uSwing: { value: cc.fluidSites && cc.fluidSites.sx ? 1 : 0 }, uBeat: { value: 0 }, uResp: { value: 0 }, uAAA: { value: cc.aaa ? 1 : 0 }, uSt: { value: st },
     uP: { value: new THREE.Vector3() }, uM: { value: new THREE.Vector3() }, uD: { value: new THREE.Vector3() },
     uTH: { value: TH }, uDEP: { value: DEP }, uAX: { value: AX }, uAY: { value: AY }, uRMIN: { value: RMIN }, uRMAX: { value: RMAX }, uRes: { value: new THREE.Vector2(W, H) },
-    uSpO: { value: new THREE.Vector2() }, uPtx: { value: cc.ptx || 0 }, uBL: { value: cc.bline ? 1 : 0 }, uGain: { value: 1 }, uTouch: { value: 1 }, uT: { value: 0 }, uAScale: { value: 0.0012 }, uAProbe: { value: new THREE.Vector2(AW / 2, AH * 0.2) }, uARes: { value: new THREE.Vector2(AW, AH) },
+    uSpO: { value: new THREE.Vector2() }, uPtx: { value: cc.ptx || 0 }, uLP: { value: cc.lp || 0 }, uBL: { value: cc.bline ? 1 : 0 }, uGain: { value: 1 }, uTouch: { value: 1 }, uT: { value: 0 }, uAScale: { value: 0.0012 }, uAProbe: { value: new THREE.Vector2(AW / 2, AH * 0.2) }, uARes: { value: new THREE.Vector2(AW, AH) },
   };
   const VS = `out vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
   const FS_US = GLSL_COMMON + /* glsl */`
-  uniform sampler2D uSpk, uAtt; uniform vec3 uP, uM, uD; uniform float uTH, uDEP, uAX, uAY, uRMIN, uRMAX, uGain, uTouch, uT, uPtx, uBL; uniform vec2 uRes, uSpO;
+  uniform sampler2D uSpk, uAtt; uniform vec3 uP, uM, uD; uniform float uTH, uDEP, uAX, uAY, uRMIN, uRMAX, uGain, uTouch, uT, uPtx, uBL, uLP; uniform vec2 uRes, uSpO;
   in vec2 vUv; out vec4 oc;
   void main(){
     vec2 px = vec2(vUv.x * uRes.x, (1.0 - vUv.y) * uRes.y), d = px - vec2(uAX, uAY);
@@ -176,11 +177,15 @@ export function createUSG(opt) {
     else if (t0.z == 3.0) v = (t1.x != t0.x || t2.x != t0.x) ? 1.35 * texture(uAtt, vec2(max(0.0, fr - 0.012), fi)).r * 2.0 : 0.08 * att * het;
     else if (t0.x == 42.0) {   // akciğer: plevra çizgisi + kayma, A çizgileri (yankılanma), B çizgileri (ödem)
       float fp = texture(uAtt, vec2(fr, fi)).g, a0 = texture(uAtt, vec2(max(0.0, fp - 0.01), fi)).r * 2.0, dr = fr - fp;
-      float slide = (uPtx != 0.0 && sign(p.x) == uPtx) ? 0.0 : 1.0, tt = uT * slide;
-      float ln = 0.75 + 0.5 * vn(vec3(th * 160.0 + tt * 2.2, dr * 900.0, tt * 3.0));       // kayan plevrada parıltı
+      float lpx = uLP + 0.012 * sin(uT * 1.3);   // lung point: küçük pnömotoraksta yan tarafa doğru kayma geri gelir, sınır nefesle oynar
+      float slide = (uPtx != 0.0 && sign(p.x) == uPtx && (uLP <= 0.0 || abs(p.x) < lpx)) ? 0.0 : 1.0, tt = uT * slide;
+      float osc = slide * 0.1 * sin(uT * 1.3);   // solunumla ileri-geri kayma (karıncalar yürüyor gibi)
+      float ln = 0.7 + 0.6 * vn(vec3((th + osc) * 160.0 + tt * 1.5, dr * 900.0, tt * 4.0));       // kayan plevrada parıltı
       v = a0 * 1.25 * exp(-pow(dr / 0.005, 2.0)) * ln;
-      for (int k = 2; k <= 5; k++) { float fk = float(k); v += a0 * pow(0.5, fk - 1.0) * exp(-pow((fr - fk * fp) / 0.006, 2.0)) * (0.8 + 0.4 * vn(vec3(th * 40.0, fk, 1.0))); }
-      v += a0 * 0.1 * het * exp(-dr * 14.0) * (0.6 + 0.8 * vn(vec3(th * 90.0 + tt * 1.6, dr * 260.0, tt * 2.0)));   // plevra altı kirli doku
+      float bm = 0.0;   // B çizgisi maskesi: bulunduğu yerde A çizgilerini siler
+      if (uBL > 0.0) for (int b = 0; b < 4; b++) { float tb = (h3(vec3(float(b), 3.0, 7.0)) - 0.5) * 1.6 * uTH + 0.012 * sin(uT * 1.3) * slide; bm = max(bm, exp(-pow((th - tb) / 0.03, 2.0))); }
+      for (int k = 2; k <= 5; k++) { float fk = float(k); v += (1.0 - bm) * a0 * pow(0.5, fk - 1.0) * exp(-pow((fr - fk * fp) / 0.006, 2.0)) * (0.8 + 0.4 * vn(vec3(th * 40.0, fk, 1.0))); }
+      v += a0 * (slide > 0.5 ? 0.17 : 0.04) * het * exp(-dr * 12.0) * (0.5 + vn(vec3((th + osc) * 90.0 + tt * 1.2, dr * 260.0, tt * 3.0)));   // plevra altı kirli doku: kaymada canlı (M-modda kum), pnömotoraksta yok
       if (uBL > 0.0) for (int b = 0; b < 4; b++) { float tb = (h3(vec3(float(b), 3.0, 7.0)) - 0.5) * 1.6 * uTH + 0.012 * sin(uT * 1.3) * slide;
         v += a0 * 0.85 * exp(-pow((th - tb) / 0.022, 2.0)) * smoothstep(0.0, 0.01, dr); }
     }
@@ -278,7 +283,7 @@ export function createUSG(opt) {
   return {
     canvas: cv, counts, cen, get total() { return total; }, get lungRays() { return lungRays; }, NR, NS, tables: tb, tissueJS, label, NAMEOF,
     render(pose, M, D, t, opts = {}) {
-      beat = Math.sin(t * 7.5); resp = 0.5 + 0.5 * Math.sin(t * 1.3);
+      beat = Math.sin(t * 7.5 * (cc.hrK || 1)) * (cc.efK || 1); resp = 0.5 + 0.5 * Math.sin(t * 1.3);
       U.uBeat.value = beat; U.uResp.value = resp; U.uT.value = t;
       U.uP.value.copy(pose.p); U.uM.value.copy(M); U.uD.value.copy(D); U.uTouch.value = pose.touch ? 1 : 0; U.uGain.value = opts.gain || 1;
       if (spL.distanceTo(pose.p) > 0.0015 || Math.abs(spPhi - pose.phi - pose.alpha) > 0.02) { spL.copy(pose.p); spPhi = pose.phi + pose.alpha; U.uSpO.value.set(Math.random(), Math.random()); }

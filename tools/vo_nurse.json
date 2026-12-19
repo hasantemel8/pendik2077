@@ -1779,6 +1779,86 @@
   "who": "j_dilara",
   "t": "Hocam, sekiz numaradaki hasta."
  },
+ "jr_pc_berk_6a50ce66": {
+  "who": "j_berk",
+  "t": "elli sekiz yaşında erkek hasta, yırtılır tarzda göğüs ve sırt ağrısı. Nabız yüz dört, tansiyon yüz seksen yüz, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_dilara_6a50ce66": {
+  "who": "j_dilara",
+  "t": "elli sekiz yaşında erkek hasta, yırtılır tarzda göğüs ve sırt ağrısı. Nabız yüz dört, tansiyon yüz seksen yüz, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_berk_50fa9ec8": {
+  "who": "j_berk",
+  "t": "yetmiş dokuz yaşında kadın hasta, muayeneyle orantısız şiddetli karın ağrısı. Nabız yüz on altı, tansiyon yüz otuz seksen, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_dilara_50fa9ec8": {
+  "who": "j_dilara",
+  "t": "yetmiş dokuz yaşında kadın hasta, muayeneyle orantısız şiddetli karın ağrısı. Nabız yüz on altı, tansiyon yüz otuz seksen, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_berk_09994e01": {
+  "who": "j_berk",
+  "t": "yirmi yedi yaşında kadın hasta, otuz dört haftalık gebe, evde nöbet geçirmiş. Nabız yüz iki, tansiyon yüz yetmiş yüz on, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_09994e01": {
+  "who": "j_dilara",
+  "t": "yirmi yedi yaşında kadın hasta, otuz dört haftalık gebe, evde nöbet geçirmiş. Nabız yüz iki, tansiyon yüz yetmiş yüz on, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_d716079d": {
+  "who": "j_berk",
+  "t": "kırk altı yaşında kadın hasta, ikınırken başlayan gök gürültüsü baş ağrısı. Nabız doksan iki, tansiyon yüz altmış beş doksan beş, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_d716079d": {
+  "who": "j_dilara",
+  "t": "kırk altı yaşında kadın hasta, ikınırken başlayan gök gürültüsü baş ağrısı. Nabız doksan iki, tansiyon yüz altmış beş doksan beş, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_b05e0a56": {
+  "who": "j_berk",
+  "t": "altmış bir yaşında erkek hasta, skrotumda ağrılı morarma, ateş. Nabız yüz yirmi dört, tansiyon doksan beş altmış, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_dilara_b05e0a56": {
+  "who": "j_dilara",
+  "t": "altmış bir yaşında erkek hasta, skrotumda ağrılı morarma, ateş. Nabız yüz yirmi dört, tansiyon doksan beş altmış, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_berk_0ae93ea0": {
+  "who": "j_berk",
+  "t": "otuz bir yaşında erkek hasta, sol boyundan bıçak yarası, şişlik büyüyor. Nabız yüz on sekiz, tansiyon yüz beş altmış beş, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_0ae93ea0": {
+  "who": "j_dilara",
+  "t": "otuz bir yaşında erkek hasta, sol boyundan bıçak yarası, şişlik büyüyor. Nabız yüz on sekiz, tansiyon yüz beş altmış beş, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_8ce9765b": {
+  "who": "j_berk",
+  "t": "kırk dört yaşında erkek hasta, bel ağrısı, iki bacakta uyuşma, idrar yapamıyor. Nabız seksen sekiz, tansiyon yüz kırk seksen beş, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_8ce9765b": {
+  "who": "j_dilara",
+  "t": "kırk dört yaşında erkek hasta, bel ağrısı, iki bacakta uyuşma, idrar yapamıyor. Nabız seksen sekiz, tansiyon yüz kırk seksen beş, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_4373d0d2": {
+  "who": "j_berk",
+  "t": "yedi yaşında erkek hasta, gözde şişlik, ağrılı göz hareketleri, ateş. Nabız yüz yirmi dört, tansiyon yüz altmış, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_dilara_4373d0d2": {
+  "who": "j_dilara",
+  "t": "yedi yaşında erkek hasta, gözde şişlik, ağrılı göz hareketleri, ateş. Nabız yüz yirmi dört, tansiyon yüz altmış, satürasyon yüzde doksan sekiz."
+ },
+ "jr_pc_berk_e08e33c7": {
+  "who": "j_berk",
+  "t": "yetmiş iki yaşında erkek hasta, ani sol yan ve bel ağrısı, bir kez bayılma. Nabız yüz yirmi dört, tansiyon seksen elli, satürasyon yüzde doksan dört."
+ },
+ "jr_pc_dilara_e08e33c7": {
+  "who": "j_dilara",
+  "t": "yetmiş iki yaşında erkek hasta, ani sol yan ve bel ağrısı, bir kez bayılma. Nabız yüz yirmi dört, tansiyon seksen elli, satürasyon yüzde doksan dört."
+ },
+ "jr_pc_berk_e3144528": {
+  "who": "j_berk",
+  "t": "elli altı yaşında kadın hasta, konfüzyon, ellerde titreme, yürüyememe. Nabız doksan altı, tansiyon yüz on yetmiş, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_e3144528": {
+  "who": "j_dilara",
+  "t": "elli altı yaşında kadın hasta, konfüzyon, ellerde titreme, yürüyememe. Nabız doksan altı, tansiyon yüz on yetmiş, satürasyon yüzde doksan yedi."
+ },
  "cg_me_req": {
   "who": "deniz",
   "t": "Hocam merhaba, ben acilden Doktor Deniz. Bir hastam için konsültasyon istiyorum."
@@ -3506,5 +3586,857 @@
  "cs_inmeaf_kard_say_1": {
   "who": "c_kard",
   "t": "Bizlik değil, nörolojiye yatsın. Antikoagülasyon zamanlamasını nörolojiyle birlikte yaparız; holter ve transözofageal eko daha sonra."
+ },
+ "cs_aortdis_kard_call_0": {
+  "who": "c_kard",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_aortdis_kard_call_1": {
+  "who": "deniz",
+  "t": "Hocam elli sekiz yaşında erkek, bir saat önce başlayan yırtılır tarzda göğüs ve sırt ağrısı. Sağ kolda tansiyon yüz seksen, solda yüz kırk. EKG'de ST elevasyonu yok, troponin negatif."
+ },
+ "cs_aortdis_kard_call_2": {
+  "who": "c_kard",
+  "t": "Kollar arası fark varsa önce diseksiyonu düşünürüm. BT anjiyo çektiniz mi?"
+ },
+ "cs_aortdis_kard_call_3": {
+  "who": "deniz",
+  "t": "Çekildi; asendan aortadan başlayan flep var, Stanford tip A."
+ },
+ "cs_aortdis_kard_call_4": {
+  "who": "c_kard",
+  "t": "Tamam, tamponad var mı diye ekoya bakayım, geliyorum."
+ },
+ "cs_aortdis_kard_say_0": {
+  "who": "c_kard",
+  "t": "Hocam tip A diseksiyon, aort kökü geniş, minimal perikardiyal sıvı var. Bu cerrahi acil; anjiyografiye almıyoruz."
+ },
+ "cs_aortdis_kard_say_1": {
+  "who": "c_kard",
+  "t": "Bizlik değil, kalp damar cerrahisine acil ameliyata. Bu arada nabzı altmışın altına, sistoliği yüz yirminin altına indirin; önce esmolol, sonra gerekirse nitroprussid."
+ },
+ "cs_aortdis_kdc_call_0": {
+  "who": "c_kdc",
+  "t": "Alo, efendim hocam. Ameliyattan yeni çıktım."
+ },
+ "cs_aortdis_kdc_call_1": {
+  "who": "deniz",
+  "t": "Hocam elli sekiz yaşında erkek, Stanford tip A aort diseksiyonu. Aort kökü beş virgül iki santim, minimal perikardiyal sıvı var. Kardiyoloji ekosunu yaptı, cerrahi acil dedi."
+ },
+ "cs_aortdis_kdc_call_2": {
+  "who": "c_kdc",
+  "t": "Hemen geliyorum. Ameliyathaneyi ve perfüzyonisti haberdar ediyorum. Altı ünite eritrosit hazırlatın, beta blokerle tansiyonu kontrol edin."
+ },
+ "cs_aortdis_kdc_say_0": {
+  "who": "c_kdc",
+  "t": "Hocam hasta bizlik, doğrudan ameliyathaneye alıyoruz. Beta blokeri iyi başlamışsınız; sakın antiagregan ya da heparin vermeyin."
+ },
+ "cs_aortdis_kdc_say_1": {
+  "who": "c_kdc",
+  "t": "Yatışı kalp damar cerrahisine yazın, ameliyat sonrası kalp damar yoğun bakımda izleyeceğiz."
+ },
+ "cs_mezenter_gc_call_0": {
+  "who": "c_gc",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_mezenter_gc_call_1": {
+  "who": "deniz",
+  "t": "Hocam yetmiş dokuz yaşında kadın, atriyal fibrilasyonu var, antikoagülanı bırakmış. Üç saattir çok şiddetli karın ağrısı var ama karın yumuşak. Laktat altı. BT anjiyoda süperior mezenterik arterde emboli."
+ },
+ "cs_mezenter_gc_call_2": {
+  "who": "c_gc",
+  "t": "Muayeneyle orantısız ağrı, klasik. Bağırsak canlılığı açısından ben bakayım, kalp damarı da arayın."
+ },
+ "cs_mezenter_gc_say_0": {
+  "who": "c_gc",
+  "t": "Hocam peritoneal bulgu başlıyor, beklemeye vaktimiz yok. Kalp damarla birlikte ameliyathaneye alıyoruz: embolektomi, sonra bağırsak canlılığına bakarız."
+ },
+ "cs_mezenter_gc_say_1": {
+  "who": "c_gc",
+  "t": "Hasta bizlik, genel cerrahiye yatırıyoruz. Heparin infüzyonunu başlatın, geniş spektrumlu antibiyotik verin."
+ },
+ "cs_mezenter_kdc_call_0": {
+  "who": "c_kdc",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_mezenter_kdc_call_1": {
+  "who": "deniz",
+  "t": "Hocam yetmiş dokuz yaşında kadın, süperior mezenterik arter embolisi. Genel cerrahi baktı, laparotomi planlıyor; embolektomi için sizi de istedi."
+ },
+ "cs_mezenter_kdc_call_2": {
+  "who": "c_kdc",
+  "t": "Görüntülere bakıyorum, geliyorum."
+ },
+ "cs_mezenter_kdc_say_0": {
+  "who": "c_kdc",
+  "t": "Hocam embolektomiyi genel cerrahinin laparotomisiyle aynı seansta yaparız. Bağırsak kararı genel cerrahinin."
+ },
+ "cs_mezenter_kdc_say_1": {
+  "who": "c_kdc",
+  "t": "Yatış bizde değil, genel cerrahiye; ameliyatta ben de varım."
+ },
+ "cs_mezenter_kard_call_0": {
+  "who": "c_kard",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_mezenter_kard_call_1": {
+  "who": "deniz",
+  "t": "Hocam yetmiş dokuz yaşında kadın, AF zemininde mezenterik emboli. Ameliyata gidecek, ritim için görebilir misiniz?"
+ },
+ "cs_mezenter_kard_call_2": {
+  "who": "c_kard",
+  "t": "Tamam hocam, bir bakayım."
+ },
+ "cs_mezenter_kard_say_0": {
+  "who": "c_kard",
+  "t": "Hocam hız kontrolü yeterli, acil kardiyolojik bir sorun yok. Ameliyata engel değil."
+ },
+ "cs_mezenter_kard_say_1": {
+  "who": "c_kard",
+  "t": "Bizlik değil. Ameliyat sonrası uzun dönem antikoagülasyon için konsültasyon yazarsınız."
+ },
+ "cs_eklampsi_kd_call_0": {
+  "who": "c_kd",
+  "t": "Alo, efendim hocam. Doğumhanedeydim."
+ },
+ "cs_eklampsi_kd_call_1": {
+  "who": "deniz",
+  "t": "Hocam yirmi yedi yaşında, otuz dört haftalık gebe. Evde jeneralize tonik klonik nöbet geçirmiş. Tansiyon yüz yetmişe yüz on, idrarda üç artı protein."
+ },
+ "cs_eklampsi_kd_call_2": {
+  "who": "c_kd",
+  "t": "Eklampsi. Magnezyum yüklediniz mi?"
+ },
+ "cs_eklampsi_kd_call_3": {
+  "who": "deniz",
+  "t": "Dört gram magnezyum sülfat yükledik, idame başladı."
+ },
+ "cs_eklampsi_kd_call_4": {
+  "who": "c_kd",
+  "t": "Çok iyi. Fetal kalp sesine bakarak geliyorum."
+ },
+ "cs_eklampsi_kd_say_0": {
+  "who": "c_kd",
+  "t": "Hocam eklampsi, üstüne trombosit düşük, karaciğer enzimleri yüksek; HELLP'e gidiyor. Anne stabilleşince doğumu yaptıracağız."
+ },
+ "cs_eklampsi_kd_say_1": {
+  "who": "c_kd",
+  "t": "Hasta bizlik, kadın doğuma yatırıyoruz. Magnezyum idamesine devam, tansiyonu labetalolle yüz altmışın altında tutalım."
+ },
+ "cs_eklampsi_nrl_call_0": {
+  "who": "c_nrl",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_eklampsi_nrl_call_1": {
+  "who": "deniz",
+  "t": "Hocam otuz dört haftalık gebe, ilk kez nöbet geçirdi. Tansiyonu yüksek, proteinüri var."
+ },
+ "cs_eklampsi_nrl_call_2": {
+  "who": "c_nrl",
+  "t": "Geliyorum hocam, bakayım."
+ },
+ "cs_eklampsi_nrl_say_0": {
+  "who": "c_nrl",
+  "t": "Hocam gebelikte yüksek tansiyon ve proteinüriyle ilk nöbet aksi ispat edilene kadar eklampsidir; tedavisi magnezyum ve doğum."
+ },
+ "cs_eklampsi_nrl_say_1": {
+  "who": "c_nrl",
+  "t": "Bizlik değil, kadın doğuma. Bilinç düzelmezse ya da fokal bulgu çıkarsa görüntüleme sonrası yine arayın."
+ },
+ "cs_sakanev_nrl_call_0": {
+  "who": "c_nrl",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_sakanev_nrl_call_1": {
+  "who": "deniz",
+  "t": "Hocam kırk altı yaşında kadın, ıkınırken başlayan hayatının en şiddetli baş ağrısı. Ense sertliği var, GKS on dört. Beyin tomografisinde bazal sisternlerde kanama var."
+ },
+ "cs_sakanev_nrl_call_2": {
+  "who": "c_nrl",
+  "t": "Subaraknoid kanama. Anjiyo çekildi mi?"
+ },
+ "cs_sakanev_nrl_call_3": {
+  "who": "deniz",
+  "t": "BT anjiyoda ön komünikan arterde yedi milimetrelik anevrizma."
+ },
+ "cs_sakanev_nrl_call_4": {
+  "who": "c_nrl",
+  "t": "Bir bakayım, geliyorum."
+ },
+ "cs_sakanev_nrl_say_0": {
+  "who": "c_nrl",
+  "t": "Hocam anevrizmal subaraknoid kanama, Hunt Hess iki. Nimodipin başlayın, sistoliği yüz altmışın altında tutun."
+ },
+ "cs_sakanev_nrl_say_1": {
+  "who": "c_nrl",
+  "t": "Bizlik değil, beyin cerrahisine yatsın; anevrizma ya klipe ya da koile gidecek. Vazospazm takibinde ben de bakarım."
+ },
+ "cs_sakanev_bc_call_0": {
+  "who": "c_bc",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_sakanev_bc_call_1": {
+  "who": "deniz",
+  "t": "Hocam kırk altı yaşında kadın, anevrizmal subaraknoid kanama, ön komünikan anevrizma yedi milim. Hunt Hess iki, nöroloji baktı."
+ },
+ "cs_sakanev_bc_call_2": {
+  "who": "c_bc",
+  "t": "Hidrosefali var mı?"
+ },
+ "cs_sakanev_bc_call_3": {
+  "who": "deniz",
+  "t": "Ventriküller hafif geniş."
+ },
+ "cs_sakanev_bc_call_4": {
+  "who": "c_bc",
+  "t": "Geliyorum, gerekirse eksternal ventriküler drenaj takarız."
+ },
+ "cs_sakanev_bc_say_0": {
+  "who": "c_bc",
+  "t": "Hocam hasta bizlik, beyin cerrahi yoğun bakıma alıyoruz. Yarın sabah ilk iş anevrizmayı koilleyeceğiz."
+ },
+ "cs_sakanev_bc_say_1": {
+  "who": "c_bc",
+  "t": "Antikoagülan ve antiagregan vermeyin, ağrıyı iyi kontrol edin. Bilinç düşerse hemen ararsınız, drene alırız."
+ },
+ "cs_fournier_uro_call_0": {
+  "who": "c_uro",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_fournier_uro_call_1": {
+  "who": "deniz",
+  "t": "Hocam altmış bir yaşında erkek, kontrolsüz diyabet. Üç gündür skrotum ve perinede ağrı, şimdi mor renk değişikliği ve krepitasyon var. Ateş otuz dokuz, laktat dört."
+ },
+ "cs_fournier_uro_call_2": {
+  "who": "c_uro",
+  "t": "Fournier gangreni. Hemen geliyorum, ameliyathane ayarlayacağım."
+ },
+ "cs_fournier_uro_say_0": {
+  "who": "c_uro",
+  "t": "Hocam Fournier gangreni, acil geniş debridman gerekiyor. Saatler önemli."
+ },
+ "cs_fournier_uro_say_1": {
+  "who": "c_uro",
+  "t": "Hasta bizlik, ürolojiye yatırıyoruz. Piperasilin tazobaktam artı klindamisin, gerekirse vankomisin başlayın; sıvı resüsitasyonuna devam."
+ },
+ "cs_fournier_gc_call_0": {
+  "who": "c_gc",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_fournier_gc_call_1": {
+  "who": "deniz",
+  "t": "Hocam altmış bir yaşında erkek, Fournier gangreni, üroloji debridmana alıyor. Perianal yayılım açısından sizin de görmenizi istedi."
+ },
+ "cs_fournier_gc_call_2": {
+  "who": "c_gc",
+  "t": "Tamam hocam, bakmaya geliyorum."
+ },
+ "cs_fournier_gc_say_0": {
+  "who": "c_gc",
+  "t": "Hocam perianal ve karın duvarı yayılımı yok, kolostomi gerekmiyor. Debridmanda gerekirse yanlarında olurum."
+ },
+ "cs_fournier_gc_say_1": {
+  "who": "c_gc",
+  "t": "Bizlik değil, yatış ürolojiye. Notumu yazdım."
+ },
+ "cs_fournier_enf_call_0": {
+  "who": "c_enf",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_fournier_enf_call_1": {
+  "who": "deniz",
+  "t": "Hocam Fournier gangreni olan bir hastam var, antibiyotik için danışmak istedim."
+ },
+ "cs_fournier_enf_call_2": {
+  "who": "c_enf",
+  "t": "Tamam hocam, kısaca bakıp yazayım."
+ },
+ "cs_fournier_enf_say_0": {
+  "who": "c_enf",
+  "t": "Hocam ampirik geniş spektrum ve klindamisin uygun; asıl tedavi cerrahi debridman. Kültür çıkınca daraltırız."
+ },
+ "cs_fournier_enf_say_1": {
+  "who": "c_enf",
+  "t": "Bizlik değil, yatış ürolojiye. Notumu yazdım."
+ },
+ "cs_boyunbicak_kbb_call_0": {
+  "who": "c_kbb",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_boyunbicak_kbb_call_1": {
+  "who": "deniz",
+  "t": "Hocam otuz bir yaşında erkek, kavgada sol boyundan bıçaklanmış, zon iki. Platizma geçilmiş, ses kısıklığı yok, stridor yok. Yara çevresinde genişleyen hematom var."
+ },
+ "cs_boyunbicak_kbb_call_2": {
+  "who": "c_kbb",
+  "t": "Havayolu güvende mi? Hematom büyüyorsa entübasyonu erken düşünün. Geliyorum."
+ },
+ "cs_boyunbicak_kbb_say_0": {
+  "who": "c_kbb",
+  "t": "Hocam havayolu ve larinks sağlam, aerodijestif yaralanma bulgusu yok. Hematom vasküler; karotis açısından kalp damarın ameliyatı."
+ },
+ "cs_boyunbicak_kbb_say_1": {
+  "who": "c_kbb",
+  "t": "Bizlik değil. Ameliyatta havayolu sorun olursa yanlarındayım; özofagus için kontrastlı grafiyi sonra planlarız."
+ },
+ "cs_boyunbicak_kdc_call_0": {
+  "who": "c_kdc",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_boyunbicak_kdc_call_1": {
+  "who": "deniz",
+  "t": "Hocam otuz bir yaşında erkek, sol boyun zon iki bıçak yarası, genişleyen hematom. BT anjiyoda sol ana karotiste psödoanevrizma ve kontrast ekstravazasyonu var. KBB havayolu sağlam dedi."
+ },
+ "cs_boyunbicak_kdc_call_2": {
+  "who": "c_kdc",
+  "t": "Genişleyen hematom sert bulgu. Bası uygulayın, sonda ya da pens sokmayın. Ameliyathaneye alıyorum, geliyorum."
+ },
+ "cs_boyunbicak_kdc_say_0": {
+  "who": "c_kdc",
+  "t": "Hocam karotis yaralanması, hasta bizlik. Hemen ameliyathaneye: primer onarım ya da greft."
+ },
+ "cs_boyunbicak_kdc_say_1": {
+  "who": "c_kdc",
+  "t": "Yatışı kalp damar cerrahisine yazın. Yarayı asla eksplore etmeyin, kan ürünlerini hazırlayın."
+ },
+ "cs_kauda_nrl_call_0": {
+  "who": "c_nrl",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_kauda_nrl_call_1": {
+  "who": "deniz",
+  "t": "Hocam kırk dört yaşında erkek, bel fıtığı biliniyor. Bugün iki bacağa yayılan ağrı, perinede uyuşma ve idrar yapamama. Mesane USG ile sekiz yüz mililitre."
+ },
+ "cs_kauda_nrl_call_2": {
+  "who": "c_nrl",
+  "t": "Eyer anestezisi ve retansiyon, kauda ekina. MR çekildi mi?"
+ },
+ "cs_kauda_nrl_call_3": {
+  "who": "deniz",
+  "t": "Acil lomber MR'da L4-L5 büyük santral disk ekstrüzyonu, kanalı tamamen kapatıyor."
+ },
+ "cs_kauda_nrl_call_4": {
+  "who": "c_nrl",
+  "t": "Geliyorum, bakayım."
+ },
+ "cs_kauda_nrl_say_0": {
+  "who": "c_nrl",
+  "t": "Hocam tam bir kauda ekina sendromu. Saatler önemli; dekompresyon kırk sekiz saat içinde, mümkünse hemen."
+ },
+ "cs_kauda_nrl_say_1": {
+  "who": "c_nrl",
+  "t": "Bizlik değil, beyin cerrahisine acil ameliyata. Sonda takılsın, takipte ben de bakarım."
+ },
+ "cs_kauda_bc_call_0": {
+  "who": "c_bc",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_kauda_bc_call_1": {
+  "who": "deniz",
+  "t": "Hocam kırk dört yaşında erkek, L4-L5 santral disk ekstrüzyonuna bağlı kauda ekina. Eyer anestezisi, sfinkter tonusu zayıf, idrar retansiyonu var. Nöroloji baktı."
+ },
+ "cs_kauda_bc_call_2": {
+  "who": "c_bc",
+  "t": "Acil dekompresyon gerekiyor. Ameliyathaneyi ayarlıyorum, geliyorum."
+ },
+ "cs_kauda_bc_say_0": {
+  "who": "c_bc",
+  "t": "Hocam hasta bizlik, bu gece acil diskektomi ve dekompresyona alıyoruz."
+ },
+ "cs_kauda_bc_say_1": {
+  "who": "c_bc",
+  "t": "Beyin cerrahisine yatırın. Aç kalsın, sonda kalsın; ameliyat onamını birlikte alalım."
+ },
+ "cs_orbita_goz_call_0": {
+  "who": "c_goz",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_orbita_goz_call_1": {
+  "who": "deniz",
+  "t": "Hocam yedi yaşında çocuk, bir haftalık nezle sonrası sol gözde şişlik, kızarıklık ve ateş. Göz hareketleri ağrılı ve kısıtlı, proptozis var."
+ },
+ "cs_orbita_goz_call_2": {
+  "who": "c_goz",
+  "t": "Göz hareket kısıtlılığı varsa orbital selülit. Orbita BT isteyin, görme keskinliğine bakmaya geliyorum."
+ },
+ "cs_orbita_goz_say_0": {
+  "who": "c_goz",
+  "t": "Hocam görme şu an korunuyor ama subperiostal apse var. Görme düşerse saatler içinde kaybedilir; drenaj kararı KBB'nin."
+ },
+ "cs_orbita_goz_say_1": {
+  "who": "c_goz",
+  "t": "Bizlik değil, yatış KBB'ye. Günde iki kez görme ve pupil muayenesine ben gelirim."
+ },
+ "cs_orbita_kbb_call_0": {
+  "who": "c_kbb",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_orbita_kbb_call_1": {
+  "who": "deniz",
+  "t": "Hocam yedi yaşında çocuk, etmoid sinüzite bağlı sol orbital selülit, medial subperiostal apse. Göz bölümü baktı, görme korunuyor."
+ },
+ "cs_orbita_kbb_call_2": {
+  "who": "c_kbb",
+  "t": "Apse boyutu ne kadar? IV antibiyotik başladınız mı?"
+ },
+ "cs_orbita_kbb_call_3": {
+  "who": "deniz",
+  "t": "Apse yaklaşık bir santim. Seftriakson ve klindamisin başladık."
+ },
+ "cs_orbita_kbb_call_4": {
+  "who": "c_kbb",
+  "t": "Uygun. Geliyorum."
+ },
+ "cs_orbita_kbb_say_0": {
+  "who": "c_kbb",
+  "t": "Hocam hasta bizlik, KBB'ye yatırıyoruz. Apse bir santimin üzerinde, endoskopik drenaja alacağız."
+ },
+ "cs_orbita_kbb_say_1": {
+  "who": "c_kbb",
+  "t": "IV antibiyotiğe devam, burun açıcı ve salin yıkama. Göz takibini oftalmoloji ile birlikte sürdürürüz."
+ },
+ "cs_orbita_cocuk_call_0": {
+  "who": "c_cocuk",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_orbita_cocuk_call_1": {
+  "who": "deniz",
+  "t": "Hocam yedi yaşında, orbital selülit ve subperiostal apse. Pediatri olarak görmek ister misiniz?"
+ },
+ "cs_orbita_cocuk_call_2": {
+  "who": "c_cocuk",
+  "t": "Bir bakayım hocam."
+ },
+ "cs_orbita_cocuk_say_0": {
+  "who": "c_cocuk",
+  "t": "Hocam menenjit ya da kavernöz sinüs trombozu bulgusu yok, genel durumu iyi. Cerrahi drenaj gerektiren bir tablo."
+ },
+ "cs_orbita_cocuk_say_1": {
+  "who": "c_cocuk",
+  "t": "Bizlik değil, KBB yatırsın. Sıvı ve antibiyotik dozlarında yardımcı oluruz, konsültasyon notumu yazdım."
+ },
+ "cs_raaa_kdc_call_0": {
+  "who": "c_kdc",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_raaa_kdc_call_1": {
+  "who": "deniz",
+  "t": "Hocam yetmiş iki yaşında erkek, ani başlayan sol yan ve bel ağrısı, bir kez bayılmış. Tansiyon seksene elli, karında pulsatil kitle. Yatak başı USG'de aort yedi santim, retroperitoneal hematom şüphesi."
+ },
+ "cs_raaa_kdc_call_2": {
+  "who": "c_kdc",
+  "t": "Rüptüre anevrizma. Tansiyonu normale çıkarmaya çalışmayın, permisif hipotansiyon; sistolik seksen doksan yeterli. Ameliyathaneye alıyorum, geliyorum."
+ },
+ "cs_raaa_kdc_say_0": {
+  "who": "c_kdc",
+  "t": "Hocam rüptüre abdominal aort anevrizması, hasta bizlik. Endovasküler onarıma uygun, hibrit ameliyathaneye alıyoruz."
+ },
+ "cs_raaa_kdc_say_1": {
+  "who": "c_kdc",
+  "t": "Masif transfüzyon protokolünü başlatın. Yatış kalp damar cerrahisine, sonrasında kalp damar yoğun bakım."
+ },
+ "cs_raaa_uro_call_0": {
+  "who": "c_uro",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_raaa_uro_call_1": {
+  "who": "deniz",
+  "t": "Hocam yetmiş iki yaşında erkek, sol yan ağrısı, böbrek taşı düşündük. Ama tansiyon düşük."
+ },
+ "cs_raaa_uro_call_2": {
+  "who": "c_uro",
+  "t": "Hocam bu yaşta ilk kez yan ağrısı ve hipotansiyon varsa önce aortaya bakın. Yine de geliyorum."
+ },
+ "cs_raaa_uro_say_0": {
+  "who": "c_uro",
+  "t": "Hocam hidronefroz yok, taş tablosu değil. Bu yaşta yan ağrısı ve hipotansiyon rüptüre anevrizma; iyi ki BT'ye aldınız."
+ },
+ "cs_raaa_uro_say_1": {
+  "who": "c_uro",
+  "t": "Bizlik değil, kalp damar cerrahisi alsın."
+ },
+ "cs_raaa_gc_call_0": {
+  "who": "c_gc",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_raaa_gc_call_1": {
+  "who": "deniz",
+  "t": "Hocam yetmiş iki yaşında, rüptüre abdominal aort anevrizması. Karın hassas, sizin de görmenizi istedim."
+ },
+ "cs_raaa_gc_call_2": {
+  "who": "c_gc",
+  "t": "Bakmaya geliyorum hocam."
+ },
+ "cs_raaa_gc_say_0": {
+  "who": "c_gc",
+  "t": "Hocam hematom retroperitoneal, intraabdominal cerrahi patoloji yok. Ameliyat sonrası kolon iskemisi açısından takipte bakarız."
+ },
+ "cs_raaa_gc_say_1": {
+  "who": "c_gc",
+  "t": "Bizlik değil, kalp damar cerrahisi."
+ },
+ "cs_lityum_nef_call_0": {
+  "who": "c_nef",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_lityum_nef_call_1": {
+  "who": "deniz",
+  "t": "Hocam elli altı yaşında kadın, bipolar bozukluk nedeniyle lityum kullanıyor. Kusma ve ishal sonrası konfüzyon, ellerde kaba tremor, ataksi. Lityum düzeyi dört virgül iki, kreatinin iki virgül bir."
+ },
+ "cs_lityum_nef_call_2": {
+  "who": "c_nef",
+  "t": "Nörolojik bulgulu ağır lityum toksisitesi ve böbrek fonksiyonu bozuk. Hemodiyaliz endikasyonu var. Geliyorum."
+ },
+ "cs_lityum_nef_say_0": {
+  "who": "c_nef",
+  "t": "Hocam lityum dörtten yüksek ve nörolojik bulgu var, böbrek de bozulmuş. Hemen hemodiyalize alıyoruz; sonrası rebound için altı saat sonra düzey bakacağız."
+ },
+ "cs_lityum_nef_say_1": {
+  "who": "c_nef",
+  "t": "Hasta bizlik, nefrolojiye yatırıyoruz. İzotonik sıvıya devam edin, diüretik ve NSAİİ vermeyin."
+ },
+ "cs_lityum_psi_call_0": {
+  "who": "c_psi",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_lityum_psi_call_1": {
+  "who": "deniz",
+  "t": "Hocam elli altı yaşında, bipolar hasta, lityum toksisitesi, nefroloji diyalize alıyor. Kendine zarar verme amacıyla mı aldı, değerlendirir misiniz?"
+ },
+ "cs_lityum_psi_call_2": {
+  "who": "c_psi",
+  "t": "Tamam hocam, bilinci izin verirse görüşeyim, geliyorum."
+ },
+ "cs_lityum_psi_say_0": {
+  "who": "c_psi",
+  "t": "Hocam kasıtlı alım düşünmüyorum; dehidratasyona bağlı kronik toksisite. Şu an psikiyatrik acil yok."
+ },
+ "cs_lityum_psi_say_1": {
+  "who": "c_psi",
+  "t": "Bizlik değil, nefroloji yatırsın. Bilinci düzelince yeniden görüp duygudurum dengeleyiciyi değiştireceğiz; lityumu şimdilik kesin."
+ },
+ "cs_gebetravma_gc_call_0": {
+  "who": "c_gc",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_gebetravma_gc_call_1": {
+  "who": "deniz",
+  "t": "Hocam otuz yaşında, otuz iki haftalık gebe. Trafik kazası, emniyet kemeri karnına baskı yapmış. Tansiyon doksana elli beş, nabız yüz yirmi. Karın ağrısı ve vajinal kanama var."
+ },
+ "cs_gebetravma_gc_call_2": {
+  "who": "c_gc",
+  "t": "Travma hastası, karın içi kanamaya bakmam lazım. Geliyorum."
+ },
+ "cs_gebetravma_gc_say_0": {
+  "who": "c_gc",
+  "t": "Hocam karın içinde serbest sıvı ve organ yaralanması yok. Ama travma hastası; yirmi dört saat bizim gözlemimizde yatsın, seri muayene yaparız."
+ },
+ "cs_gebetravma_gc_say_1": {
+  "who": "c_gc",
+  "t": "Hasta bizim, genel cerrahiye yatıralım derim."
+ },
+ "cs_gebetravma_kd_call_0": {
+  "who": "c_kd",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_gebetravma_kd_call_1": {
+  "who": "deniz",
+  "t": "Hocam otuz iki haftalık gebe, kemer travması. Uterus sert ve hassas, vajinal kanama var, anne hipotansif. Genel cerrahi karın içi kanama yok dedi."
+ },
+ "cs_gebetravma_kd_call_2": {
+  "who": "c_kd",
+  "t": "Plasenta dekolmanı olabilir. NST ile hemen geliyorum."
+ },
+ "cs_gebetravma_kd_say_0": {
+  "who": "c_kd",
+  "t": "Hocam travmatik plasenta dekolmanı, fetal distres ve koagülopati başlıyor. Acil sezaryen; kanamanın kaynağı uterus."
+ },
+ "cs_gebetravma_kd_say_1": {
+  "who": "c_kd",
+  "t": "Hasta bizim, doğumhaneye alıyorum. Genel cerrahi ameliyat sonrası takipte bakabilir; kriyopresipitat ve kan hazırlayın."
+ },
+ "cs_dkami_end_call_0": {
+  "who": "c_end",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_dkami_end_call_1": {
+  "who": "deniz",
+  "t": "Hocam altmış bir yaşında kadın, tip iki diyabet, şekeri altı yüz, pH yedi virgül on, keton yüksek. Diyabetik ketoasidoz. EKG'de inferior ST elevasyonu da var."
+ },
+ "cs_dkami_end_call_2": {
+  "who": "c_end",
+  "t": "Ketoasidoz bizim alanımız, insülin protokolünü yönetmek gerek. Geliyorum."
+ },
+ "cs_dkami_end_say_0": {
+  "who": "c_end",
+  "t": "Hocam ağır ketoasidoz. İnfüzyon insülini, sıvı ve potasyum protokolü sıkı takip ister."
+ },
+ "cs_dkami_end_say_1": {
+  "who": "c_end",
+  "t": "Hasta bizim, endokrinoloji yoğun bakımına alalım derim."
+ },
+ "cs_dkami_kard_call_0": {
+  "who": "c_kard",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_dkami_kard_call_1": {
+  "who": "deniz",
+  "t": "Hocam altmış bir yaşında, inferior STEMI, aynı anda diyabetik ketoasidoz. Göğüs ağrısı tarif etmemiş, bulantıyla gelmiş."
+ },
+ "cs_dkami_kard_call_2": {
+  "who": "c_kard",
+  "t": "Diyabetikte sessiz enfarktüs. STEMI ise zaman kas demek; kateter laboratuvarını hazırlatıyorum, geliyorum."
+ },
+ "cs_dkami_kard_say_0": {
+  "who": "c_kard",
+  "t": "Hocam STEMI primer anjiyoplasti endikasyonu; ketoasidoz anjiyoyu engellemez, insülin protokolü koroner yoğun bakımda sürer."
+ },
+ "cs_dkami_kard_say_1": {
+  "who": "c_kard",
+  "t": "Hasta bizim, kateter laboratuvarına sonra koroner yoğun bakıma. Endokrinoloji konsültan olarak takip etsin."
+ },
+ "cs_notropenik_dah_call_0": {
+  "who": "c_dah",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_notropenik_dah_call_1": {
+  "who": "deniz",
+  "t": "Hocam elli beş yaşında erkek, lenfoma için kemoterapi alıyor, son kür sekiz gün önce. Ateş otuz dokuz virgül dört, tansiyon seksene kırk beş. Nötrofil yüz."
+ },
+ "cs_notropenik_dah_call_2": {
+  "who": "c_dah",
+  "t": "Febril nötropeni, bizim hastamız. Geliyorum."
+ },
+ "cs_notropenik_dah_say_0": {
+  "who": "c_dah",
+  "t": "Hocam febril nötropenik sepsis. Antibiyotiği hemen verdiniz, iyi. Bizim serviste izole odada izleyebiliriz."
+ },
+ "cs_notropenik_dah_say_1": {
+  "who": "c_dah",
+  "t": "Hasta bizim, dahiliyeye yatıralım."
+ },
+ "cs_notropenik_yb_call_0": {
+  "who": "c_yb",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_notropenik_yb_call_1": {
+  "who": "deniz",
+  "t": "Hocam elli beş yaşında, nötropenik septik şok. Otuz mililitre kilodan sıvıya rağmen ortalama arter basıncı elli sekiz, laktat beş. Noradrenalin başladık."
+ },
+ "cs_notropenik_yb_call_2": {
+  "who": "c_yb",
+  "t": "Vazopresör gereken hasta servise çıkmaz. Geliyorum."
+ },
+ "cs_notropenik_yb_say_0": {
+  "who": "c_yb",
+  "t": "Hocam vazopresör ihtiyacı olan septik şok; hasta yoğun bakımın. Dahiliye ve enfeksiyon bizde konsültan olarak izlesin."
+ },
+ "cs_notropenik_yb_say_1": {
+  "who": "c_yb",
+  "t": "Hasta bizim, yoğun bakıma alıyoruz. Port kateter kaynak olabilir; kültürler alındıysa çıkarılması planlansın."
+ },
+ "cs_inmedoac_nrl_call_0": {
+  "who": "c_nrl",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_inmedoac_nrl_call_1": {
+  "who": "deniz",
+  "t": "Hocam yetmiş sekiz yaşında kadın, AF için apiksaban kullanıyor. Ani sol hemiparezi. BT'de sağ bazal gangliyonda yirmi mililitre intraserebral kanama."
+ },
+ "cs_inmedoac_nrl_call_2": {
+  "who": "c_nrl",
+  "t": "Kanama ise beyin cerrahisi bakmalı. Yine de geleyim."
+ },
+ "cs_inmedoac_nrl_say_0": {
+  "who": "c_nrl",
+  "t": "Hocam intraserebral kanama, apiksaban kullanıyor. Antidot olarak andeksanet yoksa protrombin kompleks konsantresi verin, sistoliği yüz kırk civarında tutun."
+ },
+ "cs_inmedoac_nrl_say_1": {
+  "who": "c_nrl",
+  "t": "Kanama olduğu için bizlik değil, beyin cerrahisi yatırsın."
+ },
+ "cs_inmedoac_bc_call_0": {
+  "who": "c_bc",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_inmedoac_bc_call_1": {
+  "who": "deniz",
+  "t": "Hocam yetmiş sekiz yaşında, apiksaban kullanan hastada sağ bazal gangliyonda yirmi mililitre kanama. Nöroloji baktı."
+ },
+ "cs_inmedoac_bc_call_2": {
+  "who": "c_bc",
+  "t": "Görüntülere bakıyorum, geliyorum."
+ },
+ "cs_inmedoac_bc_say_0": {
+  "who": "c_bc",
+  "t": "Hocam derin, küçük bir hematom; ameliyat endikasyonu yok. Bu bir inme hastası, medikal tedavi ve inme ünitesi takibi gerekir."
+ },
+ "cs_inmedoac_bc_say_1": {
+  "who": "c_bc",
+  "t": "Bizlik değil, nöroloji yatırsın. Bilinç düşerse ya da hidrosefali gelişirse hemen ararsınız."
+ },
+ "cs_disinme_nrl_call_0": {
+  "who": "c_nrl",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_disinme_nrl_call_1": {
+  "who": "deniz",
+  "t": "Hocam altmış dört yaşında erkek, kırk dakikalık sol hemipleji. BT'de kanama yok. Tromboliz düşünüyoruz ama hasta başlangıçta şiddetli göğüs ve sırt ağrısı tarif etti, kollar arası tansiyon farkı var."
+ },
+ "cs_disinme_nrl_call_2": {
+  "who": "c_nrl",
+  "t": "Hocam sakın trombolizi başlatmayın, önce aortaya bakın. Geliyorum."
+ },
+ "cs_disinme_nrl_say_0": {
+  "who": "c_nrl",
+  "t": "Hocam tip A diseksiyonun karotise uzanması, inmenin nedeni bu. Tromboliz kesin kontrendike; kanama ölümcül olurdu."
+ },
+ "cs_disinme_nrl_say_1": {
+  "who": "c_nrl",
+  "t": "Bizlik değil, kalp damar cerrahisi acil ameliyata. Nörolojik takibe ameliyat sonrası ben de bakarım."
+ },
+ "cs_disinme_kdc_call_0": {
+  "who": "c_kdc",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_disinme_kdc_call_1": {
+  "who": "deniz",
+  "t": "Hocam altmış dört yaşında, inme tablosuyla gelen tip A aort diseksiyonu, flep sağ karotise uzanıyor. Tromboliz vermedik."
+ },
+ "cs_disinme_kdc_call_2": {
+  "who": "c_kdc",
+  "t": "Çok iyi yakalamışsınız. Ameliyathaneyi hazırlıyorum, geliyorum."
+ },
+ "cs_disinme_kdc_say_0": {
+  "who": "c_kdc",
+  "t": "Hocam hasta bizlik, acil ameliyat. Beta blokerle nabız ve tansiyonu kontrol edin, antiagregan ya da heparin yok."
+ },
+ "cs_disinme_kdc_say_1": {
+  "who": "c_kdc",
+  "t": "Yatışı kalp damar cerrahisine yazın."
+ },
+ "cs_kkb_kard_call_0": {
+  "who": "c_kard",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_kkb_kard_call_1": {
+  "who": "deniz",
+  "t": "Hocam otuz dört yaşında kadın, intihar amaçlı otuz tablet verapamil almış. Nabız kırk, tansiyon yetmişe kırk. Atropin ve kalsiyuma yanıt kısmi."
+ },
+ "cs_kkb_kard_call_2": {
+  "who": "c_kard",
+  "t": "Bradikardi dirençliyse geçici pace takabilirim. Geliyorum."
+ },
+ "cs_kkb_kard_say_0": {
+  "who": "c_kard",
+  "t": "Hocam pace ile hızı yetmişe aldık ama hipotansiyon sürüyor; sorun vazodilatasyon ve miyokard depresyonu. Yüksek doz insülin tedavisi (öglisemik) lazım."
+ },
+ "cs_kkb_kard_say_1": {
+  "who": "c_kard",
+  "t": "Bizlik değil, yoğun bakıma. Pace takibine ben gelirim."
+ },
+ "cs_kkb_yb_call_0": {
+  "who": "c_yb",
+  "t": "Alo, efendim hocam."
+ },
+ "cs_kkb_yb_call_1": {
+  "who": "deniz",
+  "t": "Hocam verapamil zehirlenmesi, geçici pace takıldı ama noradrenaline rağmen hipotansif. Yüksek doz insülin başladık. Ulusal Zehir Danışma Merkezi ile görüştük."
+ },
+ "cs_kkb_yb_call_2": {
+  "who": "c_yb",
+  "t": "Yoğun bakıma alıyorum. Geliyorum."
+ },
+ "cs_kkb_yb_say_0": {
+  "who": "c_yb",
+  "t": "Hocam hasta bizim, yoğun bakıma alıyoruz. Yanıt alamazsak lipid emülsiyonu ve ekstrakorporeal destek düşünürüz."
+ },
+ "cs_kkb_yb_say_1": {
+  "who": "c_yb",
+  "t": "Glukozu saatlik, potasyumu iki saatte bir bakacağız. Psikiyatri yatış sonrası görsün."
+ },
+ "jr_pc_berk_45ef11e7": {
+  "who": "j_berk",
+  "t": "otuz yaşında kadın hasta, otuz iki haftalık gebe, trafik kazası, karın ağrısı. Nabız yüz yirmi, tansiyon doksan elli beş, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_45ef11e7": {
+  "who": "j_dilara",
+  "t": "otuz yaşında kadın hasta, otuz iki haftalık gebe, trafik kazası, karın ağrısı. Nabız yüz yirmi, tansiyon doksan elli beş, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_69a0d9f2": {
+  "who": "j_berk",
+  "t": "altmış bir yaşında kadın hasta, bulantı, kusma, halsizlik; şekeri çok yüksek. Nabız yüz on iki, tansiyon yüz altmış, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_dilara_69a0d9f2": {
+  "who": "j_dilara",
+  "t": "altmış bir yaşında kadın hasta, bulantı, kusma, halsizlik; şekeri çok yüksek. Nabız yüz on iki, tansiyon yüz altmış, satürasyon yüzde doksan beş."
+ },
+ "jr_pc_berk_5df98f93": {
+  "who": "j_berk",
+  "t": "elli beş yaşında erkek hasta, kemoterapi sonrası yüksek ateş, titreme. Nabız yüz yirmi sekiz, tansiyon seksen kırk beş, satürasyon yüzde doksan üç."
+ },
+ "jr_pc_dilara_5df98f93": {
+  "who": "j_dilara",
+  "t": "elli beş yaşında erkek hasta, kemoterapi sonrası yüksek ateş, titreme. Nabız yüz yirmi sekiz, tansiyon seksen kırk beş, satürasyon yüzde doksan üç."
+ },
+ "jr_pc_berk_bb7e8331": {
+  "who": "j_berk",
+  "t": "yetmiş sekiz yaşında kadın hasta, ani sol kol-bacak güçsüzlüğü; kan sulandırıcı kullanıyor. Nabız doksan iki, tansiyon yüz doksan altı yüz dört, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_dilara_bb7e8331": {
+  "who": "j_dilara",
+  "t": "yetmiş sekiz yaşında kadın hasta, ani sol kol-bacak güçsüzlüğü; kan sulandırıcı kullanıyor. Nabız doksan iki, tansiyon yüz doksan altı yüz dört, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_berk_ef08909c": {
+  "who": "j_berk",
+  "t": "altmış dört yaşında erkek hasta, ani sol tarafta güçsüzlük; öncesinde göğüs-sırt ağrısı. Nabız doksan sekiz, tansiyon yüz elli doksan, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_dilara_ef08909c": {
+  "who": "j_dilara",
+  "t": "altmış dört yaşında erkek hasta, ani sol tarafta güçsüzlük; öncesinde göğüs-sırt ağrısı. Nabız doksan sekiz, tansiyon yüz elli doksan, satürasyon yüzde doksan yedi."
+ },
+ "jr_pc_berk_f6da61c5": {
+  "who": "j_berk",
+  "t": "otuz dört yaşında kadın hasta, çok sayıda tansiyon ilacı içmiş, baş dönmesi. Nabız kırk, tansiyon yetmiş kırk, satürasyon yüzde doksan altı."
+ },
+ "jr_pc_dilara_f6da61c5": {
+  "who": "j_dilara",
+  "t": "otuz dört yaşında kadın hasta, çok sayıda tansiyon ilacı içmiş, baş dönmesi. Nabız kırk, tansiyon yetmiş kırk, satürasyon yüzde doksan altı."
+ },
+ "cg_gas_ped": {
+  "who": "c_gas",
+  "t": "Hocam hastanız çocuk yaş grubunda. Bu hastayla Çocuk Gastroenterolojisi ilgileniyor; bizim yatırmamız uygun olmaz. Çocuk Gastroenterolojisi nöbetçisini arayın."
+ },
+ "cg_gc_ped": {
+  "who": "c_gc",
+  "t": "Hocam hastanız çocuk yaş grubunda. Bu hastayla Çocuk Cerrahisi ilgileniyor; bizim yatırmamız uygun olmaz. Çocuk Cerrahisi nöbetçisini arayın."
+ },
+ "cg_yb_ped": {
+  "who": "c_yb",
+  "t": "Hocam hastanız çocuk yaş grubunda. Bu hastayla Çocuk Yoğun Bakım ilgileniyor; bizim yatırmamız uygun olmaz. Çocuk Yoğun Bakım nöbetçisini arayın."
+ },
+ "cg_dah_ped": {
+  "who": "c_dah",
+  "t": "Hocam hastanız çocuk yaş grubunda. Bu hastayla Çocuk Sağlığı ve Hastalıkları ilgileniyor; bizim yatırmamız uygun olmaz. Çocuk Sağlığı ve Hastalıkları nöbetçisini arayın."
+ },
+ "cg_nef_ped": {
+  "who": "c_nef",
+  "t": "Hocam hastanız çocuk yaş grubunda. Bu hastayla Çocuk Sağlığı ve Hastalıkları ilgileniyor; bizim yatırmamız uygun olmaz. Çocuk Sağlığı ve Hastalıkları nöbetçisini arayın."
+ },
+ "cg_end_ped": {
+  "who": "c_end",
+  "t": "Hocam hastanız çocuk yaş grubunda. Bu hastayla Çocuk Sağlığı ve Hastalıkları ilgileniyor; bizim yatırmamız uygun olmaz. Çocuk Sağlığı ve Hastalıkları nöbetçisini arayın."
+ },
+ "cg_kard_ped": {
+  "who": "c_kard",
+  "t": "Hocam hastanız çocuk yaş grubunda. Bu hastayla Çocuk Sağlığı ve Hastalıkları ilgileniyor; bizim yatırmamız uygun olmaz. Çocuk Sağlığı ve Hastalıkları nöbetçisini arayın."
+ },
+ "cg_gh_ped": {
+  "who": "c_gh",
+  "t": "Hocam hastanız çocuk yaş grubunda. Bu hastayla Çocuk Sağlığı ve Hastalıkları ilgileniyor; bizim yatırmamız uygun olmaz. Çocuk Sağlığı ve Hastalıkları nöbetçisini arayın."
+ },
+ "cg_enf_ped": {
+  "who": "c_enf",
+  "t": "Hocam hastanız çocuk yaş grubunda. Bu hastayla Çocuk Sağlığı ve Hastalıkları ilgileniyor; bizim yatırmamız uygun olmaz. Çocuk Sağlığı ve Hastalıkları nöbetçisini arayın."
  }
 }

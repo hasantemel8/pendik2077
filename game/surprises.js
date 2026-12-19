@@ -807,9 +807,11 @@ export function initSurprises(G, scene) {
     for (const [x, z] of [[-60, SEA + 100], [158, SEA + 104], [-180, 60], [-60, 205]]) { probe.set(x, 0, z); W.collideCircle(probe, 0.5, 0, 1.8); nzPos.push(probe.clone()); }
   }
   nz.count = nzPos.length;
+  nz.visible = false; nazEl.style.display = 'none';   // nazar koleksiyonu kaldırıldı (kullanıcı isteği)
   const nzRender = () => { nazEl.innerHTML = `<i></i>NAZAR ${nzGot.size}/${nzPos.length}`; };
   nzRender();
   function nzUpdate() {
+    return;   // kaldırıldı
     const pp = P.vehicle ? P.vehicle.pos : P.pos, rr = P.vehicle ? 2.4 : 1.25;
     for (let i = 0; i < nzPos.length; i++) {
       const p = nzPos[i], got = nzGot.has(i);

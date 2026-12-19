@@ -214,7 +214,7 @@ export function createStreet(G) {
     },
     fight(p, target) { if (p.dead || p.cop || p.clerk) return; if (p.gang) G.gangFightT = G.t; if (p.state === 'fight' && p.target === target) { p.fightT = Math.max(p.fightT, 35); return; } p.state = 'fight'; p.target = target; p.fightT = 35; p.punchCd = 0.6 + R() * 0.5; if (p.fa) { p.fa.cur = null; p.fa.q.length = 0; } },
     bark(p, text) { say(p, 'angry', true, text); },
-    surrender(p) { if (p.clerk) return; if (p.state !== 'surrender') say(p, 'surrender'); p.state = 'surrender'; p.surT = 3 + R() * 2; },
+    surrender(p) { if (p.clerk) return; if (p.cop) { p.state = 'chase'; p.target = G.player; return; } /* polis asla teslim olmaz */ if (p.state !== 'surrender') say(p, 'surrender'); p.state = 'surrender'; p.surT = 3 + R() * 2; },
     // oyuncu yayayı itti/omuz attı
     bumped(p, speed) {
       if (p.dead || p.cop || p.clerk || p.crew || p.state === 'fight' || (p._bumpT || 0) > G.t) return;

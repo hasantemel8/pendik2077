@@ -45,7 +45,7 @@ export function createPursuit(G) {
     // kesen araç: oyuncu geçip gittiyse ya da durduysa yeniden kovalamaya döner
     for (const v of G.vehicles) if (v.roadblock && !v.isBarricade && v.hp > 0) {
       const d = v.pos.distanceTo(pp());
-      if (!v.crewOut && d < 30) { v.crewOut = true; for (const sd of [-1, 1]) G.spawnPed(v.pos.x - Math.cos(v.yaw) * 2 * sd, v.pos.z + Math.sin(v.yaw) * 2 * sd, { cop: true }); }   // yolu kesen ekip araçtan iner
+      if (!v.crewOut && d < 30) { v.crewOut = true; for (const sd of [-1, 1]) { const c = G.spawnPed(v.pos.x - Math.cos(v.yaw) * 2 * sd, v.pos.z + Math.sin(v.yaw) * 2 * sd, { cop: true }); if (c) c.unit = v; } }   // yolu kesen ekip araçtan iner
       if ((d > 70 && G.t - v.roadblock > 6) || G.wanted <= 0) { v.roadblock = null; v.mode = G.wanted > 0 ? 'police' : 'traffic'; v.sirenOn = G.wanted > 0; clearCopAI(v); }
     }
     if ((icptT -= dt) > 0 || G.wanted < 2 || !P.vehicle || P.vehicle.speed < 8) return;
